@@ -1,0 +1,667 @@
+"""Search for a small set of inputs that takes every branch of a program."""
+
+from __future__ import annotations
+
+import heapq
+import time
+from collections import defaultdict
+from dataclasses import dataclass, field
+from typing import Any, Callable
+
+import z3
+
+from . import values as V
+from .ast import Program, Ref, Stmt
+from .cases import Case, FileInput, Result
+from .concolic import Decision, Layer, traced
+from .files import Dataset, Disk, Handle
+from .layout import ALNUM, ALPHA, GROUP, IBM, NEDIT, NUM, Dialect, Item, Type
+from .machine import Fault, Machine, NotModelled, StepLimit, all_statements, default_bytes, temp
+
+
+class Abend(Exception):
+    def __init__(self, code: int):
+        super().__init__(f"abend {code}")
+        self.code = code
+
+
+@dataclass(slots=True)
+class Shape:
+    """How the records of a file are laid out, as the program reads them."""
+
+    path: str
+    entry: Any
+    fields: list[tuple[int, int, Type, str]]  # offset, size, type, name
+    low: int
+    high: int
+    keys: tuple[tuple[int, int], ...] = ()
+    duplicates: tuple[bool, ...] = ()
+    is_input: bool = False
+
+
+@dataclass(slots=True)
+class Report:
+    kept: list[tuple[Case, Result]] = field(default_factory=list)
+    statements: set[int] = field(default_factory=set)
+    branches: set[tuple[int, Any]] = field(default_factory=set)
+    all_statements: set[int] = field(default_factory=set)
+    all_branches: set[tuple[int, Any]] = field(default_factory=set)
+    decided: set[Any] = field(default_factory=set)
+    findings: dict[Any, tuple[str, Case]] = field(default_factory=dict)
+    runs: int = 0
+    solved: int = 0
+    unsat: int = 0
+    unknown: int = 0
+    seconds: float = 0.0
+
+
+def program_statements(programs: list[Program]) -> list[Stmt]:
+    out: list[Stmt] = []
+    for p in programs:
+        for q in p.paragraphs:
+            for sentence in q.sentences:
+                out += all_statements(sentence.body)
+        out += program_statements(p.nested)
+    return out
+
+
+def ways(s: Stmt) -> list[Any]:
+    """Every way a statement can go."""
+    a = s.a
+    if s.verb == "IF":
+        return [True, False]
+    if s.verb == "EVALUATE":
+        return [*range(len(a["whens"])), "other"]
+    if s.verb == "SEARCH":
+        return [*range(len(a["whens"])), "end"]
+    if s.verb == "GO" and a["depending"] is not None:
+        return [*range(1, len(a["targets"]) + 1), 0]
+    if s.verb == "PERFORM":
+        if a["varying"]:
+            return [(k, w) for k in range(len(a["varying"])) for w in (True, False)]
+        if a["until"] is not None:
+            return [(0, True), (0, False)]
+        return []
+    if a.get("on") is not None or a.get("not_on") is not None:
+        return ["on", "not"]
+    return []
+
+
+class Explorer:
+    def __init__(self, programs: list[Program], dialect: Dialect = IBM, seconds: float = 60, max_runs: int = 4000,
+                 max_records: int = 3, seeds: list[Case] | None = None, hooks: dict[str, Any] | None = None,
+                 exec_hook: Any = None, log: Callable[[str], None] | None = None):
+        self.programs, self.dialect = programs, dialect
+        self.seconds, self.max_runs, self.max_records = seconds, max_runs, max_records
+        self.seeds = seeds or []
+        self.hooks = hooks or {}
+        self.exec_hook = exec_hook
+        self.log = log or (lambda text: None)
+        self.report = Report()
+        statements = program_statements(programs)
+        self.statements = {s.id: s for s in statements}
+        self.report.all_statements = {s.id for s in statements if s.verb not in ("ENTRY",)}
+        self.report.all_branches = {(s.id, w) for s in statements for w in ways(s)}
+        self.queue: list[tuple[int, int, Case]] = []
+        self.order = 0
+        self.seen: set[str] = set()
+        self.tried: dict[Any, int] = defaultdict(int)
+        self.reached: dict[int, list[tuple[Case, Result]]] = defaultdict(list)
+        self.hints: dict[tuple[Any, ...], Type] = {}
+        self.max_steps = 200_000
+        self.shapes = self._shapes()
+
+    # -- the program's files -----------------------------------------------
+
+    def _shapes(self) -> dict[str, Shape]:
+        m = Machine(self.programs, self.dialect)
+        out: dict[str, Shape] = {}
+        for p in self.programs:
+            inst = m.instance(p)
+            m.inst = inst
+            m._initialise(inst)
+            opened: dict[str, set[str]] = defaultdict(set)
+            into: dict[str, list[Item]] = defaultdict(list)
+            records = {r.root.name: r for r in inst.layout.records if r.file}
+            for s in program_statements([p]):
+                if s.verb == "OPEN":
+                    for mode, name in s.a["files"]:
+                        opened[name].add(mode)
+                elif s.verb in ("READ", "RETURN") and s.a["into"] is not None:
+                    item = inst.layout.find(s.a["into"])
+                    if item is not None:
+                        into[s.a["file"]].append(item)
+                elif s.verb == "MOVE" and isinstance(s.a["value"], Ref) and s.a["value"].name in records and not s.a["corr"]:
+                    for ref in s.a["targets"]:
+                        item = inst.layout.find(ref)
+                        if item is not None and not ref.subs:
+                            into[records[s.a["value"].name].file].append(item)
+            for f in p.files.values():
+                if f.is_sort:
+                    continue
+                handle = Handle(f)
+                path = handle.path(m)
+                low, high = handle.sizes(m)
+                roots = [r.root for r in inst.layout.records if r.file == f.name]
+                best = max([*roots, *(x for x in into[f.name] if x.size <= high)], key=lambda x: _detail(x))
+                shape = Shape(path, f, _elementary(best, 0 if best.parent is None else -best.offset), low, high)
+                shape.fields = [x for x in shape.fields if x[0] + x[1] <= high]
+                if f.organization == "INDEXED":
+                    shape.keys, shape.duplicates = handle.key_specs(m)
+                shape.is_input = bool(opened[f.name] & {"INPUT", "I-O", "EXTEND"})
+                if path in out:
+                    old = out[path]
+                    old.is_input |= shape.is_input
+                    if len(shape.fields) > len(old.fields):
+                        old.fields = shape.fields
+                else:
+                    out[path] = shape
+        self.main = next(p for p in self.programs)
+        self.linkage = []
+        layout = m.instance(self.main).layout
+        for _, name in self.main.using:
+            root = next(r.root for r in layout.records if r.root.name == name)
+            self.linkage.append(root)
+        return out
+
+    def record(self, shape: Shape, n: int) -> bytes:
+        """A plausible record: valid numbers, keys numbered from 1."""
+        data = bytearray(b" " * shape.high)
+        for offset, size, t, _ in shape.fields:
+            is_key = any(offset < k + s and k < offset + size for k, s in shape.keys)
+            data[offset : offset + size] = plausible(t, size, n if is_key else 1, is_key)
+        for (source, offset, size), t in self.hints.items():
+            if source[0] == "file" and source[1] == shape.path and offset + size <= len(data) and t.kind == NUM:
+                if not _readable(bytes(data[offset : offset + size]), t):
+                    is_key = any(offset < k + s and k < offset + size for k, s in shape.keys)
+                    data[offset : offset + size] = plausible(t, size, n if is_key else 1, is_key)
+        for k, (offset, size) in enumerate(shape.keys[:1]):
+            if not data[offset : offset + size].strip():
+                data[offset : offset + size] = b"%0*d" % (size, n)
+        return bytes(data)
+
+    def first_case(self, count: int) -> Case:
+        case = Case()
+        for path, shape in self.shapes.items():
+            if shape.is_input:
+                f = FileInput(shape.entry.organization, [self.record(shape, n + 1) for n in range(count)], shape.keys, shape.duplicates,
+                              shape.low, shape.high)
+                f.tidy()
+                case.files[path] = f
+        for item in self.linkage:
+            data = bytearray(b" " * item.size)
+            for offset, size, t, _ in _elementary(item, -item.offset):
+                data[offset : offset + size] = plausible(t, size, 1, False)
+            case.args.append(bytes(data))
+        return case
+
+    # -- one run -----------------------------------------------------------
+
+    def run(self, case: Case) -> Result:
+        disk = Disk()
+        m = Machine(self.programs, self.dialect, disk, max_steps=self.max_steps)
+        layer = Layer(m)
+        m.faults = dict(case.faults)
+        m.clock = dict(case.clock)
+        for path, f in case.files.items():
+            if not f.present:
+                continue
+            records: list[Any] = [traced(r, layer.input_cells(("file", path, n), r)) for n, r in enumerate(f.records)]
+            if f.organization == "RELATIVE":
+                records = list(zip(f.numbers, records))
+            disk.files[path] = Dataset(f.organization, records, f.keys, f.duplicates, [], f.high, f.low)
+        m.stdin = [traced(line, layer.input_cells(("stdin", n), line)) for n, line in enumerate(case.stdin)]
+        args = []
+        for k, data in enumerate(case.args):
+            f = temp(data)
+            f.block.shadow = layer.input_cells(("arg", k), data)
+            args.append(f)
+        calls: list[Any] = []
+        m.calls = calls  # type: ignore[attr-defined]
+        m.case = case  # type: ignore[attr-defined]
+        m.hooks = _Hooks(self.hooks, layer, case, calls)  # type: ignore[assignment]
+        m.exec_hook = self.exec_hook
+        ending, detail, code = "normal", "", 0
+        try:
+            code = m.run(self.main.name, args)
+        except Abend as x:
+            ending, detail, code = "abend", str(x), x.code
+        except Fault as x:
+            ending, detail = "fault", x.kind + ": " + x.message
+            layer.finding(x.kind, x.message, m.stmt)
+        except StepLimit as x:
+            ending, detail = "loop", str(x)
+        if ending != "normal":
+            if m._line:
+                m.stdout.append(m._line)
+            m.close_all()
+        self.report.runs += 1
+        result = Result(ending, detail, code, m.stdout, disk.files, [a.raw() for a in args], m.covered, m.branches, path=layer.path,
+                        events=layer.events, layer=layer, findings=layer.findings, calls=calls)
+        result.decided = {(d.site, d.way) for d in layer.path if d.kind != "pin"}
+        for key, t in layer.hints.items():
+            self.hints.setdefault((key[0][:2] if key[0][0] == "file" else key[0], key[1], key[2]), t)
+        return result
+
+    # -- search ------------------------------------------------------------
+
+    def push(self, case: Case, priority: int) -> None:
+        digest = case.digest()
+        if digest not in self.seen:
+            self.seen.add(digest)
+            self.order += 1
+            heapq.heappush(self.queue, (priority, self.order, case))
+
+    def explore(self) -> Report:
+        report, started = self.report, time.time()
+        self.deadline = started + self.seconds
+        for seed in self.seeds:
+            self.push(seed, 0)
+        first = self.first_case(1)
+        self.run(first)  # only to learn how the program reads its input
+        for count in (1, 2, 0):
+            self.push(self.first_case(count), 0)
+        idle = 0
+        while time.time() < self.deadline and report.runs < self.max_runs:
+            if report.branches >= report.all_branches and report.statements >= report.all_statements:
+                break
+            if not self.queue:
+                idle += 1
+                if idle > 12 or not self._goals():
+                    break
+                continue
+            _, _, case = heapq.heappop(self.queue)
+            result = self.run(case)
+            new = self._keep(case, result)
+            self._expand(case, result, new)
+        self._minimise()
+        report.seconds = time.time() - started
+        return report
+
+    def _keep(self, case: Case, result: Result) -> bool:
+        report = self.report
+        fresh_statements = result.covered - report.statements
+        fresh_branches = result.branches - report.branches
+        fresh_findings = {k for k in result.findings if k not in report.findings}
+        report.statements |= result.covered
+        report.branches |= result.branches
+        for k in fresh_findings:
+            report.findings[k] = (result.findings[k], case)
+        fresh_decisions = result.decided - report.decided
+        report.decided |= result.decided
+        for sid in {sid for sid, _ in result.branches}:
+            bucket = self.reached[sid]
+            if len(bucket) < 6:
+                bucket.append((case, result))
+        if fresh_statements or fresh_branches or fresh_findings:
+            report.kept.append((case, result))
+            self.log(f"run {report.runs:4}  statements {len(report.statements)}/{len(report.all_statements)}  "
+                     f"branches {len(report.branches & report.all_branches)}/{len(report.all_branches)}  {case.reason}")
+            return True
+        return bool(fresh_decisions)
+
+    def _expand(self, case: Case, result: Result, new: bool) -> None:
+        self._mutate(case, result, new)
+        done = set()
+        for i, d in enumerate(result.path):
+            if d.kind == "pin" or time.time() > self.deadline:
+                continue
+            target = (d.site, not d.way)
+            if target in done:
+                continue
+            seen = target in self.report.decided
+            if seen or self.tried[target] >= 3:
+                continue
+            done.add(target)
+            self.tried[target] += 1
+            solved = self.solve(case, result, i)
+            if solved is not None:
+                self.push(solved, 1 if d.kind == "branch" else 3)
+
+    def _goals(self) -> bool:
+        """The easy work is done: aim at each branch still missing, from every
+        run that came close to it."""
+        report = self.report
+        missing = report.all_branches - report.branches
+        pushed = False
+        for sid, way in sorted(missing, key=str):
+            for case, result in self.reached.get(sid, []):
+                for i, d in enumerate(result.path):
+                    key = ("goal", sid, way, case.digest(), i)
+                    near = d.stmt is not None and d.stmt.id == sid
+                    if not near and (self.tried["far", sid, way] > 40 or d.kind == "pin"):
+                        continue
+                    if self.tried[key] or time.time() > self.deadline:
+                        continue
+                    self.tried[key] += 1
+                    if not near:
+                        self.tried["far", sid, way] += 1
+                    solved = self.solve(case, result, i)
+                    if solved is not None:
+                        before = len(self.queue)
+                        self.push(solved, 2 if near else 4)
+                        pushed |= len(self.queue) > before
+        return pushed
+
+    # -- changing the shape of the input -----------------------------------
+
+    def _mutate(self, case: Case, result: Result, new: bool) -> None:
+        priority = 2 if new else 6
+        for e in result.events:
+            if e.kind == "accept":
+                if len(case.stdin) < 6 and self.tried["stdin", len(case.stdin), e.stmt.id] < 2:
+                    self.tried["stdin", len(case.stdin), e.stmt.id] += 1
+                    item = e.data["item"]
+                    other = case.copy()
+                    line = bytearray(b" " * e.data["size"])
+                    if item is not None:
+                        for offset, size, t, _ in _elementary(item, -item.offset):
+                            line[offset : offset + size] = plausible(t, size, 1, False)
+                    other.stdin.append(bytes(line))
+                    self.push(other, 0)
+                continue
+            path = e.data["file"]
+            f = case.files.get(path)
+            shape = self.shapes.get(path)
+            if f is None or shape is None or not f.present:
+                continue
+            key = (e.kind, e.stmt.id if e.stmt else 0, path, len(f.records))
+            if self.tried[key] >= (3 if new else 1):
+                continue
+            self.tried[key] += 1
+            if e.kind == "end" and len(f.records) < self.max_records:
+                other = case.copy()
+                n = len(f.records) + 1
+                other.files[path].records.append(self.record(shape, n))
+                if f.records:
+                    twin = case.copy()
+                    twin.files[path].records.append(self._next_key(shape, f.records[-1], n))
+                    twin.files[path].tidy()
+                    self.push(twin, priority)
+                other.files[path].tidy()
+                self.push(other, priority)
+            elif e.kind == "missing" and len(f.records) < self.max_records + 3:
+                other = case.copy()
+                record = bytearray(self.record(shape, len(f.records) + 1))
+                record[e.data["offset"] : e.data["offset"] + e.data["size"]] = e.data["key"]
+                other.files[path].records.append(bytes(record))
+                other.files[path].tidy()
+                other.reason = f"record added to {path}"
+                self.push(other, 1)
+            elif e.kind == "found":
+                other = case.copy()
+                o, s = e.data["offset"], e.data["size"]
+                other.files[path].records = [r for r in f.records if r[o : o + s] != e.data["key"]]
+                other.files[path].tidy()
+                other.reason = f"record removed from {path}"
+                self.push(other, 1)
+
+    @staticmethod
+    def _next_key(shape: Shape, record: bytes, n: int) -> bytes:
+        """The same record again, with the next key when keys are unique."""
+        if not shape.keys:
+            return record
+        offset, size = shape.keys[0]
+        key = record[offset : offset + size]
+        if key.isdigit():
+            key = b"%0*d" % (size, (int(key) + 1) % 10**size)
+        else:
+            key = bytes((*key[:-1], min(key[-1] + 1, 126)))
+        return record[:offset] + key + record[offset + size :]
+
+    # -- solving -----------------------------------------------------------
+
+    def solve(self, case: Case, result: Result, i: int) -> Case | None:
+        """A case that follows the path up to step i and turns there."""
+        layer: Layer = result.layer
+        target = z3.Not(result.path[i].formula)
+        prefix = result.path[:i]
+        strict = [d.formula for d in prefix]
+        loose = [d.formula for d in prefix if d.kind == "branch"]
+        for constraints, wide in ((strict, False), (loose, False), (loose, True)):
+            model = self._check(layer, target, constraints, wide)
+            if model is not None:
+                self.report.solved += 1
+                return self._apply(case, result, model, result.path[i])
+        return None
+
+    def _check(self, layer: Layer, target: Any, constraints: list[Any], wide: bool) -> dict[str, int] | None:
+        needed = set(variables(target))
+        pool = [(c, variables(c)) for c in (*constraints, *layer.definitions)]
+        chosen = []
+        changed = True
+        while changed:
+            changed = False
+            rest = []
+            for c, names in pool:
+                if names & needed:
+                    chosen.append(c)
+                    if not names <= needed:
+                        needed |= names
+                        changed = True
+                else:
+                    rest.append((c, names))
+            pool = rest
+        solver = z3.Solver()
+        solver.set("timeout", 1500)
+        solver.add(target)
+        solver.add(chosen)
+        for name in needed:
+            if name.startswith("!"):
+                continue
+            shape = layer.shapes.get(name)
+            if shape is not None and not wide:
+                solver.add(shape)
+            elif shape is not None or wide:
+                v = z3.Int(name)
+                solver.add(v >= 0, v <= 255)
+            elif not name.startswith("status|"):
+                v = z3.Int(name)
+                solver.add(v >= 32, v <= 126)
+        answer = solver.check()
+        if answer != z3.sat:
+            if answer == z3.unsat:
+                self.report.unsat += 1
+            else:
+                self.report.unknown += 1
+            return None
+        model = solver.model()
+        out = {}
+        for name in needed:
+            if not name.startswith("!"):
+                value = model[z3.Int(name)]
+                if value is not None:
+                    out[name] = value.as_long()
+        return out
+
+    def _apply(self, case: Case, result: Result, model: dict[str, int], d: Decision) -> Case:
+        other = case.copy()
+        s = d.stmt
+        if s is not None:
+            other.reason = f"line {s.line}: {s.verb} {' '.join(str(x) for x in d.site[1:] if x is not None)} -> {not d.way}"
+        statuses: dict[tuple[str, str, int], list[int]] = {}
+        edits: dict[tuple[Any, ...], dict[int, int]] = defaultdict(dict)
+        for name, value in model.items():
+            source, offset = result.layer.variables[name]
+            if source[0] == "status":
+                old = result.layer.current_values
+                key = source[1:]
+                pair = statuses.setdefault(key, [old["|".join(map(str, (*source, k)))] for k in (0, 1)])
+                pair[offset] = value
+            else:
+                edits[source][offset] = value
+        for source, bytes_ in edits.items():
+            kind = source[0]
+            holder: Any
+            if kind == "file":
+                holder, index = other.files[source[1]].records, source[2]
+            elif kind == "stdin":
+                holder, index = other.stdin, source[1]
+            elif kind == "arg":
+                holder, index = other.args, source[1]
+            else:
+                holder, index = other.replies, source[1:]
+                holder.setdefault(index, next(after[source[3]] for name, n, _, after in result.calls if (name, n) == source[1:3]))
+            data = bytearray(holder[index])
+            for offset, value in bytes_.items():
+                data[offset] = value
+            holder[index] = bytes(data)
+        for key, (a, b) in statuses.items():
+            status = chr(a) + chr(b)
+            natural = "".join(chr(result.layer.current_values["|".join(map(str, ("status", *key, k)))]) for k in (0, 1))
+            if status == natural:
+                continue
+            path, verb, n = key
+            if status == "35" and verb == "OPEN" and n == 1 and path in other.files:
+                other.files[path].present = False  # a missing file needs no trick
+            elif status == "00":
+                other.faults.pop(key, None)
+                if path in other.files:
+                    other.files[path].present = True
+            else:
+                other.faults[key] = status
+        for f in other.files.values():
+            f.tidy()
+        return other
+
+    # -- result ------------------------------------------------------------
+
+    def _minimise(self) -> None:
+        """Keep the fewest, simplest cases with the same coverage."""
+        report = self.report
+        left_branches = set(report.branches)
+        left_statements = set(report.statements)
+        left_findings = set(report.findings)
+        pool = list(report.kept)
+        chosen = []
+        while pool and (left_branches or left_statements or left_findings):
+            best = max(pool, key=lambda x: (
+                len(x[1].branches & left_branches) * 2 + len(x[1].covered & left_statements) + len(set(x[1].findings) & left_findings) * 3,
+                -x[0].weight()))
+            gain = (best[1].branches & left_branches, best[1].covered & left_statements, set(best[1].findings) & left_findings)
+            if not any(gain):
+                break
+            chosen.append(best)
+            pool.remove(best)
+            left_branches -= gain[0]
+            left_statements -= gain[1]
+            left_findings -= gain[2]
+        chosen.sort(key=lambda x: x[0].weight())
+        for n, (case, _) in enumerate(chosen, 1):
+            case.name = f"case-{n:03}"
+        report.kept = chosen
+
+
+class _Hooks:
+    """Programs that are called but not provided. Known system routines are
+    modelled; for any other one, what it returns is an input of the test."""
+
+    def __init__(self, known: dict[str, Any], layer: Layer, case: Case, calls: list[Any]):
+        self.known, self.layer, self.case, self.calls = known, layer, case, calls
+        self.counts: dict[str, int] = defaultdict(int)
+
+    def __contains__(self, name: str) -> bool:
+        return True
+
+    def __getitem__(self, name: str) -> Any:
+        if name in self.known:
+            return self.known[name]
+        if name in SYSTEM:
+            return SYSTEM[name]
+        return lambda m, args: self._stub(name, m, args)
+
+    def _stub(self, name: str, m: Machine, args: list[Any]) -> None:
+        self.counts[name] += 1
+        n = self.counts[name]
+        before = [a.raw() if a is not None else b"" for a in args]
+        after = []
+        for k, a in enumerate(args):
+            if a is None:
+                after.append(b"")
+                continue
+            data = self.case.replies.get((name, n, k), before[k])[: a.size].ljust(a.size)
+            m.put(a, data, self.layer.input_cells(("reply", name, n, k), data))
+            after.append(data)
+        self.calls.append((name, n, before, after))
+
+
+def _abend(m: Machine, args: list[Any]) -> None:
+    raise Abend(m.field_number(args[0])[0] if args and args[0] is not None else 0)
+
+
+def _nothing(m: Machine, args: list[Any]) -> None:
+    return None
+
+
+SYSTEM = {"CEE3ABD": _abend, "ILBOABN0": _abend, "MVSWAIT": _nothing, "ILBOWAT0": _nothing}
+
+
+# --------------------------------------------------------------------------
+# Helpers
+# --------------------------------------------------------------------------
+
+_VARIABLES: dict[int, tuple[Any, frozenset[str]]] = {}
+
+
+def variables(e: Any) -> frozenset[str]:
+    """Names of the variables of a formula (cached, formulas share parts)."""
+    key = e.get_id()
+    got = _VARIABLES.get(key)
+    if got is not None and got[0].eq(e):
+        return got[1]
+    names: set[str] = set()
+    stack, visited = [e], set()
+    while stack:
+        x = stack.pop()
+        i = x.get_id()
+        if i in visited:
+            continue
+        visited.add(i)
+        if x.num_args() == 0:
+            if x.decl().kind() == z3.Z3_OP_UNINTERPRETED:
+                names.add(x.decl().name())
+        else:
+            stack.extend(x.children())
+    out = frozenset(names)
+    if len(_VARIABLES) > 200_000:
+        _VARIABLES.clear()
+    _VARIABLES[key] = (e, out)
+    return out
+
+
+def _elementary(item: Item, base: int) -> list[tuple[int, int, Type, str]]:
+    """Elementary fields of a group, REDEFINES left out."""
+    out = []
+    for k in range(item.entry.occurs or 1):
+        at = base + k * item.size
+        if item.type.kind == GROUP:
+            for child in item.children:
+                if not child.entry.redefines:
+                    out += _elementary(child, at)
+        else:
+            out.append((at + item.offset, item.size, item.type, item.name))
+    return out
+
+
+def _detail(item: Item) -> int:
+    return len(_elementary(item, 0))
+
+
+def _readable(raw: bytes, t: Type) -> bool:
+    if t.usage == "DISPLAY":
+        return V.display_digits(raw, t)[0].isdigit()
+    if t.usage == "COMP-3":
+        return raw.hex()[:-1].isdigit()
+    return True
+
+
+def plausible(t: Type, size: int, n: int, key: bool) -> bytes:
+    if t.kind == NUM:
+        return V.write_number((n, 0) if t.scale <= 0 or n else (n, t.scale), size, t) or default_bytes(t, size)
+    if t.kind in (ALNUM, ALPHA):
+        if key:
+            return b"%0*d" % (size, n % 10 ** min(size, 18)) if t.kind == ALNUM else b"A" * size
+        return b"A".ljust(size)
+    if t.kind == NEDIT:
+        return V.write_number((n, 0), size, t) or b" " * size
+    return default_bytes(t, size)

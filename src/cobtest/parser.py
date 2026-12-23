@@ -8,6 +8,7 @@ silently, because a statement skipped here would be a wrong test later.
 from __future__ import annotations
 
 from decimal import Decimal
+from itertools import count
 from pathlib import Path
 from typing import Any, Callable
 
@@ -81,13 +82,14 @@ END = Token(DOT, "<end of source>", "", 0)
 
 
 class Parser:
+    ids = count()  # statement numbers, unique across every program of a run
+
     def __init__(self, tokens: list[Token]):
         self.toks = tokens
         self.i = 0
         self.n = len(tokens)
         self.program: Program = None  # type: ignore[assignment]
         self.conditions: set[str] = set()
-        self.next_id = 0
         self.listing = 0  # inside a list of subscripts or arguments
 
     # ------------------------------------------------------------------
@@ -1244,8 +1246,7 @@ class Parser:
         t = self.next()
         if t.text in UNSUPPORTED_VERBS:
             raise Unsupported(f"{t.text} is not supported", t)
-        s = Stmt(t.text, t.line, t.file, id=self.next_id)
-        self.next_id += 1
+        s = Stmt(t.text, t.line, t.file, id=next(self.ids))
         method: Callable[[dict[str, Any]], None] | None = getattr(self, "s_" + t.text.lower(), None)
         if method is None:
             raise Unsupported(f"{t.text} is not supported", t)

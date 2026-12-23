@@ -129,9 +129,12 @@ class Machine:
         self.inst: Instance = None  # type: ignore[assignment]
         self.stack: list[Instance] = []
         self.symbolic: Any = None  # see concolic.py
+        self.ops: Any = V  # arithmetic; the symbolic layer brings its own
         self.exit_status = 0
         self.sort_runs: dict[str, Any] = {}
         self.shared: dict[str, Any] = {}  # EXTERNAL files
+        self.operations: dict[tuple[str, str], int] = {}
+        self.faults: dict[tuple[str, str, int], str] = {}  # (file, verb, n-th time) -> FILE STATUS
         for p in programs:
             self.add(p)
         self._exec: dict[str, Callable[[Stmt], Any]] = {
@@ -151,8 +154,11 @@ class Machine:
         if got is not None:
             return got
         outer = self.instance(program.parent) if program.parent else None
-        layout = Layout(program, self.dialect, outer.layout if outer else None)
-        layout.finish()
+        layout = program.layouts.get(self.dialect.name)
+        if layout is None:
+            layout = Layout(program, self.dialect, outer.layout if outer else None)
+            layout.finish()
+            program.layouts[self.dialect.name] = layout
         inst = Instance(program, layout, outer)
         self.instances[id(program)] = inst
         for storage in layout.storages:
@@ -201,7 +207,7 @@ class Machine:
                 block.shadow = None
             self._initial_values(storage, block, inst)
         for name in inst.indexes:
-            inst.indexes[name].block.data[:] = (1).to_bytes(4, "little")
+            self.put(inst.indexes[name], (1).to_bytes(4, "little"))
         inst.altered.clear()
         if not inst.files:
             from .files import Handle
@@ -484,7 +490,7 @@ class Machine:
         t = type(e)
         if t is Ref:
             return self.field(e)
-        if t is Num or t is Str or t is Fig or t is tuple or t is Field:
+        if t is Num or t is Str or t is Fig or t is Field or isinstance(e, tuple):
             return e
         if t is Bin or t is Neg:
             return self.number(e)
@@ -514,25 +520,24 @@ class Machine:
         t = type(e)
         if t is Num:
             return V.from_decimal(e.value)
-        if t is tuple:
-            return e
         if t is Ref:
             return self.field_number(self.field(e))
+        if isinstance(e, tuple):
+            return e
         if t is Bin:
             left, right = self.number(e.left), self.number(e.right)
             op = e.op
             if op == "+":
-                return V.add(left, right)
+                return self.ops.add(left, right)
             if op == "-":
-                return V.sub(left, right)
+                return self.ops.sub(left, right)
             if op == "*":
-                return V.mul(left, right)
+                return self.ops.mul(left, right)
             if op == "/":
-                return V.div(left, right)
-            return V.power(left, right)
+                return self.ops.div(left, right)
+            return self.ops.power(left, right)
         if t is Neg:
-            v, s = self.number(e.value)
-            return -v, s
+            return self.ops.sub((0, 0), self.number(e.value))
         if t is Field:
             return self.field_number(e)
         if t is Fig:
@@ -542,10 +547,13 @@ class Machine:
         if t is Str:
             return V.text_number(e.value.encode("latin-1"))
         got = self.value(e)
-        return got if type(got) is tuple else self.number(got)
+        return got if isinstance(got, tuple) else self.number(got)
 
     def field_number(self, f: Field) -> V.Number:
-        return V.read_number(bytes(f.block.data[f.off : f.off + f.size]), f.type)
+        number = V.read_number(bytes(f.block.data[f.off : f.off + f.size]), f.type)
+        if self.symbolic is not None and f.block.shadow:
+            return self.symbolic.read_number(f, number)
+        return number
 
     def integer(self, e: Any) -> int:
         if type(e) is Num:
@@ -569,7 +577,7 @@ class Machine:
             return bytes((self.fig_byte(v.name),)) * (size or 1)
         if t is Num:
             return v.text.lstrip("+-").replace(".", "").encode()
-        if t is tuple:
+        if isinstance(v, tuple):
             return str(abs(V.rescale(v, 0))).encode()
         return self.text(self.value(v), size)
 
@@ -596,16 +604,26 @@ class Machine:
     # MOVE
     # ------------------------------------------------------------------
 
-    def put(self, f: Field, data: bytes) -> None:
-        f.block.data[f.off : f.off + f.size] = data
+    def snapshot(self, f: Field) -> bytes:
+        """Bytes of a field that remember where they came from."""
+        if self.symbolic is not None and f.block.shadow:
+            return self.symbolic.snapshot(f)
+        return f.raw()
+
+    def poke(self, block: Block, off: int, data: bytes, cells: Any = None) -> None:
+        """The only way storage changes. ``cells`` says where the bytes come
+        from, for the symbolic layer; None means they are plain constants."""
+        block.data[off : off + len(data)] = data
+        if block.shadow or cells:
+            self.symbolic.write(block, off, len(data), cells)
+
+    def put(self, f: Field, data: bytes, cells: Any = None) -> None:
+        self.poke(f.block, f.off, data, cells)
 
     def move(self, source: Any, target: Field) -> None:
-        if self.symbolic is not None:
-            self.symbolic.before_move(source, target)
         data = self.converted(source, target)
-        target.block.data[target.off : target.off + target.size] = data
-        if self.symbolic is not None:
-            self.symbolic.after_move(source, target)
+        cells = self.symbolic.moved(source, target, data) if self.symbolic is not None else None
+        self.poke(target.block, target.off, data, cells)
 
     def converted(self, source: Any, target: Field) -> bytes:
         """The bytes ``target`` holds after MOVE source TO target."""
@@ -664,7 +682,7 @@ class Machine:
             if kind == AEDIT:
                 return V.edit_text(source.text.lstrip("+-").encode(), t)
             return V.write_number(V.from_decimal(source.value), size, t)  # type: ignore[return-value]
-        if st is tuple:
+        if isinstance(source, tuple):
             if kind in (GROUP, ALNUM, ALPHA):
                 return justify(str(abs(V.rescale(source, 0))).encode(), size, t.justified and kind != GROUP)
             return V.write_number(source, size, t)  # type: ignore[return-value]
@@ -675,9 +693,10 @@ class Machine:
         if target.type.kind not in (NUM, NEDIT, FLOAT, INDEX, POINTER):
             raise Fault("type", "arithmetic result into a non numeric field", self.stmt)
         data = V.write_number(number, target.size, target.type, rounded, keep)
+        cells = self.symbolic.stored(number, target, rounded, keep, data) if self.symbolic is not None else None
         if data is None:
             return False
-        target.block.data[target.off : target.off + target.size] = data
+        self.poke(target.block, target.off, data, cells)
         return True
 
     # ------------------------------------------------------------------
@@ -699,10 +718,11 @@ class Machine:
         if t is IsClass:
             return self.class_test(c) != c.negated
         if t is IsSign:
-            v = self.number(c.value)[0]
+            number = self.number(c.value)
+            v = number[0]
             result = v > 0 if c.name == "POSITIVE" else v < 0 if c.name == "NEGATIVE" else v == 0
             if self.symbolic is not None:
-                self.symbolic.sign(c, result)
+                self.symbolic.sign(number, c.name, result)
             return result != c.negated
         if t is Truth:
             return c.value
@@ -723,7 +743,7 @@ class Machine:
 
     def is_numeric(self, v: Any) -> bool:
         t = type(v)
-        return t is tuple or t is Num or (t is Field and v.type.kind in NUMERIC_KINDS)
+        return t is Num or (t is Field and v.type.kind in NUMERIC_KINDS) or isinstance(v, tuple)
 
     def compare(self, a: Any, b: Any) -> int:
         an, bn = self.is_numeric(a), self.is_numeric(b)
@@ -896,8 +916,6 @@ class Machine:
         for target, rounded, number in results:
             if not self.store(number, target, rounded, keep):
                 failed = True
-            if self.symbolic is not None:
-                self.symbolic.stored(target)
         return self.outcome(s, failed)
 
     def _arithmetic(self, s: Stmt, compute: Callable[[], list[tuple[Field, bool, V.Number]]]) -> Any:
@@ -912,7 +930,7 @@ class Machine:
     def _sum(self, items: list[Any]) -> V.Number:
         total: V.Number = (0, 0)
         for e in items:
-            total = V.add(total, self.number(e))
+            total = self.ops.add(total, self.number(e))
         return total
 
     def x_add(self, s: Stmt) -> Any:
@@ -921,7 +939,7 @@ class Machine:
             target, rounded = a["to"][0]
             pairs = self.corresponding(a["from"][0], target, True)
             return self._arithmetic(s, lambda: [
-                (self.field(y), rounded, V.add(self.number(x), self.number(y))) for x, y in pairs])
+                (self.field(y), rounded, self.ops.add(self.number(x), self.number(y))) for x, y in pairs])
         if a["giving"]:
             def compute() -> list[tuple[Field, bool, V.Number]]:
                 total = self._sum([*a["from"], *(r for r, _ in a["to"] or [])])
@@ -929,23 +947,15 @@ class Machine:
         else:
             def compute() -> list[tuple[Field, bool, V.Number]]:
                 total = self._sum(a["from"])
-                return self._each(s, a["to"], lambda f: V.add(self.field_number(f), total))
+                return self._each(s, a["to"], lambda f: self.ops.add(self.field_number(f), total))
         return self._arithmetic(s, compute)
 
     def _each(self, s: Stmt, targets: list[tuple[Any, bool]], f: Callable[[Field], V.Number]) -> list[tuple[Field, bool, V.Number]]:
-        """Targets are evaluated and stored one after the other: a later one
-        may be subscripted by an earlier one."""
-        if len(targets) == 1:
-            field_ = self.field(targets[0][0])
-            return [(field_, targets[0][1], f(field_))]
-        keep = s.a["on"] is not None or s.a["not_on"] is not None
         out = []
         for ref, rounded in targets:
             target = self.field(ref)
             number = f(target)
             out.append((target, rounded, number))
-            if ref is not targets[-1][0] and self.symbolic is None:
-                V.write_number(number, target.size, target.type, rounded, keep)
         return out
 
     def x_subtract(self, s: Stmt) -> Any:
@@ -954,14 +964,14 @@ class Machine:
             target, rounded = a["to"][0]
             pairs = self.corresponding(a["from"][0], target, True)
             return self._arithmetic(s, lambda: [
-                (self.field(y), rounded, V.sub(self.number(y), self.number(x))) for x, y in pairs])
+                (self.field(y), rounded, self.ops.sub(self.number(y), self.number(x))) for x, y in pairs])
 
         def compute() -> list[tuple[Field, bool, V.Number]]:
             total = self._sum(a["from"])
             if a["giving"]:
-                result = V.sub(self.number(a["to"][0][0]), total)
+                result = self.ops.sub(self.number(a["to"][0][0]), total)
                 return [(self.field(r), rounded, result) for r, rounded in a["giving"]]
-            return self._each(s, a["to"], lambda f: V.sub(self.field_number(f), total))
+            return self._each(s, a["to"], lambda f: self.ops.sub(self.field_number(f), total))
 
         return self._arithmetic(s, compute)
 
@@ -971,9 +981,9 @@ class Machine:
         def compute() -> list[tuple[Field, bool, V.Number]]:
             left = self.number(a["left"])
             if a["giving"]:
-                result = V.mul(left, self.number(a["to"][0][0]))
+                result = self.ops.mul(left, self.number(a["to"][0][0]))
                 return [(self.field(r), rounded, result) for r, rounded in a["giving"]]
-            return self._each(s, a["to"], lambda f: V.mul(self.field_number(f), left))
+            return self._each(s, a["to"], lambda f: self.ops.mul(self.field_number(f), left))
 
         return self._arithmetic(s, compute)
 
@@ -983,10 +993,10 @@ class Machine:
         def compute() -> list[tuple[Field, bool, V.Number]]:
             left = self.number(a["left"])
             if not a["giving"]:
-                return self._each(s, a["to"], lambda f: V.div(self.field_number(f), left))
+                return self._each(s, a["to"], lambda f: self.ops.div(self.field_number(f), left))
             other = self.number(a["to"][0][0])
             dividend, divisor = (left, other) if a["mode"] == "BY" else (other, left)
-            result = V.div(dividend, divisor)
+            result = self.ops.div(dividend, divisor)
             out = [(self.field(r), rounded, result) for r, rounded in a["giving"]]
             if a["remainder"] is not None:
                 target, rounded, _ = out[0]
@@ -996,7 +1006,7 @@ class Machine:
                 quotient = V.rescale(result, max(target.type.scale, 0)), max(target.type.scale, 0)
                 before = target.raw()
                 stored = self.store(result, target, rounded, a["on"] is not None or a["not_on"] is not None)
-                out.append((self.field(a["remainder"]), False, V.sub(dividend, V.mul(quotient, divisor))))
+                out.append((self.field(a["remainder"]), False, self.ops.sub(dividend, self.ops.mul(quotient, divisor))))
                 self.put(target, before)
                 if not stored:
                     out.pop()
@@ -1070,8 +1080,6 @@ class Machine:
                     else:
                         change = V.add if kind == "up" else V.sub
                         self.store(change(self.field_number(target), number), target, False, False)
-                    if self.symbolic is not None:
-                        self.symbolic.stored(target)
 
     def _set_address(self, targets: list[Any], value: Any) -> None:
         for t in targets:
@@ -1294,8 +1302,6 @@ class Machine:
         if k == 0:
             for r, first, _, _ in levels:
                 self.move(self.value(first), self.field(r))
-                if self.symbolic is not None:
-                    self.symbolic.stored(self.field(r))
         after = a["test_after"]
         while True:
             if not after and self._check(s, until, k):
@@ -1311,9 +1317,7 @@ class Machine:
             if after and self._check(s, until, k):
                 return None
             target = self.field(ref)
-            self.store(V.add(self.field_number(target), self.number(step)), target, False, False)
-            if self.symbolic is not None:
-                self.symbolic.stored(target)
+            self.store(self.ops.add(self.field_number(target), self.number(step)), target, False, False)
             if k + 1 < len(levels):
                 inner = levels[k + 1]
                 self.move(self.value(inner[1]), self.field(inner[0]))
@@ -1403,7 +1407,7 @@ class Machine:
                 out.append(V.shown(v.raw(), v.type))
             elif type(v) is Num:
                 out.append(v.text.lstrip("+").encode())
-            elif type(v) is tuple:
+            elif isinstance(v, tuple):
                 out.append(shown_number(v))
             else:
                 out.append(self.text(v, 1))
@@ -1420,9 +1424,11 @@ class Machine:
         elif device in ("", "SYSIN", "SYSIPT", "CONSOLE", "SYSCONS"):
             line = self.stdin.pop(0) if self.stdin else b""
             if self.symbolic is not None:
-                self.symbolic.accepting(target, line)
+                self.symbolic.accepted(target, line)
             raw = target.type.kind == NUM and target.type.usage == "DISPLAY" and len(line) >= target.size
-            self.move(temp(line), Field(target.block, target.off, target.size, TEXT) if raw else target)
+            source = temp(line)
+            source.block.shadow = getattr(line, "cells", None)
+            self.move(source, Field(target.block, target.off, target.size, TEXT) if raw else target)
         else:
             raise NotModelled(f"ACCEPT FROM {source}")
         return self.outcome(s, False)
@@ -1461,15 +1467,14 @@ class Machine:
                         data = data[:k]
                 room = target.size - at
                 piece = data[:room]
-                target.block.data[target.off + at : target.off + at + len(piece)] = piece
+                cells = self.symbolic.piece(source, 0, len(piece)) if self.symbolic is not None else None
+                self.poke(target.block, target.off + at, piece, cells)
                 at += len(piece)
                 if len(data) > room:
                     overflow = True
                     break
             if a["pointer"] is not None:
                 self._set_number(a["pointer"], at + 1)
-        if self.symbolic is not None:
-            self.symbolic.stored(target)
         return self.outcome(s, overflow)
 
     def x_unstring(self, s: Stmt) -> Any:
@@ -1553,8 +1558,6 @@ class Machine:
                     value = V._digits_value(bytes(changed))
                     changed = bytearray(V.write_display(value, negative, target.size, target.type))
             self.put(target, bytes(changed))
-            if self.symbolic is not None:
-                self.symbolic.stored(target)
 
     def _limits(self, data: bytes, clauses: list[tuple[str, Any]]) -> tuple[int, int]:
         low, high = 0, len(data)
@@ -1605,7 +1608,7 @@ class Machine:
         for counter, *_, count in rules:
             if count:
                 f = self.field(counter)
-                self.store(V.add(self.field_number(f), (count, 0)), f, False, False)
+                self.store(self.ops.add(self.field_number(f), (count, 0)), f, False, False)
 
     def _replace(self, clauses: list[Any], data: bytearray) -> None:
         original = bytes(data)
@@ -1678,7 +1681,7 @@ class Machine:
                     return self.block(body) if body else None
             self.store((k + 1, 0), index, False, False)
             if also is not None:
-                self.store(V.add(self.field_number(also), (1, 0)), also, False, False)
+                self.store(self.ops.add(self.field_number(also), (1, 0)), also, False, False)
 
     def _search_all(self, s: Stmt, item: Item, index: Field, size: int) -> Any:
         """Binary search; the result is the one a linear scan gives when the
@@ -1778,7 +1781,8 @@ class Machine:
     def set_status(self, handle: Any, status: str) -> None:
         handle.status = status
         if handle.entry.status is not None:
-            self.put(self.field(handle.entry.status), status.encode())
+            cells = self.symbolic.status_cells(handle, status) if self.symbolic is not None else None
+            self.put(self.field(handle.entry.status), status.encode(), cells)
 
     def declarative(self, handle: Any) -> tuple[bool, Any]:
         here = inst = self.inst
@@ -1820,6 +1824,14 @@ class Machine:
         if status[0] == "0" and a["into"] is not None:
             self.move(self.record_field(handle), self.full(self.field(a["into"])))
         return self.file_done(s, handle, status, "END")
+
+    def fit(self, handle: Any, sizes: tuple[int, int]) -> Field:
+        """The record just read, at a size the sort file accepts."""
+        block, off = handle.area(self)
+        size = min(max(handle.last_size, sizes[0]), sizes[1])
+        if handle.last_size < size:
+            self.poke(block, off + handle.last_size, b" " * (min(size, len(block.data) - off) - handle.last_size))
+        return Field(block, off, size, TEXT)
 
     def record_field(self, handle: Any) -> Field:
         """The record area as last read, for INTO."""
@@ -1874,7 +1886,7 @@ class Machine:
         record = self.field(a["record"])
         if a["from"] is not None:
             self.move(self.value(a["from"]), record)
-        self.sort_runs[self.file_of_record(a["record"])].append(self.field(a["record"]).raw())
+        self.sort_runs[self.file_of_record(a["record"])].append(self.snapshot(self.field(a["record"])))
 
     def x_return(self, s: Stmt) -> Any:
         a = s.a
@@ -1884,7 +1896,7 @@ class Machine:
         data = run.pop(0)
         handle = self.handle(a["file"])
         block, off = handle.area(self)
-        block.data[off : off + len(data)] = data
+        self.poke(block, off, data, getattr(data, "cells", None))
         handle.last_size = len(data)
         if a["into"] is not None:
             self.move(self.record_field(handle), self.full(self.field(a["into"])))

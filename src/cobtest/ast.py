@@ -257,3 +257,4 @@ class Program:
     sections: list[Section] = field(default_factory=list)
     paragraphs: list[Paragraph] = field(default_factory=list)
     sql: list[tuple[int, list[Any]]] = field(default_factory=list)  # EXEC SQL in the data division
+    layouts: dict[str, Any] = field(default_factory=dict, repr=False)  # dialect -> Layout, references point into it

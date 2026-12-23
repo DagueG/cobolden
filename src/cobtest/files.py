@@ -45,6 +45,26 @@ class Disk:
         return out
 
 
+def operation(name: str) -> Any:
+    """Let a test case make the n-th OPEN, READ... of a file fail."""
+
+    def wrap(method: Any) -> Any:
+        def run(self: "Handle", m: Any, *args: Any) -> Any:
+            path = self.path(m)
+            key = (path, name)
+            count = m.operations.get(key, 0) + 1
+            m.operations[key] = count
+            self.operation = (path, name, count)
+            status = m.faults.get((path, name, count))
+            if status is None:
+                return method(self, m, *args)
+            return (status, False) if name == "WRITE" else status
+
+        return run
+
+    return wrap
+
+
 class Handle:
     """A file as one program sees it."""
 
@@ -65,6 +85,7 @@ class Handle:
         self.lines_on_page = 0
         self.missing = False
         self.moved: Any = None
+        self.operation: Any = None  # last (path, verb, count)
 
     # -- description -------------------------------------------------------
 
@@ -122,6 +143,7 @@ class Handle:
 
     # -- open and close ----------------------------------------------------
 
+    @operation("OPEN")
     def open(self, m: Any, mode: str) -> str:
         e = self.entry
         self.wanted = mode
@@ -173,6 +195,7 @@ class Handle:
             m.store((1, 0), m.inst.linage[e.name], False, False)
         return "05" if created else "00"
 
+    @operation("CLOSE")
     def close(self, m: Any, option: str) -> str:
         if not self.mode:
             return "42"
@@ -234,6 +257,7 @@ class Handle:
         block, off = self.area(m)
         low, high = self.sizes(m)
         status = "00"
+        cells = getattr(data, "cells", None)
         if len(data) > high:
             data = data[:high]
             status = "04"
@@ -245,14 +269,13 @@ class Handle:
             size, status = high, "00"
         elif self.entry.organization != "SEQUENTIAL" or not self.variable(m):
             data = data.ljust(high) if len(data) < high and self.entry.organization == "SEQUENTIAL" else data
-        block.data[off : off + len(data)] = data
-        if m.symbolic is not None:
-            m.symbolic.record_read(self, block, off, len(data))
+        m.poke(block, off, data, cells)
         self.last_size = size
         if self.entry.varying and self.entry.varying[2] is not None:
             m.store((size, 0), m.field(self.entry.varying[2]), False, False)
         return status
 
+    @operation("READ")
     def read(self, m: Any, direction: str, key: Ref | None, invalid: bool) -> str:
         if self.mode not in ("INPUT", "I-O"):
             return "47"
@@ -341,6 +364,7 @@ class Handle:
                 status = "02"
         return status
 
+    @operation("START")
     def start(self, m: Any, op: str, ref: Ref | None) -> str:
         if self.mode not in ("INPUT", "I-O"):
             return "47"
@@ -373,6 +397,7 @@ class Handle:
 
     # -- writing -----------------------------------------------------------
 
+    @operation("WRITE")
     def write(self, m: Any, record: Any, advancing: Any) -> tuple[str, bool]:
         e = self.entry
         allowed = ("OUTPUT", "EXTEND") if e.access == "SEQUENTIAL" or e.organization in ("SEQUENTIAL", "LINE SEQUENTIAL") else (
@@ -388,7 +413,7 @@ class Handle:
             return "44", False
         if e.varying is None and not self.variable(m):
             size = high
-        data = bytes(block.data[off : off + size])
+        data = m.snapshot(type(record)(block, off, size, record.type)) if hasattr(record, "type") else bytes(block.data[off : off + size])
         records = self.data.records  # type: ignore[union-attr]
         self.last_size = size
         if e.organization in ("SEQUENTIAL", "LINE SEQUENTIAL"):
@@ -479,6 +504,7 @@ class Handle:
             text.extend([b"\f"] if page_break else [b""] * (lines - 1))
         return end
 
+    @operation("REWRITE")
     def rewrite(self, m: Any, record: Any) -> str:
         e = self.entry
         if self.mode != "I-O":
@@ -488,7 +514,7 @@ class Handle:
         low, high = self.sizes(m)
         if e.varying is None and not self.variable(m):
             size = high
-        data = bytes(block.data[off : off + size])
+        data = m.snapshot(type(record)(block, off, size, record.type))
         records = self.data.records  # type: ignore[union-attr]
         if e.organization in ("SEQUENTIAL", "LINE SEQUENTIAL"):
             if not self.can_rewrite:
@@ -530,6 +556,7 @@ class Handle:
                 return status
         return "23"
 
+    @operation("DELETE")
     def delete(self, m: Any) -> str:
         e = self.entry
         if self.mode != "I-O":
@@ -596,9 +623,7 @@ def sort_statement(m: Any, s: Stmt) -> Any:
                 m.set_status(other, status)
                 if status[0] != "0":
                     break
-                block, off = other.area(m)
-                data = bytes(block.data[off : off + other.last_size])
-                run.append(data.ljust(handle.sizes(m)[0]) if len(data) < handle.sizes(m)[0] else data[: handle.sizes(m)[1]])
+                run.append(m.snapshot(m.fit(other, handle.sizes(m))))
             m.set_status(other, other.close(m, ""))
     fields = []
     for ascending, keys in a["keys"]:
@@ -618,7 +643,7 @@ def sort_statement(m: Any, s: Stmt) -> Any:
         block, off = other.area(m)
         low, high = other.sizes(m)
         for data in run:
-            block.data[off : off + high] = data[:high].ljust(high)
+            m.poke(block, off, data[:high].ljust(high), getattr(data, "cells", None))
             size = min(max(len(data), low), high)
             if other.entry.varying and other.entry.varying[2] is not None:
                 m.store((size, 0), m.field(other.entry.varying[2]), False, False)
@@ -656,4 +681,4 @@ def _sort_table(m: Any, s: Stmt) -> None:
             inner = key.item or m.resolve(key)
             fields.append((ascending, inner.offset - item.offset, inner.size, inner.type))
     rows.sort(key=cmp_to_key(lambda x, y: _order(m, fields, x, y, a["sequence"])))
-    block.data[start : start + count * item.size] = b"".join(rows)
+    m.poke(block, start, b"".join(rows))
