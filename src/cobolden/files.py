@@ -171,8 +171,7 @@ class Handle:
                 m.disk.files[path] = data
         elif data.organization != organization and {data.organization, organization} != {"SEQUENTIAL", "LINE SEQUENTIAL"} or organization == "INDEXED" and data.keys and self.key_specs(m)[0] != data.keys:
             return "39"
-        elif organization != "INDEXED" and data.maximum and (data.maximum, data.minimum) != (high, low) and data.records and not (
-                organization == "LINE SEQUENTIAL"):
+        elif organization != "INDEXED" and data.maximum and (data.maximum, data.minimum) != (high, low) and data.records and organization != "LINE SEQUENTIAL":
             if data.maximum > high:
                 pass
         self.data = data

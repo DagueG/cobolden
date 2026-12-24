@@ -93,7 +93,7 @@ def ways(s: Stmt) -> list[Any]:
 
 
 class Explorer:
-    def __init__(self, programs: list[Program], dialect: Dialect = IBM, seconds: float = 60, max_runs: int = 4000,
+    def __init__(self, programs: list[Program], dialect: Dialect = IBM, seconds: float = 60, max_runs: int = 10**9,
                  max_records: int = 3, seeds: list[Case] | None = None, hooks: dict[str, Any] | None = None,
                  log: Callable[[str], None] | None = None):
         self.programs, self.dialect = programs, dialect
@@ -124,6 +124,7 @@ class Explorer:
         if self.cics:
             self._online_shapes(execs)
         self.pool: list[Case] = []  # every case that was run, for mutation testing
+        self.by_way: dict[tuple[int, Any], tuple[int, Case]] = {}  # the fullest run that took each branch
         self.depth: dict[str, int] = {}  # case -> statements it runs
         self.random = random.Random(1)
 
@@ -361,6 +362,7 @@ class Explorer:
         rounds = quiet = stale = best = 0
         spent = 0
         rota: deque[tuple[int, Any]] = deque()
+        rotb: deque[tuple[int, Any]] = deque()
         while time.time() < self.deadline and report.runs < self.max_runs:
             if report.runs % 20 == 0:
                 gc.collect()  # formulas live in Z3, out of sight of the collector
@@ -377,24 +379,26 @@ class Explorer:
                 self._again_from_the_pool(rounds)
                 rounds += 1
                 continue
-            if quiet >= 15 and spent < 0.35 * self._work():
+            if quiet >= 15 and spent < 0.4 * self._work():
                 # The easy flips no longer bring anything: chase the flags,
                 # one missing branch after the other, within a share of the
                 # work. Counting work and not seconds makes runs repeatable.
-                began = self._work()
-                for _ in range(len(report.all_branches)):
-                    if not rota:
-                        rota.extend(sorted(report.all_branches - report.branches, key=str))
-                        if not rota:
+                began, count = self._work(), len(report.branches)
+                for goals, chase, share in ((rota, self._flags, 60), (rotb, self._pursue, 400)):
+                    before = self._work()
+                    for _ in range(len(report.all_branches)):
+                        if not goals:
+                            goals.extend(self._by_promise())
+                            if not goals:
+                                break
+                        goal = goals.popleft()
+                        if goal not in report.branches and chase(*goal) or self._work() - before > share:
                             break
-                    goal = rota.popleft()
-                    if goal not in report.branches and self._flags(*goal):
-                        break
-                    if self._work() - began > 60:
-                        break
                 spent += self._work() - began
-                quiet = 10
+                quiet = 0 if len(report.branches) > count else 10
                 self._cross()
+                if not self.queue:
+                    continue
             _, _, case = heapq.heappop(self.queue)
             covered = len(report.branches)
             result = self.run(case)
@@ -439,6 +443,9 @@ class Explorer:
 
     def _remember_ways(self, case: Case, result: Result) -> None:
         report = self.report
+        for key in result.branches:
+            if key not in self.by_way or len(result.covered) > self.by_way[key][0]:
+                self.by_way[key] = len(result.covered), case
         for sid in {sid for sid, _ in result.branches}:
             bucket = self.reached[sid]
             if len(bucket) >= 10:
@@ -553,6 +560,85 @@ class Explorer:
                         if found >= 2 or i < steps - 6:
                             break
         return pushed
+
+    def _by_promise(self) -> list[tuple[int, Any]]:
+        """Missing branches in program order, one of each statement at a time."""
+        by_statement: dict[int, list[Any]] = defaultdict(list)
+        for sid, way in sorted(self.report.all_branches - self.report.branches, key=lambda x: (x[0], isinstance(x[1], str), str(x[1]).zfill(4))):
+            by_statement[sid].append(way)
+        order = sorted(by_statement)
+        out = []
+        for turn in range(max(map(len, by_statement.values()), default=0)):
+            out += [(sid, by_statement[sid][-1 - turn]) for sid in order if turn < len(by_statement[sid])]
+        return out
+
+    def _pursue(self, sid: int, way: Any) -> None:
+        """One field after the other. A screen with thirty checks sends its
+        good news only when every field is right, so the search corrects the
+        complaint the statement saw, runs again, and takes on the next."""
+
+        def taken(result: Result) -> list[Any]:
+            return [w for s, w in result.branches if s == sid]
+
+        def rank(ways: list[Any]) -> int:
+            """The further down an EVALUATE, the more tests before it held."""
+            goal = place_of(way)
+            return max((x for x in map(place_of, ways) if x <= goal), default=-1)
+
+        def place_of(w: Any) -> int:
+            return w if type(w) is int else 1000 if w == "other" else 0
+
+        start = [c for (s, w), (_, c) in self.by_way.items() if s == sid and place_of(w) <= place_of(way)]
+        start = [c for c in start if not self.tried["pursued", sid, way, c.digest()]]
+        if not start:
+            return
+        results = [(c, self.again(c)) for c in start[-6:]]
+        case, result = max(results, key=lambda x: (rank(taken(x[1])), len(x[1].covered)))
+        self.tried["pursued", sid, way, case.digest()] = 1
+
+        def stand(result: Result) -> tuple[int, Any]:
+            """How far down we are, and which statement set the flag."""
+            ways = taken(result)
+            last = max(ways, key=lambda w: rank([w]), default=None)
+            return rank(ways), result.layer.decisive.get((sid, last), (0, -1))[1]
+
+        visited = {stand(result)}
+        for _ in range(150):
+            here = stand(result)
+            wrong = [w for w in taken(result) if w != way]
+            marks = [result.layer.decisive[sid, w] for w in wrong if (sid, w) in result.layer.decisive]
+            best: tuple[int, Case, Result] | None = None
+            for steps, _writer in sorted(set(marks), reverse=True):
+                for i in range(min(steps, len(result.path)) - 1, max(-1, steps - 13), -1):
+                    if result.path[i].kind == "pin":
+                        continue
+                    if time.time() > self.deadline:
+                        return
+                    solved = self.solve(case, result, i)
+                    if solved is None or solved.digest() in self.seen:
+                        continue
+                    self.seen.add(solved.digest())
+                    other = self.run(solved)
+                    self.pool.append(solved)
+                    self.depth[solved.digest()] = len(other.covered)
+                    if self._keep(solved, other):
+                        self.seen.discard(solved.digest())
+                        self.push(solved, 1)  # worth a full look later
+                    if way in taken(other):
+                        return
+                    there = stand(other)
+                    if there in visited or there[0] < here[0]:
+                        continue
+                    if best is None or there[0] > best[0]:
+                        best = there[0], solved, other
+                    if there[0] > here[0]:
+                        break
+                if best is not None and best[0] > here[0]:
+                    break
+            if best is None:
+                return
+            _, case, result = best
+            visited.add(stand(result))
 
     def again(self, case: Case) -> Result:
         """The full result of a case, run again if it was let go."""

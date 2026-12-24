@@ -189,6 +189,7 @@ class Layer:
         self.clock = 0
         self.carried: list[Any] | None = None
         self.touched: list[tuple[int, int, int]] = []
+        self.decisive: dict[tuple[int, Any], tuple[int, int]] = {}  # the last flag that was tested
         self.blame: dict[tuple[int, Any], tuple[tuple[int, int], ...]] = {}
 
     # -- variables ---------------------------------------------------------
@@ -309,6 +310,7 @@ class Layer:
 
     def branched(self, s: Stmt, way: Any) -> None:
         if self.touched:
+            self.decisive[s.id, way] = self.touched[-1][1:]
             self.blame[s.id, way] = tuple(sorted({(steps, writer) for _, steps, writer in self.touched}))
             self.touched = []
 
