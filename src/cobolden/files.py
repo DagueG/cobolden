@@ -29,7 +29,7 @@ class Dataset:
     serial: dict[tuple[int, bytes], int] = field(default_factory=dict)  # order of duplicate alternate keys
     clock: int = 0
 
-    def copy(self) -> "Dataset":
+    def copy(self) -> Dataset:
         return Dataset(self.organization, list(self.records), self.keys, self.duplicates, list(self.text), self.maximum, self.minimum,
                        dict(self.serial), self.clock)
 
@@ -39,7 +39,7 @@ class Disk:
         self.files: dict[str, Dataset] = {}
         self.locked: set[str] = set()
 
-    def copy(self) -> "Disk":
+    def copy(self) -> Disk:
         out = Disk()
         out.files = {name: data.copy() for name, data in self.files.items()}
         return out
@@ -49,7 +49,7 @@ def operation(name: str) -> Any:
     """Let a test case make the n-th OPEN, READ... of a file fail."""
 
     def wrap(method: Any) -> Any:
-        def run(self: "Handle", m: Any, *args: Any) -> Any:
+        def run(self: Handle, m: Any, *args: Any) -> Any:
             path = self.path(m)
             key = (path, name)
             count = m.operations.get(key, 0) + 1
@@ -169,9 +169,7 @@ class Handle:
                 data.keys, data.duplicates = self.key_specs(m)
             if not self.missing:
                 m.disk.files[path] = data
-        elif data.organization != organization and {data.organization, organization} != {"SEQUENTIAL", "LINE SEQUENTIAL"}:
-            return "39"
-        elif organization == "INDEXED" and data.keys and self.key_specs(m)[0] != data.keys:
+        elif data.organization != organization and {data.organization, organization} != {"SEQUENTIAL", "LINE SEQUENTIAL"} or organization == "INDEXED" and data.keys and self.key_specs(m)[0] != data.keys:
             return "39"
         elif organization != "INDEXED" and data.maximum and (data.maximum, data.minimum) != (high, low) and data.records and not (
                 organization == "LINE SEQUENTIAL"):

@@ -15,11 +15,11 @@ from weakref import WeakValueDictionary
 import z3
 
 _serial = count(1)
-_interned: WeakValueDictionary[str, "Term"] = WeakValueDictionary()
+_interned: WeakValueDictionary[str, Term] = WeakValueDictionary()
 
 
 class Term:
-    __slots__ = ("op", "args", "uid", "_names", "__weakref__")
+    __slots__ = ("__weakref__", "_names", "args", "op", "uid")
 
     def __init__(self, op: str, args: tuple[Any, ...]):
         self.op, self.args, self.uid = op, args, next(_serial)
@@ -49,7 +49,7 @@ class Term:
 
     __rmul__ = __mul__
 
-    def __neg__(self) -> "Term":
+    def __neg__(self) -> Term:
         return Term("*", (self, -1))
 
     def __eq__(self, other: object) -> Any:
@@ -58,16 +58,16 @@ class Term:
     def __ne__(self, other: object) -> Any:
         return Term("!=", (self, other))
 
-    def __lt__(self, other: Any) -> "Term":
+    def __lt__(self, other: Any) -> Term:
         return Term("<", (self, other))
 
-    def __le__(self, other: Any) -> "Term":
+    def __le__(self, other: Any) -> Term:
         return Term("<=", (self, other))
 
-    def __gt__(self, other: Any) -> "Term":
+    def __gt__(self, other: Any) -> Term:
         return Term(">", (self, other))
 
-    def __ge__(self, other: Any) -> "Term":
+    def __ge__(self, other: Any) -> Term:
         return Term(">=", (self, other))
 
     def __hash__(self) -> int:
@@ -81,7 +81,7 @@ class Term:
     def num_args(self) -> int:
         return 0 if self.op in ("var", "const") else len(self.args)
 
-    def decl(self) -> "Term":
+    def decl(self) -> Term:
         return self
 
     def name(self) -> str:

@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from datetime import date, timedelta
 from decimal import Context, Decimal
-from typing import Any, Callable
+from typing import Any
 
 from . import values as V
 from .ast import Func, Num, Ref, Str
@@ -139,7 +140,7 @@ def f_mean(m: Any, args: list[Any]) -> V.Number:
 
 
 def f_median(m: Any, args: list[Any]) -> V.Number:
-    items = sorted((V.to_decimal(x) for x in numbers(m, args)))
+    items = sorted(V.to_decimal(x) for x in numbers(m, args))
     n = len(items)
     if n % 2:
         return V.from_decimal(items[n // 2])
@@ -292,7 +293,7 @@ def f_test_numval(m: Any, args: list[Any]) -> V.Number:
     import re
 
     text = m.text(args[0]).decode("latin-1")
-    return (0 if re.fullmatch(NUMBER_TEXT, text, re.I) else 1), 0
+    return (0 if re.fullmatch(NUMBER_TEXT, text, re.IGNORECASE) else 1), 0
 
 
 def f_test_numval_c(m: Any, args: list[Any]) -> V.Number:
@@ -302,7 +303,7 @@ def f_test_numval_c(m: Any, args: list[Any]) -> V.Number:
     currency = re.escape(m.text(args[1]).decode("latin-1").strip() if len(args) > 1 else m.inst.program.currency)
     digits = r"(\d[\d,]*(\.\d*)?|\.\d+)"
     pattern = rf"\s*[+-]?\s*({currency})?\s*{digits}\s*|\s*({currency})?\s*{digits}\s*(\+|-|CR|DB)?\s*"
-    return (0 if re.fullmatch(pattern, text, re.I) else 1), 0
+    return (0 if re.fullmatch(pattern, text, re.IGNORECASE) else 1), 0
 
 
 TABLE: dict[str, Callable[[Any, list[Any]], Any]] = {

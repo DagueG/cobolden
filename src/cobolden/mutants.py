@@ -9,22 +9,23 @@ published case.
 from __future__ import annotations
 
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Any, Callable
+from itertools import chain
+from typing import Any
 
 from .ast import And, Bin, CondName, Func, IsClass, IsSign, Neg, Not, Num, Or, Ref, Rel, Stmt, Str
-from .cases import Case, Result
+from .cases import Case
 from .files import Dataset, Disk
 from .layout import Dialect
 from .machine import Fault, Machine, StepLimit, temp
 
 SWAPS = {"<": ("<=", ">"), "<=": ("<",), ">": (">=", "<"), ">=": (">",), "=": ("<>",), "<>": ("=",)}
 ARITHMETIC = {"+": "-", "-": "+", "*": "/", "/": "*"}
+LATE = "a result too long is cut too late"
 SKIPPABLE = frozenset(
-    "MOVE ADD SUBTRACT MULTIPLY DIVIDE COMPUTE PERFORM SET INITIALIZE WRITE REWRITE DELETE STRING UNSTRING INSPECT DISPLAY CALL "
-    "CLOSE EXEC".split())
+    ["MOVE", "ADD", "SUBTRACT", "MULTIPLY", "DIVIDE", "COMPUTE", "PERFORM", "SET", "INITIALIZE", "WRITE", "REWRITE", "DELETE", "STRING", "UNSTRING", "INSPECT", "DISPLAY", "CALL", "CLOSE", "EXEC"])
 
 
 @dataclass(slots=True)
@@ -96,9 +97,7 @@ def _condition_mutants(s: Stmt, c: Any, entry: Callable[[Any], None]) -> Iterato
                 yield Mutant(s, f"{node.op} becomes {op}", *_swap(node, "op", op))
             for side in (node.left, node.right):
                 for e in _expressions(side):
-                    if isinstance(e, Num):
-                        yield from _literal(s, e)
-                    elif isinstance(e, Str):
+                    if isinstance(e, Num) or isinstance(e, Str):
                         yield from _literal(s, e)
         elif isinstance(node, (And, Or)):
             kind = "AND becomes OR" if isinstance(node, And) else "OR becomes AND"
@@ -132,7 +131,7 @@ def mutants_of(s: Stmt) -> Iterator[Mutant]:
             for row in tests:
                 for n, test in enumerate(row):
                     if test[0] == "cond":
-                        put = lambda c, row=row, n=n: row.__setitem__(n, ("cond", c))  # noqa: E731
+                        put = lambda c, row=row, n=n: row.__setitem__(n, ("cond", c))
                         for m in _condition_mutants(s, test[1], put):
                             m.what = f"WHEN of line {line}: {m.what}"
                             yield m
@@ -170,7 +169,7 @@ def mutants_of(s: Stmt) -> Iterator[Mutant]:
         # COBOL drops the digits that do not fit. Another language may refuse
         # the result, or keep it whole until it is written.
         yield Mutant(s, "a result too long is not stored", lambda: a.__setitem__("on", []), lambda: a.__setitem__("on", None))
-        yield Mutant(s, "a result too long is cut too late", lambda: a.__setitem__("late", True), lambda: a.pop("late"))
+        yield Mutant(s, LATE, lambda: a.__setitem__("late", True), lambda: a.pop("late"))
 
 
 def fingerprint(ending: str, code: int, stdout: list[bytes], files: dict[str, Any], args: list[bytes]) -> Any:
@@ -222,7 +221,7 @@ class Bench:
         if m._line:
             m.stdout.append(m._line)
         self.branches = m.branches
-        self.undefined = m.undefined
+        self.undefined = m.undefined or ending == "loop"  # neither makes a test
         calls = [(name, n, *before) for name, n, before, _ in m.calls]  # type: ignore[attr-defined]
         if online is not None:  # what an online program does is what it shows
             shown = tuple((c.command, *c.before) for c in online.log)
@@ -255,8 +254,10 @@ def score(bench: Bench, statements: list[Stmt], cases: list[Case], deadline: flo
 
 
 def kill(bench: Bench, mutant: Mutant, reaching: list[tuple[Case, Any, set[int], int]]) -> bool:
+    bench.late = mutant.what == LATE
+    if bench.late:
+        reaching = [(case, bench.run(case)[0], covered, steps) for case, _, covered, steps in reaching]
     mutant.apply()
-    bench.late = mutant.stmt.a.get("late", False)
     try:
         for case, expected, _, steps in reaching:
             got, _, _ = bench.run(case, steps * 3 + 2000)
@@ -336,9 +337,8 @@ def unmask(bench: Bench, survivors: list[Mutant], pool: list[Case], vary: Callab
         if time.time() > deadline:
             left += survivors[n:]
             break
-        limit = min(deadline, time.time() + max(0.5, 2 * (deadline - time.time()) / (len(survivors) - n)))
-        for case in (*added, *attempts(mutant)):
-            if time.time() > limit:
+        for tries, case in enumerate(chain(tuple(added), attempts(mutant))):
+            if tries > 150 or time.time() > deadline:
                 left.append(mutant)
                 break
             expected, covered, steps, _ = original(case)

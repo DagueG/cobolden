@@ -7,8 +7,9 @@ import heapq
 import random
 import time
 from collections import OrderedDict, defaultdict, deque
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
-from typing import Any, Callable, Iterator
+from typing import Any
 
 import z3
 
@@ -18,9 +19,9 @@ from .ast import FileEntry, Program, Ref, Stmt
 from .cases import Case, FileInput, Result
 from .concolic import Decision, Layer, traced
 from .files import Dataset, Disk, Handle
-from .online import labels
 from .layout import ALNUM, ALPHA, GROUP, IBM, NEDIT, NUM, Dialect, Item, Type
-from .machine import Fault, Machine, NotModelled, StepLimit, all_statements, default_bytes, temp
+from .machine import Fault, Machine, StepLimit, all_statements, default_bytes, temp
+from .online import labels
 
 
 class Abend(Exception):
@@ -211,6 +212,8 @@ class Explorer:
                     item = layout.find(ref)
                     if item is not None and item not in parts:
                         parts.append(item)
+        if not parts and len(_elementary(self.linkage[1], 0)) > 2:
+            parts = [self.linkage[1]]  # the program works in the area itself
         self.area = parts
 
     def first_online(self, aid: bytes, with_area: bool, records: int) -> Case:
@@ -356,7 +359,7 @@ class Explorer:
             for count in (1, 2, 0):
                 self.push(self.first_case(count), 0)
         rounds = quiet = stale = best = 0
-        spent = 0.0
+        spent = 0
         rota: deque[tuple[int, Any]] = deque()
         while time.time() < self.deadline and report.runs < self.max_runs:
             if report.runs % 20 == 0:
@@ -374,10 +377,11 @@ class Explorer:
                 self._again_from_the_pool(rounds)
                 rounds += 1
                 continue
-            if quiet >= 15 and spent < 0.35 * (time.time() - started):
+            if quiet >= 15 and spent < 0.35 * self._work():
                 # The easy flips no longer bring anything: chase the flags,
-                # one missing branch after the other, within a time share.
-                began = time.time()
+                # one missing branch after the other, within a share of the
+                # work. Counting work and not seconds makes runs repeatable.
+                began = self._work()
                 for _ in range(len(report.all_branches)):
                     if not rota:
                         rota.extend(sorted(report.all_branches - report.branches, key=str))
@@ -386,9 +390,9 @@ class Explorer:
                     goal = rota.popleft()
                     if goal not in report.branches and self._flags(*goal):
                         break
-                    if time.time() - began > 0.5:
+                    if self._work() - began > 60:
                         break
-                spent += time.time() - began
+                spent += self._work() - began
                 quiet = 10
                 self._cross()
             _, _, case = heapq.heappop(self.queue)
@@ -617,6 +621,10 @@ class Explorer:
                 other.reason = f"record removed from {path}"
                 self.push(other, 1)
 
+    def _work(self) -> int:
+        report = self.report
+        return 4 * report.runs + report.solved + report.unsat + report.unknown
+
     def _cross(self) -> None:
         """An online task depends on the key, the screen and what the last
         task left. Runs that differ in one of them are worth mixing."""
@@ -749,7 +757,7 @@ class Explorer:
                     solver.assert_and_track(terms.to_z3(c, memo), f"?{n}")
                 else:
                     solver.add(terms.to_z3(c, memo))
-        for name in needed:
+        for name in sorted(needed):
             if name.startswith("!"):
                 continue
             shape = layer.shapes.get(name)
@@ -762,8 +770,8 @@ class Explorer:
                 v = z3.Int(name)
                 solver.add(v >= 32, v <= 126)
         # Letters and digits when possible: people will read these tests.
-        free = [z3.Int(n) for n in needed if n not in layer.shapes and not wide and not n.startswith(("!", "status|", "answer|"))]
-        typed = [z3.Int(n) for n in needed if n in layer.typed_names and not wide]
+        free = [z3.Int(n) for n in sorted(needed) if n not in layer.shapes and not wide and not n.startswith(("!", "status|", "answer|"))]
+        typed = [z3.Int(n) for n in sorted(needed) if n in layer.typed_names and not wide]
         wishes = []
         if core is None and (free or typed):
             solver.add(z3.Implies(_PLAIN, z3.And([z3.Or(z3.And(v >= 65, v <= 90), z3.And(v >= 48, v <= 57), v == 32) for v in (*free, *typed)])))
@@ -784,7 +792,7 @@ class Explorer:
             return None
         model = solver.model()
         out = {}
-        for name in needed:
+        for name in sorted(needed):
             if not name.startswith("!"):
                 value = model[z3.Int(name)]
                 if value is not None:

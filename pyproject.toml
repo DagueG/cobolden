@@ -37,3 +37,6 @@ markers = ["needs_cobc: needs GnuCOBOL 3"]
 
 [tool.ruff]
 line-length = 140
+
+[tool.ruff.lint]
+ignore = ["SIM102", "SIM114", "RUF059", "ISC004", "PLR0124", "PYI034"]

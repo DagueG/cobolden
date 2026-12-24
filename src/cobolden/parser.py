@@ -7,25 +7,46 @@ silently, because a statement skipped here would be a wrong test later.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from decimal import Decimal
 from itertools import count
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from .ast import (
-    AddressOf, And, Bin, CondName, DataEntry, Fig, FileEntry, Func, IsClass, IsSign, LengthOf, Neg,
-    Not, Num, Or, Paragraph, ProcRef, Program, Ref, Rel, Section, Sentence, Stmt, Str, Truth,
+    AddressOf,
+    And,
+    Bin,
+    CondName,
+    DataEntry,
+    Fig,
+    FileEntry,
+    Func,
+    IsClass,
+    IsSign,
+    LengthOf,
+    Neg,
+    Not,
+    Num,
+    Or,
+    Paragraph,
+    ProcRef,
+    Program,
+    Ref,
+    Rel,
+    Section,
+    Sentence,
+    Stmt,
+    Str,
+    Truth,
 )
 from .source import DOT, NUM, OP, STR, WORD, Preprocessor, Token
 
 VERBS = frozenset(
-    "ACCEPT ADD ALTER CALL CANCEL CLOSE COMPUTE CONTINUE DELETE DISPLAY DIVIDE ENTER ENTRY EVALUATE EXEC EXIT "
-    "GO GOBACK IF INITIALIZE INSPECT MERGE MOVE MULTIPLY NEXT OPEN PERFORM READ RELEASE RETURN REWRITE SEARCH "
-    "SET SORT START STOP STRING SUBTRACT UNSTRING WRITE USE INITIATE GENERATE TERMINATE SUPPRESS "
-    "ENABLE DISABLE SEND RECEIVE PURGE UNLOCK COMMIT ROLLBACK FREE ALLOCATE".split()
+    ["ACCEPT", "ADD", "ALTER", "CALL", "CANCEL", "CLOSE", "COMPUTE", "CONTINUE", "DELETE", "DISPLAY", "DIVIDE", "ENTER", "ENTRY", "EVALUATE", "EXEC", "EXIT", "GO", "GOBACK", "IF", "INITIALIZE", "INSPECT", "MERGE", "MOVE", "MULTIPLY", "NEXT", "OPEN", "PERFORM", "READ", "RELEASE", "RETURN", "REWRITE", "SEARCH", "SET", "SORT", "START", "STOP", "STRING", "SUBTRACT", "UNSTRING", "WRITE", "USE", "INITIATE", "GENERATE", "TERMINATE", "SUPPRESS", "ENABLE", "DISABLE", "SEND", "RECEIVE", "PURGE", "UNLOCK", "COMMIT", "ROLLBACK", "FREE", "ALLOCATE"]
 )
 UNSUPPORTED_VERBS = frozenset(
-    "INITIATE GENERATE TERMINATE SUPPRESS ENABLE DISABLE SEND RECEIVE PURGE FREE ALLOCATE".split()
+    ["INITIATE", "GENERATE", "TERMINATE", "SUPPRESS", "ENABLE", "DISABLE", "SEND", "RECEIVE", "PURGE", "FREE", "ALLOCATE"]
 )
 
 FIGURATIVE = {
@@ -37,14 +58,7 @@ FIGURATIVE = {
 # Words that can never start an operand. User names cannot be reserved words,
 # so this is what ends "MOVE A TO B C D".
 RESERVED = VERBS | frozenset(
-    "ADVANCING AFTER ALSO AND ASCENDING AT BEFORE BY CHARACTERS COLLATING CONVERTING CORR CORRESPONDING COUNT DELIMITED "
-    "DELIMITER DEPENDING DESCENDING DOWN DUPLICATES ELSE END END-ACCEPT END-ADD END-CALL END-COMPUTE END-DELETE "
-    "END-DISPLAY END-DIVIDE END-EVALUATE END-EXEC END-IF END-MULTIPLY END-OF-PAGE END-PERFORM END-READ END-RETURN "
-    "END-REWRITE END-SEARCH END-START END-STRING END-SUBTRACT END-UNSTRING END-WRITE EOP EQUAL ERROR EXCEPTION "
-    "FALSE FIRST FOR FROM GIVING GREATER I-O IN INITIAL INPUT INTO INVALID IS KEY LEADING LESS LOCK "
-    "NO NOT OF OFF ON OR OTHER OUTPUT OVERFLOW POINTER PROCEDURE REFERENCE REMAINDER REPLACING ROUNDED RUN "
-    "SECTION SENTENCE SIZE STANDARD TALLYING TEST THAN THEN THROUGH THRU TIMES TO TRAILING TRUE UNTIL UP UPON "
-    "USING VARYING WHEN WITH EXTEND REEL UNIT RETURNING ANY SEQUENCE".split()
+    ["ADVANCING", "AFTER", "ALSO", "AND", "ASCENDING", "AT", "BEFORE", "BY", "CHARACTERS", "COLLATING", "CONVERTING", "CORR", "CORRESPONDING", "COUNT", "DELIMITED", "DELIMITER", "DEPENDING", "DESCENDING", "DOWN", "DUPLICATES", "ELSE", "END", "END-ACCEPT", "END-ADD", "END-CALL", "END-COMPUTE", "END-DELETE", "END-DISPLAY", "END-DIVIDE", "END-EVALUATE", "END-EXEC", "END-IF", "END-MULTIPLY", "END-OF-PAGE", "END-PERFORM", "END-READ", "END-RETURN", "END-REWRITE", "END-SEARCH", "END-START", "END-STRING", "END-SUBTRACT", "END-UNSTRING", "END-WRITE", "EOP", "EQUAL", "ERROR", "EXCEPTION", "FALSE", "FIRST", "FOR", "FROM", "GIVING", "GREATER", "I-O", "IN", "INITIAL", "INPUT", "INTO", "INVALID", "IS", "KEY", "LEADING", "LESS", "LOCK", "NO", "NOT", "OF", "OFF", "ON", "OR", "OTHER", "OUTPUT", "OVERFLOW", "POINTER", "PROCEDURE", "REFERENCE", "REMAINDER", "REPLACING", "ROUNDED", "RUN", "SECTION", "SENTENCE", "SIZE", "STANDARD", "TALLYING", "TEST", "THAN", "THEN", "THROUGH", "THRU", "TIMES", "TO", "TRAILING", "TRUE", "UNTIL", "UP", "UPON", "USING", "VARYING", "WHEN", "WITH", "EXTEND", "REEL", "UNIT", "RETURNING", "ANY", "SEQUENCE"]
 )
 
 # Second word of two-word CICS commands.
@@ -334,9 +348,7 @@ class Parser:
             else:
                 device = self.next().text
                 number = _switch_number(device)
-                if self.accept("IS"):
-                    mnemonic = self.name()
-                elif self.t.kind == WORD and not self.at("ON", "OFF"):
+                if self.accept("IS") or self.t.kind == WORD and not self.at("ON", "OFF"):
                     mnemonic = self.name()
                 else:
                     mnemonic = ""

@@ -6,7 +6,6 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
-
 # -- expressions -----------------------------------------------------------
 
 
@@ -154,8 +153,8 @@ class DataEntry:
     external: bool = False
     is_global: bool = False
     fd: str = ""  # file this record belongs to
-    children: list["DataEntry"] = field(default_factory=list)
-    parent: "DataEntry | None" = field(default=None, repr=False)
+    children: list[DataEntry] = field(default_factory=list)
+    parent: DataEntry | None = field(default=None, repr=False)
 
 
 @dataclass(slots=True)
@@ -239,8 +238,8 @@ class Program:
     file: str
     common: bool = False
     initial: bool = False
-    parent: "Program | None" = field(default=None, repr=False)
-    nested: list["Program"] = field(default_factory=list)
+    parent: Program | None = field(default=None, repr=False)
+    nested: list[Program] = field(default_factory=list)
     mnemonics: dict[str, str] = field(default_factory=dict)  # name -> device
     switches: dict[str, tuple[int, bool]] = field(default_factory=dict)  # condition -> (n, on)
     switch_names: dict[str, int] = field(default_factory=dict)

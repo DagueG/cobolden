@@ -9,17 +9,52 @@ module is checked against it (see bench/nist).
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Any, Callable
+from typing import Any
 
 from . import values as V
 from .ast import (
-    AddressOf, And, Bin, CondName, Fig, Func, IsClass, IsSign, LengthOf, Neg, Not, Num, Or, ProcRef, Program, Ref, Rel,
-    Stmt, Str, Truth,
+    AddressOf,
+    And,
+    Bin,
+    CondName,
+    Fig,
+    Func,
+    IsClass,
+    IsSign,
+    LengthOf,
+    Neg,
+    Not,
+    Num,
+    Or,
+    ProcRef,
+    Program,
+    Ref,
+    Rel,
+    Stmt,
+    Str,
+    Truth,
 )
 from .layout import (
-    AEDIT, ALNUM, ALPHA, FLOAT, GNU, GROUP, INDEX, NEDIT, NUM, POINTER, TEXT, Dialect, IndexName, Item, Layout, Storage, Type,
+    AEDIT,
+    ALNUM,
+    ALPHA,
+    FLOAT,
+    GNU,
+    GROUP,
+    INDEX,
+    NEDIT,
+    NUM,
+    POINTER,
+    TEXT,
+    Dialect,
+    IndexName,
+    Item,
+    Layout,
+    Storage,
+    Type,
 )
 
 FIG_BYTE = {"ZERO": 0x30, "SPACE": 0x20, "HIGH-VALUE": 0xFF, "LOW-VALUE": 0x00, "QUOTE": 0x22, "NULL": 0x00}
@@ -95,7 +130,7 @@ def temp(data: bytes, t: Type = TEXT) -> Field:
 class Instance:
     program: Program
     layout: Layout
-    outer: "Instance | None"
+    outer: Instance | None
     places: dict[int, tuple[Block, int]] = field(default_factory=dict)  # id(storage) -> where
     indexes: dict[str, Field] = field(default_factory=dict)
     altered: dict[int, int] = field(default_factory=dict)
@@ -671,6 +706,9 @@ class Machine:
         """The only way storage changes. ``cells`` says where the bytes come
         from, for the symbolic layer; None means they are plain constants."""
         block.data[off : off + len(data)] = data
+        if self.uncut:
+            for at in [k for k in self.uncut if k[0] == id(block) and off <= k[1] < off + len(data)]:
+                del self.uncut[at]
         if self.symbolic is not None:
             self.symbolic.wrote(block, off, len(data))
             if block.shadow or cells:
@@ -757,6 +795,8 @@ class Machine:
         cells = self.symbolic.stored(number, target, rounded, keep, data) if self.symbolic is not None else None
         if data is None:
             return False
+        if self.uncut is not None and target.type.kind == NUM and V.read_number(data, target.type)[0] == 0:
+            data = V.write_number((0, 0), target.size, target.type) or data  # the sign of zero proves nothing
         self.poke(target.block, target.off, data, cells)
         if self.uncut is not None and target.type.kind == NUM and self.stmt.a.get("late"):
             whole = V.rescale(number, target.type.scale, rounded), target.type.scale
@@ -2001,9 +2041,7 @@ def all_statements(body: list[Stmt]) -> Any:
 def sub_blocks(s: Stmt) -> list[list[Stmt]]:
     a = s.a
     out = [a[k] for k in ("then", "else", "body", "on", "not_on", "other") if isinstance(a.get(k), list)]
-    if s.verb == "EVALUATE":
-        out += [body for _, _, body in a["whens"]]
-    elif s.verb == "SEARCH":
+    if s.verb == "EVALUATE" or s.verb == "SEARCH":
         out += [body for _, _, body in a["whens"]]
     return out
 
@@ -2073,4 +2111,4 @@ def _ordinals(literal: Any) -> list[int]:
     return [ord(c) for c in literal.value]
 
 
-__all__ = ["Machine", "Field", "Block", "Fault", "NotModelled", "StepLimit", "Decimal"]
+__all__ = ["Block", "Decimal", "Fault", "Field", "Machine", "NotModelled", "StepLimit"]

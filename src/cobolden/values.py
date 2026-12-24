@@ -9,6 +9,8 @@ from __future__ import annotations
 import struct
 from decimal import ROUND_HALF_UP, Decimal
 
+from typing import Any
+
 from .layout import AEDIT, ALNUM, ALPHA, FLOAT, GROUP, INDEX, NEDIT, NUM, POINTER, Type
 
 Number = tuple[int, int]

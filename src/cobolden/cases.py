@@ -18,7 +18,7 @@ class FileInput:
     present: bool = True
     numbers: list[int] = field(default_factory=list)  # RELATIVE record numbers
 
-    def copy(self) -> "FileInput":
+    def copy(self) -> FileInput:
         return FileInput(self.organization, list(self.records), self.keys, self.duplicates, self.low, self.high, self.present,
                          list(self.numbers))
 
@@ -48,7 +48,7 @@ class Case:
     name: str = ""
     reason: str = ""  # what it was built to reach
 
-    def copy(self) -> "Case":
+    def copy(self) -> Case:
         return Case({k: f.copy() for k, f in self.files.items()}, list(self.stdin), list(self.args), dict(self.faults),
                     dict(self.replies), dict(self.clock))
 

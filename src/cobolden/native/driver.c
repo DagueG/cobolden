@@ -10,6 +10,7 @@
  * File operations reach cobolden_fh because programs are compiled with
  * -fcallfh=cobolden_fh.
  */
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,6 +20,7 @@
 #include <libcob.h>
 
 #define MAX_ARGS 32
+#define MAX_AREAS 128
 #define MAX_FAULTS 256
 #define MAX_COUNTS 1024
 
@@ -156,17 +158,20 @@ int ILBOWAT0(unsigned char *t) { (void)t; return 0; }
  * its rank in the source (5 digits), then the code to return, the number of
  * areas and, for each, its size and what to store there (-1: nothing).
  * What the program showed goes to CASEDIR/seen.N. */
-int CTEXEC(unsigned char *id, unsigned char *a, unsigned char *b, unsigned char *c, unsigned char *d, unsigned char *e,
-           unsigned char *f, unsigned char *g, unsigned char *h, unsigned char *i, unsigned char *j, unsigned char *k,
-           unsigned char *l, unsigned char *m, unsigned char *n, unsigned char *o)
+int CTEXEC(unsigned char *id, ...)
 {
-    unsigned char *p[15] = {a, b, c, d, e, f, g, h, i, j, k, l, m, n, o};
+    unsigned char *p[MAX_AREAS];
+    va_list rest;
     static int rank;
     char name[64], path[4600], head[16];
     unsigned char *data, *at;
     int code, count, q, store;
     size_t size;
     FILE *out;
+    va_start(rest, id);
+    count = cob_get_global_ptr()->cob_call_params - 1;
+    for (q = 0; q < MAX_AREAS; q++) p[q] = q < count ? va_arg(rest, unsigned char *) : NULL;
+    va_end(rest);
     snprintf(name, sizeof name, "exec.%d", ++rank);
     if (!(data = slurp(name, &size)) || memcmp(data, id, 5)) {
         snprintf(head, sizeof head, "desync %.5s", (char *)id);
@@ -180,7 +185,7 @@ int CTEXEC(unsigned char *id, unsigned char *a, unsigned char *b, unsigned char 
     /* Areas may overlap: everything is shown before anything is stored. */
     for (store = 0; store < 2; store++) {
         at = data + 13;
-        for (q = 0; q < count && q < 15; q++) {
+        for (q = 0; q < count && q < MAX_AREAS; q++) {
             int width, answer;
             memcpy(&width, at, 4);
             memcpy(&answer, at + 4, 4);

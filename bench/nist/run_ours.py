@@ -1,17 +1,22 @@
 """Run the NIST programs on our machine and compare with GnuCOBOL's reports."""
 from __future__ import annotations
 
-import collections, json, re, sys, time, traceback
+import collections
+import json
+import re
+import sys
+import time
+import traceback
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+from run_cobc import SUMMARY
+
 from cobolden.files import Disk
+from cobolden.layout import LayoutError
 from cobolden.machine import Fault, Machine, NotModelled, StepLimit
 from cobolden.parser import ParseError, Unsupported, parse_file
 from cobolden.source import SourceError
-from cobolden.layout import LayoutError
-
-from run_cobc import SUMMARY
 
 
 def summary(lines: list[bytes]) -> dict[str, int] | None:

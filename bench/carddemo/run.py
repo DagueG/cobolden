@@ -1,69 +1,52 @@
-"""Generate tests for every CardDemo program and replay them under GnuCOBOL.
+"""Generate tests for every program of AWS CardDemo, as ``cobolden generate`` does.
 
-    python bench/carddemo/run.py CARDDEMO_DIR WORK_DIR [--seconds N] [PROGRAM...]
+    git clone https://github.com/aws-samples/aws-mainframe-modernization-carddemo
+    python bench/carddemo/run.py CARDDEMO_DIR WORK_DIR [--seconds N] [--jobs N] [PROGRAM...]
 
-Writes WORK_DIR/results.json. Line coverage is read from GnuCOBOL's own
-traces; a case counts only when both sides give the same result.
+Writes WORK_DIR/results.json and one suite and one report for each program.
+Line coverage is read from GnuCOBOL's own traces; a case counts only when our
+machine and GnuCOBOL give the same result.
 """
 from __future__ import annotations
 
-import argparse, json, sys, traceback
+import argparse
+import json
+import sys
+import time
+import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from cobolden.explorer import Explorer
-from cobolden.layout import IBM
-from cobolden.parser import ParseError, parse_file
-from cobolden.runner import BuildError, Runner, compare
+from cobolden.machine import NotModelled
+from cobolden.report import write_report
+from cobolden.runner import BuildError
 from cobolden.source import SourceError
-
-CALLED = {"CSUTLDTC", "CBSTM03B"}
+from cobolden.suite import ParseError, Project, generate, save
 
 
 def one(root: str, work: str, path: str, seconds: float) -> dict:
-    source, app = Path(path), Path(root) / "app"
-    out: dict = {"program": source.stem, "status": "ok"}
+    source, app, started = Path(path), Path(root) / "app", time.time()
+    out: dict = {"program": source.stem, "folder": source.parent.parent.name, "status": "ok"}
     folders = [p for p in app.rglob("*") if p.is_dir() and (p.name.lower().startswith("cpy") or p.name == "dcl")]
     try:
-        programs, sources = parse_file(source, folders, "fixed"), [source]
-        ex = Explorer(programs, seconds=seconds)
-        needed = {getattr(s.a["program"], "value", "").strip() for s in ex.statements.values() if s.verb == "CALL"} & CALLED - {source.stem}
-        main_statements = list(ex.statements.values())
-        for name in sorted(needed):
-            extra = next(p for p in (app / "cbl").iterdir() if p.stem == name)
-            sources.append(extra)
-            programs += parse_file(extra, folders, "fixed")
-        if needed:
-            ex = Explorer(programs, seconds=seconds)
-        report = ex.explore()
-        own = {i for i, s in ex.statements.items() if s in main_statements}
-        branches = {b for b in report.all_branches if b[0] in own}
-        out |= {"seconds": round(report.seconds, 1), "runs": report.runs, "cases": len(report.kept),
-                "branches": len(branches), "branches_hit": len(branches & report.branches),
-                "missing": sorted((ex.statements[i].line, ex.statements[i].verb, str(w)) for i, w in branches - report.branches),
-                "findings": sorted({(k[0], ex.statements[k[1]].line, text) for k, (text, _) in report.findings.items()})}
-        stubs = {c[0] for _, r in report.kept for c in r.calls} | {
-            getattr(s.a["program"], "value", "").strip() for s in ex.statements.values() if s.verb == "CALL"} - {p.name for p in programs} - {""}
-        runner = Runner(sources, programs, Path(work) / source.stem, folders, IBM, ex.shapes, stubs, statements=main_statements)
-        runner.build()
-        seen, same, different = set(), 0, []
-        for case, result in report.kept:
-            outcome = runner.run(case, execs=result.execs)
-            problems = compare(result, outcome, case.files)
-            same += not problems
-            if not problems:
-                seen |= {line for name, line in outcome.lines if name == programs[0].name}
-            else:
-                different.append([case.name, case.reason, problems])
-        lines = runner.universe(source, programs[0].name)
-        out |= {"lines": len(lines), "lines_hit": len(lines & seen), "same": same, "different": different}
-    except (ParseError, SourceError) as x:
+        project = Project(source, folders, [app / "cbl"]).load()
+        suite = generate(project, Path(work) / "build" / source.stem, seconds)
+        save(suite, Path(work) / f"{source.stem}.tests.json")
+        write_report(suite, project, Path(work) / f"{source.stem}.tests.html")
+        c, m = suite["coverage"], suite["mutants"]
+        out |= {k: c[k] for k in ("lines", "lines_hit", "branches", "branches_hit", "missing", "missed_lines")}
+        out |= {"online": any("execs" in r for r in suite["cases"]), "cases": len(suite["cases"]) + len(suite["disagreements"]),
+                "same": len(suite["cases"]), "different": suite["disagreements"], "mutants": m["total"], "caught": m["caught"],
+                "findings": suite["findings"], "stubs": suite["stubs"]}
+    except (ParseError, SourceError, NotModelled) as x:
         out |= {"status": "refused", "detail": str(x).replace(root, "")}
     except BuildError as x:
         out |= {"status": "cobc", "detail": str(x).replace(root, "")[:400]}
     except Exception:
         out |= {"status": "crash", "detail": "".join(traceback.format_exc().splitlines(True)[-6:])}
+    out["seconds"] = round(time.time() - started, 1)
     return out
 
 
@@ -78,19 +61,27 @@ def main() -> None:
     target = Path(a.work) / "results.json"
     done = {r["program"]: r for r in json.loads(target.read_text())} if target.exists() else {}
     with ProcessPoolExecutor(a.jobs, max_tasks_per_child=1) as pool:
-        for job in as_completed([pool.submit(one, a.root, a.work, str(f), a.seconds) for f in files]):
-            r = job.result()
+        jobs = {pool.submit(one, a.root, a.work, str(f), a.seconds): f for f in files}
+        for job in as_completed(jobs):
+            try:
+                r = job.result()
+            except BrokenProcessPool:
+                r = {"program": jobs[job].stem, "status": "killed", "detail": "out of memory?"}
             done[r["program"]] = r
             target.write_text(json.dumps(sorted(done.values(), key=lambda r: r["program"]), indent=1))
             if r["status"] != "ok":
                 print(f"{r['program']:9} {r['status']}: {r['detail'][-300:]}", flush=True)
                 continue
             print(f"{r['program']:9} {r['seconds']:5.0f}s  lines {r['lines_hit']}/{r['lines']} {100 * r['lines_hit'] / r['lines']:5.1f}%  "
-                  f"branches {r['branches_hit']}/{r['branches']}  same {r['same']}/{r['cases']}  findings {len(r['findings'])}", flush=True)
-    ok = [r for r in done.values() if r["status"] == "ok"]
-    total = {k: sum(r[k] for r in ok) for k in ("lines", "lines_hit", "branches", "branches_hit", "cases", "same")}
-    print(f"{len(ok)} programs: lines {total['lines_hit']}/{total['lines']} {100 * total['lines_hit'] / max(1, total['lines']):.1f}%  "
-          f"branches {total['branches_hit']}/{total['branches']} {100 * total['branches_hit'] / max(1, total['branches']):.1f}%  same {total['same']}/{total['cases']}")
+                  f"branches {r['branches_hit']}/{r['branches']}  same {r['same']}/{r['cases']}  "
+                  f"mistakes {r['caught']}/{r['mutants']}  findings {len(r['findings'])}", flush=True)
+    for title, rows in (("batch", [r for r in done.values() if r["status"] == "ok" and not r["online"]]),
+                        ("online", [r for r in done.values() if r["status"] == "ok" and r["online"]])):
+        t = {k: sum(r[k] for r in rows) for k in ("lines", "lines_hit", "branches", "branches_hit", "cases", "same", "mutants", "caught")}
+        if rows:
+            print(f"{len(rows)} {title} programs: lines {t['lines_hit']}/{t['lines']} {100 * t['lines_hit'] / t['lines']:.1f}%  "
+                  f"branches {t['branches_hit']}/{t['branches']} {100 * t['branches_hit'] / t['branches']:.1f}%  same {t['same']}/{t['cases']}  "
+                  f"mistakes {t['caught']}/{t['mutants']} {100 * t['caught'] / t['mutants']:.1f}%")
 
 
 if __name__ == "__main__":

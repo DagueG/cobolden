@@ -1,7 +1,12 @@
 """Run the NIST programs under GnuCOBOL and record what each one reports."""
 from __future__ import annotations
 
-import json, os, re, shutil, subprocess, sys
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 

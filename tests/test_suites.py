@@ -98,7 +98,7 @@ def test_report_and_text(orders, tmp_path):
     project, suite, _ = orders
     write_report(suite, project, tmp_path / "r.html")
     page = (tmp_path / "r.html").read_text()
-    data = json.loads(re.search(r'<script id="data"[^>]*>(.*?)</script>', page, re.S).group(1))
+    data = json.loads(re.search(r'<script id="data"[^>]*>(.*?)</script>', page, re.DOTALL).group(1))
     assert len(data["cases"]) == len(suite["cases"])
     texts = [describe_case(r, suite) for r in suite["cases"]]
     assert any("ALREADY SHIPPED" in t for t in texts)

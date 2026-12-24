@@ -10,11 +10,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from . import values as V
 from .ast import Program, Ref, Str
 from .cases import Case, FileInput
 from .cics import Call
 from .explorer import Explorer, _elementary, ordinal, plausible, program_statements
-from . import values as V
 from .layout import GNU, IBM, NUM, Item, Type
 from .mutants import Bench, Score, score, strengthen, unmask
 from .parser import ParseError, parse_file
@@ -123,7 +123,7 @@ class Project:
     sources: list[Path] = field(default_factory=list)
     unknown: list[str] = field(default_factory=list)  # called, but no source found
 
-    def load(self) -> "Project":
+    def load(self) -> Project:
         """Parse the program and, transitively, the programs it calls."""
         self.programs, self.sources, self.unknown = [], [], []
         pending, seen = [self.source.resolve()], set()
@@ -274,15 +274,16 @@ def generate(project: Project, work: Path, seconds: float = 60, strong: bool = T
     for n, c in enumerate(cases, 1):
         c.name = f"case-{n:03}"
 
-    runner = project.runner(work, ex.shapes, set())
+    results = [ex.run(c) for c in cases]
+    stubs = {name for r in results for name, *_ in r.calls} | set(project.unknown)
+    runner = project.runner(work, ex.shapes, stubs)
     runner.build()
     seen: set[int] = set()
     ways: set[tuple[int, Any]] = set()
     shown: dict[Any, str] = {}  # finding -> test that exhibits it
     rows, disagreements = [], []
     main = project.programs[0].name
-    for c in cases:
-        ours = ex.run(c)
+    for c, ours in zip(cases, results):
         theirs = runner.run(c, execs=ours.execs)
         problems = compare(ours, theirs, c.files)
         if problems:
@@ -313,7 +314,7 @@ def generate(project: Project, work: Path, seconds: float = 60, strong: bool = T
                     **online_layouts(ex)},
         "aid": ex.aid, "areas": areas_shown(project, rows),
         "files": {name: [shape.entry.organization, shape.low, shape.high] for name, shape in sorted(ex.shapes.items())},
-        "stubs": project.unknown, "cases": rows, "disagreements": disagreements,
+        "stubs": sorted(stubs), "cases": rows, "disagreements": disagreements,
     }
 
 
@@ -554,4 +555,4 @@ def load(path: Path) -> dict[str, Any]:
     return suite
 
 
-__all__ = ["Project", "ParseError", "SourceError", "generate", "check", "save", "load"]
+__all__ = ["ParseError", "Project", "SourceError", "check", "generate", "load", "save"]

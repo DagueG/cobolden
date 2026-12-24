@@ -377,7 +377,7 @@ class Preprocessor:
             out.extend(self._member(name, library, t, rules, stack))
         return out
 
-    def _member(self, name: str, library: str, t: Token, rules: list["Rule"], stack: tuple[Path, ...]) -> list[Token]:
+    def _member(self, name: str, library: str, t: Token, rules: list[Rule], stack: tuple[Path, ...]) -> list[Token]:
         path = self._find(name, library)
         if path is None:
             self.missing.append(name)

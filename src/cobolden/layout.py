@@ -160,7 +160,7 @@ class Dim:
     maximum: int
     minimum: int
     depending: Ref | None
-    item: "Item"
+    item: Item
 
 
 @dataclass(slots=True, eq=False)
@@ -171,9 +171,9 @@ class Item:
     offset: int = 0
     size: int = 0  # one occurrence
     dims: tuple[Dim, ...] = ()
-    parent: "Item | None" = None
-    children: list["Item"] = field(default_factory=list)
-    record: "Record" = None  # type: ignore[assignment]
+    parent: Item | None = None
+    children: list[Item] = field(default_factory=list)
+    record: Record = None  # type: ignore[assignment]
     odo: Dim | None = None  # table of variable length inside this group
     owner: Program = None  # type: ignore[assignment]
 
@@ -196,7 +196,7 @@ class Record:
     """A level 01 or 77 entry and the storage it lives in."""
 
     root: Item
-    storage: "Storage"
+    storage: Storage
     file: str = ""
 
 
@@ -221,7 +221,7 @@ class IndexName:
 class Layout:
     """Storage of one program, plus its name table."""
 
-    def __init__(self, program: Program, dialect: Dialect, outer: "Layout | None" = None):
+    def __init__(self, program: Program, dialect: Dialect, outer: Layout | None = None):
         self.program, self.dialect, self.outer = program, dialect, outer
         self.names: dict[str, list[Item]] = {}
         self.conditions: dict[str, list[tuple[DataEntry, Item]]] = {}

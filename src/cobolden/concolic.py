@@ -33,7 +33,7 @@ class Sym(tuple):
     num: Any
     den: int
 
-    def __new__(cls, pair: V.Number, num: Any, den: int = 1) -> "Sym":
+    def __new__(cls, pair: V.Number, num: Any, den: int = 1) -> Sym:
         self = super().__new__(cls, pair)
         self.num, self.den = num, den
         return self
@@ -107,7 +107,7 @@ class Event:
 class Ops:
     """Arithmetic on numbers that may carry a formula."""
 
-    def __init__(self, layer: "Layer"):
+    def __init__(self, layer: Layer):
         self.layer = layer
 
     def add(self, a: V.Number, b: V.Number) -> V.Number:
@@ -828,7 +828,7 @@ class Layer:
         away, and on both sides."""
         out = []
         m = self.m
-        zero = lambda v: type(v) is Fig and v.name == "ZERO"  # noqa: E731
+        zero = lambda v: type(v) is Fig and v.name == "ZERO"
         if (m.is_numeric(left) or zero(left)) and (m.is_numeric(right) or zero(right)):
             m.comparing = True
             (p, dp), (q, dq) = fraction(m.number(left)), fraction(m.number(right))
@@ -854,7 +854,7 @@ class Layer:
     def compare(self, op: str, a: Any, b: Any) -> Any:
         m = self.m
         an, bn = m.is_numeric(a), m.is_numeric(b)
-        zero = lambda v: type(v) is Fig and v.name == "ZERO"  # noqa: E731
+        zero = lambda v: type(v) is Fig and v.name == "ZERO"
         if (an or zero(a)) and (bn or zero(b)):
             m.comparing = True
             x, y = m.number(a), m.number(b)
@@ -940,7 +940,7 @@ class Layer:
         """A subscript that comes from the input. The element is the one of
         this run; other elements are worth a visit."""
         if isinstance(n, Sym):
-            others = [v for v in range(0, maximum + 2) if v != k]
+            others = [v for v in range(maximum + 2) if v != k]
             if len(others) > 24:
                 others = [*others[:12], *others[-4:]]
             self.decide(n.num == k * n.den, ("index", name), True, "pin", tuple((f"element {v}", n.num == v * n.den) for v in others))
