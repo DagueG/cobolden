@@ -292,6 +292,7 @@ class Pair:
         seconds are spent on finding an ordinary one."""
         deadline = time.time() + seconds
         found = 0.0 if not self.hits else time.time()
+        seen_then = len(self.known)
         queue: list[tuple[Any, int, Look]] = []
         order = 0
         looked = 0
@@ -314,7 +315,8 @@ class Pair:
         for look in list(self.looks):
             add(look)
         while queue and time.time() < deadline:
-            if found and time.time() > found + (2 if any(not h.odd for h in self.hits) else enough):
+            if found and (time.time() > found + enough or any(not h.odd for h in self.hits) and (
+                    len(self.known) > seen_then + 200 or time.time() > found + 3)):  # counted in inputs, so that two runs agree
                 break
             _, _, look = heapq.heappop(queue)
             for case in self._around(look, looked):
@@ -322,7 +324,7 @@ class Pair:
                     break
                 add(self.look(case))
                 if self.hits and not found:
-                    found = time.time()
+                    found, seen_then = time.time(), len(self.known)
                     if not self.hits[-1].odd:
                         break
             looked += 1

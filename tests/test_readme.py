@@ -29,4 +29,4 @@ def test_diff_output():
     done = subprocess.run(
         [sys.executable, "-m", "cobolden.cli", "diff", "examples/loan/LATEFEE.cbl", "examples/loan/waiver/LATEFEE.cbl"],
         cwd=ROOT, env={"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin:/usr/local/bin"}, capture_output=True, text=True)
-    assert done.stdout.startswith(shown)
+    assert done.stdout[: len(shown)] == shown
