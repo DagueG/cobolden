@@ -1,0 +1,247 @@
+"""Mutation testing: how many small mistakes do the tests notice?
+
+A mutant is the program with one plausible mistake: ``>`` for ``>=``, a
+constant off by one, a statement left out. A test kills it when the result
+changes. Mutants run on our machine, which agrees with GnuCOBOL on every
+published case.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from decimal import Decimal
+from typing import Any, Callable
+
+from .ast import And, Bin, CondName, Func, IsClass, IsSign, Neg, Not, Num, Or, Ref, Rel, Stmt, Str
+from .cases import Case, Result
+from .files import Dataset, Disk
+from .layout import Dialect
+from .machine import Fault, Machine, StepLimit, temp
+
+SWAPS = {"<": ("<=", ">"), "<=": ("<",), ">": (">=", "<"), ">=": (">",), "=": ("<>",), "<>": ("=",)}
+ARITHMETIC = {"+": "-", "-": "+", "*": "/", "/": "*"}
+SKIPPABLE = frozenset(
+    "MOVE ADD SUBTRACT MULTIPLY DIVIDE COMPUTE PERFORM SET INITIALIZE WRITE REWRITE DELETE STRING UNSTRING INSPECT DISPLAY CALL "
+    "CLOSE EXEC".split())
+
+
+@dataclass(slots=True)
+class Mutant:
+    stmt: Stmt
+    what: str
+    apply: Callable[[], None]
+    undo: Callable[[], None]
+    killed_by: str = ""
+
+
+@dataclass(slots=True)
+class Score:
+    total: int = 0
+    killed: int = 0
+    survivors: list[Mutant] = field(default_factory=list)
+    unreached: int = 0
+
+
+def _swap(holder: Any, name: str, new: Any) -> tuple[Callable[[], None], Callable[[], None]]:
+    old = getattr(holder, name)
+    return (lambda: setattr(holder, name, new)), (lambda: setattr(holder, name, old))
+
+
+def _conditions(c: Any) -> Iterator[Any]:
+    yield c
+    if isinstance(c, (And, Or)):
+        yield from _conditions(c.left)
+        yield from _conditions(c.right)
+    elif isinstance(c, Not):
+        yield from _conditions(c.value)
+
+
+def _expressions(e: Any) -> Iterator[Any]:
+    yield e
+    if isinstance(e, Bin):
+        yield from _expressions(e.left)
+        yield from _expressions(e.right)
+    elif isinstance(e, Neg):
+        yield from _expressions(e.value)
+    elif isinstance(e, Func):
+        for a in e.args:
+            yield from _expressions(a)
+
+
+def _literal(s: Stmt, e: Any) -> Iterator[Mutant]:
+    if isinstance(e, Num):
+        new = e.value + Decimal(1).scaleb(-e.scale)
+        text = f"{new:f}"
+        old = (e.value, e.text)
+
+        def apply() -> None:
+            e.value, e.text = new, text
+
+        def undo() -> None:
+            e.value, e.text = old
+
+        yield Mutant(s, f"{old[1]} becomes {text}", apply, undo)
+    elif isinstance(e, Str) and e.value.strip():
+        changed = ("X" if e.value[0] != "X" else "Y") + e.value[1:]
+        yield Mutant(s, f"{e.value!r} becomes {changed!r}", *_swap(e, "value", changed))
+
+
+def _condition_mutants(s: Stmt, c: Any, entry: Callable[[Any], None]) -> Iterator[Mutant]:
+    yield Mutant(s, "condition negated", lambda: entry(Not(c)), lambda: entry(c))
+    for node in _conditions(c):
+        if isinstance(node, Rel):
+            for op in SWAPS[node.op]:
+                yield Mutant(s, f"{node.op} becomes {op}", *_swap(node, "op", op))
+            for side in (node.left, node.right):
+                for e in _expressions(side):
+                    if isinstance(e, Num):
+                        yield from _literal(s, e)
+                    elif isinstance(e, Str):
+                        yield from _literal(s, e)
+        elif isinstance(node, (And, Or)):
+            kind = "AND becomes OR" if isinstance(node, And) else "OR becomes AND"
+            other: Any = Or(node.left, node.right) if isinstance(node, And) else And(node.left, node.right)
+            if node is c:
+                yield Mutant(s, kind, lambda o=other: entry(o), lambda: entry(c))
+        elif isinstance(node, (IsClass, IsSign)):
+            yield Mutant(s, "test negated", *_swap(node, "negated", not node.negated))
+        elif isinstance(node, CondName):
+            pass  # covered by the negation of the whole condition
+
+
+def mutants_of(s: Stmt) -> Iterator[Mutant]:
+    a = s.a
+
+    def setter(name: str) -> Callable[[Any], None]:
+        return lambda value: a.__setitem__(name, value)
+
+    if s.verb in SKIPPABLE:
+        yield Mutant(s, "left out", *_swap(s, "verb", "CONTINUE"))
+    if s.verb == "IF":
+        yield from _condition_mutants(s, a["cond"], setter("cond"))
+    elif s.verb == "PERFORM" and a["until"] is not None:
+        yield from _condition_mutants(s, a["until"], setter("until"))
+    elif s.verb == "EVALUATE":
+        for k, (line, tests, body) in enumerate(a["whens"]):
+            if body:
+                old = a["whens"][k]
+                yield Mutant(s, f"WHEN of line {line} left out", lambda k=k, x=(line, [], body): a["whens"].__setitem__(k, x),
+                             lambda k=k, x=old: a["whens"].__setitem__(k, x))
+    elif s.verb == "MOVE":
+        yield from _literal(s, a["value"])
+    elif s.verb == "COMPUTE":
+        for e in _expressions(a["value"]):
+            if isinstance(e, Bin) and e.op in ARITHMETIC:
+                yield Mutant(s, f"{e.op} becomes {ARITHMETIC[e.op]}", *_swap(e, "op", ARITHMETIC[e.op]))
+            elif isinstance(e, Num):
+                yield from _literal(s, e)
+        for k, (ref, rounded) in enumerate(a["to"]):
+            yield Mutant(s, "ROUNDED removed" if rounded else "ROUNDED added",
+                         lambda k=k, x=(ref, not rounded): a["to"].__setitem__(k, x), lambda k=k, x=(ref, rounded): a["to"].__setitem__(k, x))
+    elif s.verb in ("ADD", "SUBTRACT") and not a["corr"]:
+        for e in a["from"]:
+            yield from _literal(s, e)
+        if s.verb == "ADD" and a["to"] and not a["giving"] and isinstance(a["to"][0][0], Ref):
+            yield Mutant(s, "ADD becomes SUBTRACT", *_swap(s, "verb", "SUBTRACT"))
+        elif s.verb == "SUBTRACT" and not a["giving"]:
+            yield Mutant(s, "SUBTRACT becomes ADD", *_swap(s, "verb", "ADD"))
+
+
+def fingerprint(ending: str, code: int, stdout: list[bytes], files: dict[str, Any], args: list[bytes]) -> Any:
+    return (ending, code, tuple(stdout), tuple(args),
+            tuple(sorted((k, tuple(r[1] if isinstance(r, tuple) else bytes(r) for r in d.records)) for k, d in files.items())))
+
+
+class Bench:
+    """Runs cases without the symbolic layer, which is several times faster."""
+
+    def __init__(self, programs: list[Any], dialect: Dialect, hooks: dict[str, Any], exec_hook: Any = None):
+        self.programs, self.dialect, self.hooks, self.exec_hook = programs, dialect, hooks, exec_hook
+
+    def run(self, case: Case, max_steps: int = 200_000) -> tuple[Any, set[int], int]:
+        from .explorer import Abend, _Hooks
+
+        disk = Disk()
+        m = Machine(self.programs, self.dialect, disk, max_steps=max_steps)
+        m.faults, m.clock = dict(case.faults), dict(case.clock)
+        for path, f in case.files.items():
+            if f.present:
+                records: list[Any] = list(zip(f.numbers, f.records)) if f.organization == "RELATIVE" else list(f.records)
+                disk.files[path] = Dataset(f.organization, records, f.keys, f.duplicates, [], f.high, f.low)
+        m.stdin = list(case.stdin)
+        args = [temp(x) for x in case.args]
+        m.case, m.calls = case, []  # type: ignore[attr-defined]
+        m.hooks = _Hooks(self.hooks, None, case, m.calls)  # type: ignore[assignment, arg-type, attr-defined]
+        m.exec_hook = self.exec_hook
+        ending, code = "normal", 0
+        try:
+            code = m.run(self.programs[0].name, args)
+        except Abend as x:
+            ending, code = "abend", x.code
+        except Fault as x:
+            ending = "fault " + x.kind
+        except StepLimit:
+            ending = "loop"
+        except (ArithmeticError, ValueError, LookupError, TypeError, RecursionError) as x:
+            ending = "broken " + type(x).__name__
+        if m._line:
+            m.stdout.append(m._line)
+        calls = [(name, n, *before) for name, n, before, _ in m.calls]  # type: ignore[attr-defined]
+        return (fingerprint(ending, code, m.stdout, disk.files, [a.raw() for a in args]), tuple(calls)), m.covered, m.steps
+
+
+def score(bench: Bench, statements: list[Stmt], cases: list[Case], progress: Callable[[str], None] = lambda text: None) -> Score:
+    """Run every mutant against the cases that reach its statement."""
+    out = Score()
+    base = []
+    for case in cases:
+        expected, covered, steps = bench.run(case)
+        base.append((case, expected, covered, steps))
+    base.sort(key=lambda x: x[3])
+    for s in statements:
+        reaching = [x for x in base if s.id in x[2]]
+        for mutant in list(mutants_of(s)):
+            out.total += 1
+            if not reaching:
+                out.unreached += 1
+                continue
+            if kill(bench, mutant, reaching):
+                out.killed += 1
+            else:
+                out.survivors.append(mutant)
+    return out
+
+
+def kill(bench: Bench, mutant: Mutant, reaching: list[tuple[Case, Any, set[int], int]]) -> bool:
+    mutant.apply()
+    try:
+        for case, expected, _, steps in reaching:
+            got, _, _ = bench.run(case, steps * 3 + 2000)
+            if got != expected:
+                mutant.killed_by = case.name
+                return True
+    finally:
+        mutant.undo()
+    return False
+
+
+def strengthen(bench: Bench, survivors: list[Mutant], pool: list[Case], limit: int = 10**9) -> tuple[list[Case], list[Mutant]]:
+    """Cases of ``pool`` that notice mistakes the current tests miss."""
+    added: list[Case] = []
+    left = list(survivors)
+    for case in pool:
+        if not left or len(added) >= limit:
+            break
+        expected, covered, steps = bench.run(case)
+        still = []
+        hit = 0
+        for mutant in left:
+            if mutant.stmt.id in covered and kill(bench, mutant, [(case, expected, covered, steps)]):
+                hit += 1
+            else:
+                still.append(mutant)
+        if hit:
+            added.append(case)
+            left = still
+    return added, left

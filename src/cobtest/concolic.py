@@ -93,6 +93,7 @@ class Decision:
     way: Any
     stmt: Stmt | None
     kind: str  # branch, assume, pin
+    edges: tuple[tuple[str, Any], ...] = ()  # values at the limit of a comparison
 
 
 @dataclass(slots=True)
@@ -201,12 +202,13 @@ class Layer:
 
     # -- path --------------------------------------------------------------
 
-    def decide(self, formula: Any, site: tuple[Any, ...], result: bool, kind: str = "branch") -> None:
+    def decide(self, formula: Any, site: tuple[Any, ...], result: bool, kind: str = "branch",
+               edges: tuple[tuple[str, Any], ...] = ()) -> None:
         """``formula`` was found to be ``result``."""
         if isinstance(formula, bool) or len(self.path) >= self.limit:
             return
         s = self.m.stmt
-        self.path.append(Decision(formula if result else z3.Not(formula), (s.id if s else -1, *site), result, s, kind))
+        self.path.append(Decision(formula if result else z3.Not(formula), (s.id if s else -1, *site), result, s, kind, edges))
 
     def pinned(self, n: Sym) -> V.Number:
         """Give up on a formula and hold its value fixed."""
@@ -570,7 +572,7 @@ class Layer:
             return
         formula = self.compare(c.op, left, right)
         if formula is not None:
-            self.decide(formula, ("rel", c.op, _operand(left), _operand(right)), result)
+            self.decide(formula, ("rel", c.op, _operand(left), _operand(right)), result, edges=self._edges(c.op, left, right))
 
     def condition(self, subject: Field, low: Any, high: Any, result: bool) -> None:
         if not self._is_symbolic(subject):
@@ -580,7 +582,29 @@ class Layer:
             x, y = self.compare(">=", subject, low), self.compare("<=", subject, high)
             formula = z3.And(x, y) if x is not None and y is not None else None
         if formula is not None:
-            self.decide(formula, ("cond", _operand(subject), _operand(low), _operand(high)), result)
+            edges = () if high is None else (*self._edges(">=", subject, low), *self._edges("<=", subject, high))
+            self.decide(formula, ("cond", _operand(subject), _operand(low), _operand(high)), result, edges=edges)
+
+    def _edges(self, op: str, left: Any, right: Any) -> tuple[tuple[str, Any], ...]:
+        """Where a slightly wrong comparison would show: at equality, one unit
+        away, and on both sides."""
+        out = []
+        m = self.m
+        zero = lambda v: type(v) is Fig and v.name == "ZERO"  # noqa: E731
+        if (m.is_numeric(left) or zero(left)) and (m.is_numeric(right) or zero(right)):
+            (p, dp), (q, dq) = fraction(m.number(left)), fraction(m.number(right))
+            a, b = p * dq if dq != 1 else p, q * dp if dp != 1 else q
+            unit = max(dp, dq) and dp * dq // max(dp, dq)
+            for name, shift in (("equal", 0), ("above", unit), ("below", -unit)):
+                formula = a == b + shift
+                if not isinstance(formula, bool):
+                    out.append((name, formula))
+        elif op not in ("=", "<>"):
+            for name, relation in (("equal", "="), ("above", ">"), ("below", "<")):
+                formula = self.compare(relation, left, right)
+                if formula is not None:
+                    out.append((name, formula))
+        return tuple(out)
 
     def _is_symbolic(self, v: Any) -> bool:
         if isinstance(v, Sym):
@@ -736,7 +760,7 @@ class Layer:
 # FILE STATUS values a real system can return at any time.
 FAILURES = {
     "OPEN": ("30", "35", "37", "39", "90"), "CLOSE": ("30", "90"), "READ": ("30", "90"), "START": ("30", "90"),
-    "WRITE": ("30", "34", "90"), "REWRITE": ("30", "90"), "DELETE": ("30", "90"),
+    "WRITE": ("30", "34", "90"), "REWRITE": ("23", "30", "90"), "DELETE": ("23", "30", "90"),
 }
 
 

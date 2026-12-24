@@ -110,6 +110,7 @@ class Explorer:
         self.hints: dict[tuple[Any, ...], Type] = {}
         self.max_steps = 200_000
         self.shapes = self._shapes()
+        self.pool: list[Case] = []  # every case that was run, for mutation testing
 
     # -- the program's files -----------------------------------------------
 
@@ -273,6 +274,7 @@ class Explorer:
             _, _, case = heapq.heappop(self.queue)
             result = self.run(case)
             new = self._keep(case, result)
+            self.pool.append(case)
             self._expand(case, result, new)
         self._minimise()
         report.seconds = time.time() - started
@@ -324,6 +326,10 @@ class Explorer:
         report = self.report
         missing = report.all_branches - report.branches
         pushed = False
+        if not self.tried["grow"]:
+            self.tried["grow"] = 1
+            self._grow()
+            pushed = bool(self.queue)
         for sid, way in sorted(missing, key=str):
             for case, result in self.reached.get(sid, []):
                 for i, d in enumerate(result.path):
@@ -396,6 +402,23 @@ class Explorer:
                 other.reason = f"record removed from {path}"
                 self.push(other, 1)
 
+    def _grow(self) -> None:
+        """Long files, for page breaks, totals and tables that fill up."""
+        richest = sorted(self.report.kept, key=lambda x: -len(x[1].covered))[:3]
+        for case, _ in richest:
+            for path, f in case.files.items():
+                shape = self.shapes.get(path)
+                if shape is None or not f.records or not f.present:
+                    continue
+                for count in (12, 60):
+                    other = case.copy()
+                    records = other.files[path].records
+                    while len(records) < count:
+                        records.append(self._next_key(shape, records[-1], len(records) + 1))
+                    other.files[path].tidy()
+                    other.reason = f"{count} records in {path}"
+                    self.push(other, 3)
+
     @staticmethod
     def _next_key(shape: Shape, record: bytes, n: int) -> bytes:
         """The same record again, with the next key when keys are unique."""
@@ -411,10 +434,11 @@ class Explorer:
 
     # -- solving -----------------------------------------------------------
 
-    def solve(self, case: Case, result: Result, i: int) -> Case | None:
+    def solve(self, case: Case, result: Result, i: int, target: Any = None) -> Case | None:
         """A case that follows the path up to step i and turns there."""
         layer: Layer = result.layer
-        target = z3.Not(result.path[i].formula)
+        if target is None:
+            target = z3.Not(result.path[i].formula)
         prefix = result.path[:i]
         strict = [d.formula for d in prefix]
         loose = [d.formula for d in prefix if d.kind == "branch"]
@@ -524,6 +548,25 @@ class Explorer:
             f.tidy()
         return other
 
+    def edges(self, seconds: float) -> list[Case]:
+        """Cases that put each comparison exactly at its limit."""
+        deadline = time.time() + seconds
+        out = []
+        done: set[Any] = set()
+        for case, result in [*self.report.kept, *(x for bucket in self.reached.values() for x in bucket)]:
+            for i, d in enumerate(result.path):
+                for name, formula in d.edges:
+                    key = (d.site, name)
+                    if key in done or self.tried["edge", key] >= 3 or time.time() > deadline:
+                        continue
+                    self.tried["edge", key] += 1
+                    solved = self.solve(case, result, i, formula)
+                    if solved is not None:
+                        done.add(key)
+                        solved.reason = f"line {d.stmt.line if d.stmt else 0}: {name} to the limit"
+                        out.append(solved)
+        return out
+
     # -- result ------------------------------------------------------------
 
     def _minimise(self) -> None:
@@ -580,7 +623,7 @@ class _Hooks:
                 after.append(b"")
                 continue
             data = self.case.replies.get((name, n, k), before[k])[: a.size].ljust(a.size)
-            m.put(a, data, self.layer.input_cells(("reply", name, n, k), data))
+            m.put(a, data, self.layer.input_cells(("reply", name, n, k), data) if self.layer is not None else None)
             after.append(data)
         self.calls.append((name, n, before, after))
 
