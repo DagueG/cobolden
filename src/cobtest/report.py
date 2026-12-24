@@ -64,7 +64,7 @@ def describe(row: dict[str, Any], suite: dict[str, Any]) -> dict[str, Any]:
             given.append([f"Key pressed: {KEYS.get(chr(data[at]), 'unknown')}", []])
         elif online:
             given.append(["Communication area" if data else "No communication area (first screen)",
-                          fields(data, layouts["COMMAREA"], important, "argument 2", True) if data else []])
+                          fields(data, layouts["COMMAREA"], important, "COMMAREA", True) if data else []])
         else:
             given.append([f"Argument {n}", [["value", readable(data), True]]])
     for n, text in enumerate(row.get("stdin", []), 1):
@@ -72,7 +72,7 @@ def describe(row: dict[str, Any], suite: dict[str, Any]) -> dict[str, Any]:
     for name, n, k, text in row.get("replies", []):
         data = get(text) or b""
         if name == "SCREEN":
-            typed = fields(data, layouts.get("SCREEN", []), important, "", True)
+            typed = fields(data, layouts.get("SCREEN", []), important, f"SCREEN {n}", True)
             given.append([f"Screen {n} as typed", typed or [["all fields", "empty", True]]])
         else:
             given.append([f"{name} call {n} returns, area {k + 1}", [["value", readable(data), True]]])
@@ -82,6 +82,8 @@ def describe(row: dict[str, Any], suite: dict[str, Any]) -> dict[str, Any]:
     e = row["expected"]
     ending = {"normal": f"Ends with return code {e['code']}", "abend": f"Abends with code {e['code']}", "loop": "Never ends",
               "fault": "Crashes"}.get(e["ending"], e["ending"])
+    if row.get("execs") and e["ending"] == "normal":
+        ending = f"The task ends with {row['execs'][-1][0]}"
     then: list[Any] = [[ending, []]]
     if e["stdout"]:
         then.append(["Prints", [["", readable(get(x) or b"") if x else "", False] for x in e["stdout"][:40]]])
@@ -102,8 +104,18 @@ def describe(row: dict[str, Any], suite: dict[str, Any]) -> dict[str, Any]:
                 previous = fields(was, layouts.get(name, []), set(), name)
                 shown = [[a[0], f"{b[1]} becomes {a[1]}", True] for a, b in zip(shown, previous) if a[1] != b[1]]
             then.append([f"{name} record {records.index(r) + 1}", shown])
-    for command, code, *_ in row.get("execs", []):
-        then.append([command, []])
+    for (command, _, names, sizes, _), seen in zip(row.get("execs", []), e.get("seen", [])):
+        data, at, shown = get(seen) or b"", 0, []
+        for name, size in zip(names, sizes):
+            area = data[at : at + size]
+            at += size
+            if name in ("FROM", "COMMAREA"):
+                layout = [x for x in suite["areas"].get(f"{command} {name}", []) if not (command == "CICS SEND MAP" and x[1] < 3)]
+                messages = {f"{name}.{x[2]}" for x in layout if "MSG" in x[2] or "MESSAGE" in x[2]}
+                shown += fields(area, layout, messages, name, True) if layout else [[name, readable(area), False]]
+            elif name in ("DATASET", "FILE", "PROGRAM", "TRANSID", "RIDFLD", "in"):
+                shown.append(["host variable" if name == "in" else name.lower(), readable(area), True])
+        then.append([command, shown])
     return {"name": row["name"], "reason": row["reason"] or "a first ordinary run", "lines": row.get("lines", []), "given": given, "then": then}
 
 

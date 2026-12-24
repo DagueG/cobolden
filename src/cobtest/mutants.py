@@ -129,6 +129,18 @@ def mutants_of(s: Stmt) -> Iterator[Mutant]:
                 old = a["whens"][k]
                 yield Mutant(s, f"WHEN of line {line} left out", lambda k=k, x=(line, [], body): a["whens"].__setitem__(k, x),
                              lambda k=k, x=old: a["whens"].__setitem__(k, x))
+            for row in tests:
+                for n, test in enumerate(row):
+                    if test[0] == "cond":
+                        put = lambda c, row=row, n=n: row.__setitem__(n, ("cond", c))  # noqa: E731
+                        for m in _condition_mutants(s, test[1], put):
+                            m.what = f"WHEN of line {line}: {m.what}"
+                            yield m
+                    elif test[0] != "any":
+                        for e in test[2:]:
+                            for m in _literal(s, e):
+                                m.what = f"WHEN of line {line}: {m.what}"
+                                yield m
     elif s.verb == "MOVE":
         yield from _literal(s, a["value"])
     elif s.verb == "COMPUTE":
@@ -137,9 +149,6 @@ def mutants_of(s: Stmt) -> Iterator[Mutant]:
                 yield Mutant(s, f"{e.op} becomes {ARITHMETIC[e.op]}", *_swap(e, "op", ARITHMETIC[e.op]))
             elif isinstance(e, Num):
                 yield from _literal(s, e)
-        for k, (ref, rounded) in enumerate(a["to"]):
-            yield Mutant(s, "ROUNDED removed" if rounded else "ROUNDED added",
-                         lambda k=k, x=(ref, not rounded): a["to"].__setitem__(k, x), lambda k=k, x=(ref, rounded): a["to"].__setitem__(k, x))
     elif s.verb in ("ADD", "SUBTRACT") and not a["corr"]:
         for e in a["from"]:
             yield from _literal(s, e)
@@ -147,6 +156,19 @@ def mutants_of(s: Stmt) -> Iterator[Mutant]:
             yield Mutant(s, "ADD becomes SUBTRACT", *_swap(s, "verb", "SUBTRACT"))
         elif s.verb == "SUBTRACT" and not a["giving"]:
             yield Mutant(s, "SUBTRACT becomes ADD", *_swap(s, "verb", "ADD"))
+    if s.verb in ("ADD", "SUBTRACT", "COMPUTE", "MULTIPLY", "DIVIDE"):
+        for name in ("giving",) if a.get("giving") else ("to",):
+            for k, target in enumerate(a.get(name) or ()):
+                if isinstance(target, tuple) and isinstance(target[0], Ref):
+                    ref, rounded = target
+                    changes = [("ROUNDED removed", False), ("halves rounded to even", "even")] if rounded else (
+                        [] if s.verb in ("ADD", "SUBTRACT") else [("ROUNDED added", True)])
+                    for what, new in changes:
+                        yield Mutant(s, what, lambda k=k, n=name, x=(ref, new): a[n].__setitem__(k, x),
+                                     lambda k=k, n=name, x=target: a[n].__setitem__(k, x))
+    if s.verb in ("ADD", "SUBTRACT", "COMPUTE", "MULTIPLY", "DIVIDE") and a.get("on") is None and a.get("not_on") is None:
+        # COBOL drops the digits that do not fit; most languages do not.
+        yield Mutant(s, "a result too long is not cut", lambda: a.__setitem__("on", []), lambda: a.__setitem__("on", None))
 
 
 def fingerprint(ending: str, code: int, stdout: list[bytes], files: dict[str, Any], args: list[bytes]) -> Any:
@@ -261,4 +283,61 @@ def strengthen(bench: Bench, survivors: list[Mutant], pool: list[Case], deadline
         if hit:
             added.append(case)
             left = still
+    return added, left
+
+
+DECIDES = frozenset(("IF", "EVALUATE", "PERFORM"))
+
+
+def unmask(bench: Bench, survivors: list[Mutant], pool: list[Case], vary: Callable[[Case], Iterator[Case]],
+           deadline: float) -> tuple[list[Case], list[Mutant]]:
+    """Some mistakes send the program the wrong way without a visible effect:
+    two rates give the same minimum fee. Other amounts tell them apart."""
+    added: list[Case] = []
+    left: list[Mutant] = []
+    facts: dict[str, tuple[Any, set[int], int, set[Any]]] = {}
+
+    def original(case: Case) -> tuple[Any, set[int], int, set[Any]]:
+        key = case.digest()
+        if key not in facts:
+            expected, covered, steps = bench.run(case)
+            facts[key] = (None if bench.undefined else expected, covered, steps, bench.branches)
+        return facts[key]
+
+    def attempts(mutant: Mutant) -> Iterator[Case]:
+        at = f"line {mutant.stmt.line}: "
+        near = 0
+        for case in sorted(pool, key=lambda c: (not c.reason.startswith(at), c.weight())):
+            expected, covered, steps, branches = original(case)
+            if expected is None or mutant.stmt.id not in covered:
+                continue
+            if mutant.stmt.verb in DECIDES:
+                mutant.apply()
+                try:
+                    bench.run(case, steps * 3 + 2000)
+                finally:
+                    mutant.undo()
+                if bench.branches == branches:
+                    continue
+            yield from vary(case)
+            near += 1
+            if near >= 4:
+                return
+
+    for n, mutant in enumerate(survivors):
+        if time.time() > deadline:
+            left += survivors[n:]
+            break
+        limit = min(deadline, time.time() + max(0.5, 2 * (deadline - time.time()) / (len(survivors) - n)))
+        for case in (*added, *attempts(mutant)):
+            if time.time() > limit:
+                left.append(mutant)
+                break
+            expected, covered, steps, _ = original(case)
+            if expected is not None and mutant.stmt.id in covered and kill(bench, mutant, [(case, expected, covered, steps)]):
+                if all(case is not x for x in added):
+                    added.append(case)
+                break
+        else:
+            left.append(mutant)
     return added, left

@@ -13,10 +13,10 @@ from typing import Any
 from .ast import Program, Ref, Str
 from .cases import Case, FileInput
 from .cics import Call
-from .explorer import Explorer, _elementary, plausible, program_statements
+from .explorer import Explorer, _elementary, ordinal, plausible, program_statements
 from . import values as V
 from .layout import GNU, IBM, NUM, Item, Type
-from .mutants import Bench, Score, score, strengthen
+from .mutants import Bench, Score, score, strengthen, unmask
 from .parser import ParseError, parse_file
 from .runner import KNOWN, Outcome, Runner, compare
 from .source import SourceError
@@ -213,11 +213,15 @@ def simplify(bench: Bench, ex: Explorer, case: Case, needed: set[tuple[int, Any]
             return best
         data = best.replies[key]
         for start, stop in _runs(data):
-            blank = data[:start] + bytes(stop - start) + data[stop:]
-            other = best.copy()
-            other.replies[key] = blank
-            if holds(other):
-                best, data = other, blank
+            for plain in (b"\0", b"A", b"1"):
+                easy = data[:start] + plain * (stop - start) + data[stop:]
+                if easy == data:
+                    break
+                other = best.copy()
+                other.replies[key] = easy
+                if holds(other):
+                    best, data = other, easy
+                    break
     for key in list(best.faults):
         other = best.copy()
         del other.faults[key]
@@ -260,8 +264,11 @@ def generate(project: Project, work: Path, seconds: float = 60, strong: bool = T
     if strong:
         own = [s for s in statements if Path(s.file).resolve() == project.sources[0]]
         result = score(bench, own, cases, time.time() + seconds / 2)
-        pool = ex.edges(seconds / 6) + sorted(ex.pool, key=lambda c: c.weight())
+        limits = ex.edges(seconds / 6)
+        pool = limits + sorted(ex.pool, key=lambda c: c.weight())
         extra, result.survivors = strengthen(bench, result.survivors, pool, deadline=time.time() + seconds / 3)
+        cases += extra
+        extra, result.survivors = unmask(bench, result.survivors, limits + cases, ex.vary, time.time() + seconds / 3)
         cases += extra
         say(f"{len(extra)} more cases added to notice small mistakes")
     for n, c in enumerate(cases, 1):
@@ -304,7 +311,7 @@ def generate(project: Project, work: Path, seconds: float = 60, strong: bool = T
         "findings": [{"kind": k[0], "line": ex.statements[k[1]].line, "text": text, "case": shown.get(k, "")} for k, (text, _) in report.findings.items()],
         "layouts": {**{name: [[o, s, n or "FILLER", picture(t)] for o, s, t, n in shape.fields] for name, shape in sorted(ex.shapes.items())},
                     **online_layouts(ex)},
-        "aid": ex.aid,
+        "aid": ex.aid, "areas": areas_shown(project, rows),
         "files": {name: [shape.entry.organization, shape.low, shape.high] for name, shape in sorted(ex.shapes.items())},
         "stubs": project.unknown, "cases": rows, "disagreements": disagreements,
     }
@@ -359,6 +366,17 @@ def online_layouts(ex: Explorer) -> dict[str, list[Any]]:
     return out
 
 
+def areas_shown(project: Project, rows: list[Any]) -> dict[str, Any]:
+    """Fields of what each kind of EXEC shows."""
+    out: dict[str, Any] = {}
+    for row in rows:
+        for c in calls_from_json(row.get("execs", [])):
+            for name in c.names:
+                if name in ("FROM", "COMMAREA") and f"{c.command} {name}" not in out:
+                    out[f"{c.command} {name}"] = _area_layout(project, c, name)
+    return out
+
+
 def way_text(way: Any) -> str:
     if isinstance(way, tuple):
         return f"loop {'ends' if way[1] else 'goes on'}"
@@ -369,6 +387,7 @@ def way_text(way: Any) -> str:
 def matters(ex: Explorer, result: Any) -> list[str]:
     """Input fields that took part in a decision of this case."""
     names: set[str] = set()
+    named = online_layouts(ex)
     layer = result.layer
     if layer is None:
         return []
@@ -392,6 +411,10 @@ def matters(ex: Explorer, result: Any) -> list[str]:
                 names.add(f"input line {source[1] + 1}")
             elif source[0] == "arg":
                 names.add(f"argument {source[1] + 1}")
+                if named and source[1] == 1:
+                    names.add("COMMAREA." + field_at(named["COMMAREA"], offset)[0])
+            elif source[:2] == ("reply", "SCREEN"):
+                names.add(f"SCREEN {source[2]}." + field_at(named.get("SCREEN", []), offset)[0])
             else:
                 names.add(" ".join(map(str, source[1:3])))
     return sorted(names)
@@ -454,10 +477,13 @@ def record_differences(name: str, layout: list[Any], expected: list[bytes] | Non
                 continue
             label, start, size, numeric = field_at(layout, k)
             old, new = a[start : start + size], b[start : start + size]
-            texts = [number_text(x, numeric) if numeric and len(x) == size else None for x in (old, new)]
+            if old.rstrip() != new.rstrip():
+                old, new = old.rstrip(b" ") or b" ", new.rstrip(b" ") or b" "
+            texts = [number_text(x, numeric) if numeric else None for x in (a[start : start + size], b[start : start + size])]
             if texts[0] == texts[1]:
                 texts = [None, None]  # same number, other bytes
-            out.append(f"{name} record {n}, {label}: expected {texts[0] or show(old)}, got {texts[1] or show(new)}")
+            where = f"{name} record {n}, {label}" if len(expected) > 1 or "EXEC" not in name else f"{name} {label}"
+            out.append(f"{where}: expected {texts[0] or show(old)}, got {texts[1] or show(new)}")
             k = start + size
     return out
 
@@ -478,31 +504,42 @@ def differences(expected: Outcome, got: Outcome, suite: dict[str, Any], calls: l
     for name, records in expected.files.items():
         out += record_differences(name, suite["layouts"].get(name, []), records, got.files.get(name))
     for n, (a, b) in enumerate(zip(expected.seen, got.seen)):
-        if a != b:
-            call, at, start = calls[n], next(k for k in range(len(a)) if a[k : k + 1] != b[k : k + 1]), 0
-            for name, area in zip(call.names, call.before):
-                if at < start + len(area):
-                    break
-                start += len(area)
-            label = _area_field(project, call, name, at - start)
-            out.append(f"EXEC {n + 1} {call.command}, {label}: expected {show(a[at : at + 20])}, got {show(b[at : at + 20])}")
-            break
+        if a == b:
+            continue
+        call, start = calls[n], 0
+        for name, area in zip(call.names, call.before):
+            old, new = a[start : start + len(area)], b[start : start + len(area)]
+            start += len(area)
+            if old != new:
+                layout = _area_layout(project, call, name)
+                out += record_differences(f"{call.command} ({ordinal(n + 1)} EXEC), {name}", layout, [old], [new], limit=6)
+        break  # what follows depends on it
     for n, (a, b) in enumerate(zip(expected.args, got.args), 1):
         if a != b and not expected.seen:
             out.append(f"argument {n}: expected {show(a[:60])}, got {show(b[:60])}")
     return out
 
 
-def _area_field(project: Project | None, call: Call, name: str, offset: int) -> str:
-    """Name of the field at an offset of an EXEC area."""
-    if project is not None:
-        layout = project.programs[0].layouts.get(project.dialect)
-        for s in program_statements(project.programs[:1]):
-            if s.verb == "EXEC" and f"{s.a['kind']} {s.a['command']}" == call.command and isinstance((s.a.get("options") or {}).get(name), Ref):
-                item: Item | None = layout.find(s.a["options"][name]) if layout is not None else None
-                if item is not None:
-                    return field_at([[o, z, n, []] for o, z, _, n in _elementary(item, -item.offset)], offset)[0]
-    return f"{name} byte {offset + 1}"
+def _area_layout(project: Project | None, call: Call, name: str) -> list[Any]:
+    """Fields of an EXEC area. Maps are redefined; the named view wins."""
+    if project is None:
+        return []
+    layout = project.programs[0].layouts.get(project.dialect)
+    for s in program_statements(project.programs[:1]):
+        if s.verb == "EXEC" and f"{s.a['kind']} {s.a['command']}" == call.command and isinstance((s.a.get("options") or {}).get(name), Ref):
+            item: Item | None = layout.find(s.a["options"][name]) if layout is not None else None
+            if item is None:
+                continue
+            views = [item]
+            if item.entry.redefines:
+                views += [r.root for r in layout.records if r.root.name == item.entry.redefines]
+            rows: list[Any] = []
+            for v in views:
+                known = list(rows)
+                rows += [[o, z, n, picture(t)] for o, z, t, n in _elementary(v, -v.offset)
+                         if n and not any(o < a + b and a < o + z for a, b, *_ in known)]
+            return rows
+    return []
 
 
 def save(suite: dict[str, Any], path: Path) -> None:

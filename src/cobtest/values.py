@@ -121,15 +121,17 @@ def from_decimal(d: Decimal) -> Number:
     return (-value if sign else value), -exponent  # type: ignore[operator]
 
 
-def rescale(a: Number, scale: int, rounded: bool = False) -> int:
+def rescale(a: Number, scale: int, rounded: Any = False) -> int:
     """Value of ``a`` as an integer count of 10**-scale, truncated or rounded
-    half away from zero."""
+    half away from zero ("even": a mistake other languages invite)."""
     v, s = a
     if s <= scale:
         return v * pow10(scale - s)
     unit = pow10(s - scale)
     if rounded:
         half = unit // 2
+        if rounded == "even" and abs(v) % unit == half and abs(v) // unit % 2 == 0:
+            return tdiv(v, unit)
         v = v + half if v >= 0 else v - half
     return tdiv(v, unit)
 

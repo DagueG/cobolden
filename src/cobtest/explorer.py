@@ -8,7 +8,7 @@ import random
 import time
 from collections import OrderedDict, defaultdict, deque
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 import z3
 
@@ -761,7 +761,19 @@ class Explorer:
             elif not name.startswith(("status|", "answer|")):
                 v = z3.Int(name)
                 solver.add(v >= 32, v <= 126)
-        answer = solver.check()
+        # Letters and digits when possible: people will read these tests.
+        free = [z3.Int(n) for n in needed if n not in layer.shapes and not wide and not n.startswith(("!", "status|", "answer|"))]
+        typed = [z3.Int(n) for n in needed if n in layer.typed_names and not wide]
+        wishes = []
+        if core is None and (free or typed):
+            solver.add(z3.Implies(_PLAIN, z3.And([z3.Or(z3.And(v >= 65, v <= 90), z3.And(v >= 48, v <= 57), v == 32) for v in (*free, *typed)])))
+            wishes = [[_PLAIN], []]
+            if typed:
+                solver.add(z3.Implies(_KEYED, z3.And([v >= 32 for v in typed])))
+                wishes.insert(1, [_KEYED])
+        answer = solver.check(*wishes.pop(0)) if wishes else solver.check()
+        while wishes and answer == z3.unsat and solver.unsat_core():
+            answer = solver.check(*wishes.pop(0))
         if answer != z3.sat:
             if answer == z3.unsat:
                 self.report.unsat += 1
@@ -833,7 +845,7 @@ class Explorer:
             else:
                 other.faults[key] = status
                 if s is not None:
-                    other.reason = f"line {s.line}: the {ORDINAL.get(n, f'{n}th')} {verb} of {path} answers {status}"
+                    other.reason = f"line {s.line}: the {ordinal(n)} {verb} of {path} answers {status}"
         for f in other.files.values():
             f.tidy()
         return other
@@ -851,8 +863,9 @@ class Explorer:
             self.tried["edges of", case.digest()] = 1
             result = self.again(case)
             for i, d in enumerate(result.path):
+                ways = frozenset(w for sid, w in result.branches if d.stmt is not None and sid == d.stmt.id) if d.edges else frozenset()
                 for name, formula in d.edges:
-                    key = (d.site, name)
+                    key = (d.site, name, ways)
                     if key in done or self.tried["edge", key] >= 3 or time.time() > deadline:
                         continue
                     self.tried["edge", key] += 1
@@ -862,6 +875,35 @@ class Explorer:
                         solved.reason = explain_edge(d, name)
                         out.append(solved)
         return out
+
+    def vary(self, case: Case) -> Iterator[Case]:
+        """The same case with other numbers in the fields that hold one."""
+        places: list[tuple[str, Callable[[Case], list[bytes]], int, int, int, Type]] = []
+        for path, f in case.files.items():
+            shape = self.shapes.get(path)
+            if shape is None or not f.present:
+                continue
+            for n in range(min(len(f.records), 3)):
+                places += [(name, lambda c, path=path: c.files[path].records, n, o, s, t) for o, s, t, name in shape.fields
+                           if t.kind == NUM and not any(o < k + z and k < o + s for k, z in shape.keys)]
+        first = 1 if self.cics else 0
+        items = [i for i in self.linkage] if not self.cics else []
+        for n, item in enumerate(items):
+            places += [(name, lambda c: c.args, first + n, o, s, t) for o, s, t, name in _elementary(item, -item.offset) if t.kind == NUM]
+        for name, holder, n, offset, size, t in places:
+            digits = max(1, t.digits)
+            for text in ("7" * (digits - digits // 3), "9" * digits, "1" * (digits // 2 + 1)):
+                for sign in (1, -1) if t.signed else (1,):
+                    data = V.write_number((sign * int(text), max(t.scale, 0)), size, t)
+                    if data is None:
+                        continue
+                    other = case.copy()
+                    rows = holder(other)
+                    rows[n] = rows[n][:offset] + data + rows[n][offset + size :]
+                    for f in other.files.values():
+                        f.tidy()
+                    other.reason = f"{case.reason}, other {name}" if case.reason else f"other {name}"
+                    yield other
 
     # -- result ------------------------------------------------------------
 
@@ -893,6 +935,9 @@ class Explorer:
 
 ENDLESS = 60  # calls of one missing program in a run
 ENDLESS_TEXT = " is called without end"
+
+
+_PLAIN, _KEYED = z3.Bool("?plain"), z3.Bool("?keyed")
 
 
 class _Hooks:
@@ -956,13 +1001,16 @@ def operand_text(x: Any) -> str:
 def explain_edge(d: Decision, name: str) -> str:
     kind, *rest = d.site[1:]
     where = f"line {d.stmt.line if d.stmt else 0}: "
+    if kind == "fits":
+        return where + f"{rest[0]} before rounding ends in exactly half a unit"
     if kind not in ("rel", "cond"):
         return where + f"{operand_text(rest[-1])} {name}"
     left, right = (rest[1], rest[2]) if kind == "rel" else (rest[0], rest[2] if rest[2] is not None and name.endswith("high") else rest[1])
     return where + f"{operand_text(left)} {'equal to' if name.startswith('equal') else 'just ' + name.split()[0]} {operand_text(right)}"
 
 
-ORDINAL = {1: "1st", 2: "2nd", 3: "3rd"}
+def ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 < n % 100 < 14 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
 def explain(d: Decision) -> str:

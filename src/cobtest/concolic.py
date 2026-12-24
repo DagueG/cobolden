@@ -172,6 +172,7 @@ class Layer:
         self.path: list[Decision] = []
         self.events: list[Event] = []
         self.definitions: list[Any] = []  # facts about auxiliary variables
+        self.typed_names: set[str] = set()
         self.shapes: dict[str, Any] = {}  # variable -> what its bytes must look like
         self.hints: dict[tuple[Any, ...], Type] = {}  # (source, offset, size) read as this type
         self.findings: dict[tuple[str, int, str], str] = {}
@@ -219,6 +220,7 @@ class Layer:
         """Bytes keyed at a terminal: a character, or nothing at all."""
         for cell in cells.values():
             name = cell.name()
+            self.typed_names.add(name)
             formula = _TYPED.get(name)
             if formula is None:
                 formula = _TYPED[name] = z3.Or(cell == 0, z3.And(cell >= 32, cell <= 126))
@@ -618,8 +620,15 @@ class Layer:
             1 << (8 * target.size - (1 if t.signed else 0)))
         value = V.rescale((number[0], number[1]), t.scale, rounded)
         fits = -limit < value < limit
+        edges: tuple[tuple[str, Any], ...] = ()
+        if rounded:
+            # Halves are where ways of rounding part: 2.5 gives 3 in COBOL
+            # and 2 in languages that round halves to even.
+            up, down = (V.pow10(t.scale), 1) if t.scale >= 0 else (1, V.pow10(-t.scale))
+            half = self.auxiliary("half")
+            edges = (("half", z3.And(number.num * (2 * up) == (half * 4 + 1) * (number.den * down), half >= 0)),)
         self.decide(z3.And(expr < limit, expr > -limit), ("fits", target.off if target.item is None else target.item.name, keep), fits,
-                    "branch" if keep else "assume")
+                    "branch" if keep else "assume", edges)
         if data is None or not fits:
             return None
         if not t.signed and t.kind == NUM:
