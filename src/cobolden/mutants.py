@@ -167,8 +167,10 @@ def mutants_of(s: Stmt) -> Iterator[Mutant]:
                         yield Mutant(s, what, lambda k=k, n=name, x=(ref, new): a[n].__setitem__(k, x),
                                      lambda k=k, n=name, x=target: a[n].__setitem__(k, x))
     if s.verb in ("ADD", "SUBTRACT", "COMPUTE", "MULTIPLY", "DIVIDE") and a.get("on") is None and a.get("not_on") is None:
-        # COBOL drops the digits that do not fit; most languages do not.
-        yield Mutant(s, "a result too long is not cut", lambda: a.__setitem__("on", []), lambda: a.__setitem__("on", None))
+        # COBOL drops the digits that do not fit. Another language may refuse
+        # the result, or keep it whole until it is written.
+        yield Mutant(s, "a result too long is not stored", lambda: a.__setitem__("on", []), lambda: a.__setitem__("on", None))
+        yield Mutant(s, "a result too long is cut too late", lambda: a.__setitem__("late", True), lambda: a.pop("late"))
 
 
 def fingerprint(ending: str, code: int, stdout: list[bytes], files: dict[str, Any], args: list[bytes]) -> Any:
@@ -183,6 +185,7 @@ class Bench:
         self.programs, self.dialect, self.hooks, self.online = programs, dialect, hooks, online or (lambda m: None)
         self.branches: set[Any] = set()
         self.undefined = False
+        self.late = False
 
     def outline(self, case: Case) -> set[Any]:
         """Branches taken by a case."""
@@ -200,6 +203,7 @@ class Bench:
                 records: list[Any] = list(zip(f.numbers, f.records)) if f.organization == "RELATIVE" else list(f.records)
                 disk.files[path] = Dataset(f.organization, records, f.keys, f.duplicates, [], f.high, f.low)
         m.stdin = list(case.stdin)
+        m.uncut = {} if self.late else None
         args = [temp(x) if x else None for x in case.args]
         m.case, m.calls, m.defaults = case, [], {}  # type: ignore[attr-defined]
         m.hooks = _Hooks(self.hooks, None, case, m.calls)  # type: ignore[assignment, arg-type, attr-defined]
@@ -252,6 +256,7 @@ def score(bench: Bench, statements: list[Stmt], cases: list[Case], deadline: flo
 
 def kill(bench: Bench, mutant: Mutant, reaching: list[tuple[Case, Any, set[int], int]]) -> bool:
     mutant.apply()
+    bench.late = mutant.stmt.a.get("late", False)
     try:
         for case, expected, _, steps in reaching:
             got, _, _ = bench.run(case, steps * 3 + 2000)
@@ -260,6 +265,7 @@ def kill(bench: Bench, mutant: Mutant, reaching: list[tuple[Case, Any, set[int],
                 return True
     finally:
         mutant.undo()
+        bench.late = False
     return False
 
 
@@ -304,8 +310,10 @@ def unmask(bench: Bench, survivors: list[Mutant], pool: list[Case], vary: Callab
             facts[key] = (None if bench.undefined else expected, covered, steps, bench.branches)
         return facts[key]
 
+    from .explorer import place
+
     def attempts(mutant: Mutant) -> Iterator[Case]:
-        at = f"line {mutant.stmt.line}: "
+        at = place(mutant.stmt) + ": "
         near = 0
         for case in sorted(pool, key=lambda c: (not c.reason.startswith(at), c.weight())):
             expected, covered, steps, branches = original(case)

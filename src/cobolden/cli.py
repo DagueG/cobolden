@@ -82,7 +82,7 @@ def _verify(a: argparse.Namespace, work: Path) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="cobtest", description="Generates regression tests for COBOL programs.")
+    p = argparse.ArgumentParser(prog="cobolden", description="Generates regression tests for COBOL programs.")
     sub = p.add_subparsers(dest="action", required=True)
     g = sub.add_parser("generate", help="find inputs that take every branch and record what the program does")
     _common(g)
@@ -102,25 +102,25 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--show", type=int, default=5, metavar="N", help="failures to detail (default: 5)")
     v.set_defaults(run=_verify)
     s = sub.add_parser("mcp", help="serve these commands to an AI agent (Model Context Protocol)")
-    s.set_defaults(run=lambda a, work: __import__("cobtest.mcp_server", fromlist=["serve"]).serve())
+    s.set_defaults(run=lambda a, work: __import__("cobolden.mcp_server", fromlist=["serve"]).serve())
     a = p.parse_args(argv)
     missing = [x for x in ("cobc", "gcc") if a.action in ("generate", "check") and shutil.which(x) is None]
     if missing:
-        print(f"cobtest: {' and '.join(missing)} not found; install GnuCOBOL 3 and a C compiler", file=sys.stderr)
+        print(f"cobolden: {' and '.join(missing)} not found; install GnuCOBOL 3 and a C compiler", file=sys.stderr)
         return 2
     try:
-        with tempfile.TemporaryDirectory(prefix="cobtest-") as folder:
+        with tempfile.TemporaryDirectory(prefix="cobolden-") as folder:
             return a.run(a, Path(folder))
     except (ParseError, SourceError, LayoutError) as x:
-        print(f"cobtest: {x}", file=sys.stderr)
+        print(f"cobolden: {x}", file=sys.stderr)
     except NotModelled as x:
-        print(f"cobtest: {x} is not supported", file=sys.stderr)
+        print(f"cobolden: {x} is not supported", file=sys.stderr)
     except BuildError as x:
-        print(f"cobtest: GnuCOBOL rejects the program\n{x}", file=sys.stderr)
+        print(f"cobolden: GnuCOBOL rejects the program\n{x}", file=sys.stderr)
     except Fault as x:
-        print(f"cobtest: {x}", file=sys.stderr)
+        print(f"cobolden: {x}", file=sys.stderr)
     except (OSError, ValueError) as x:
-        print(f"cobtest: {x}", file=sys.stderr)
+        print(f"cobolden: {x}", file=sys.stderr)
     return 2
 
 

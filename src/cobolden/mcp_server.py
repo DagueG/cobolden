@@ -104,7 +104,7 @@ def handle(message: dict[str, Any], work: Path) -> dict[str, Any] | None:
     result: dict[str, Any]
     if method == "initialize":
         result = {"protocolVersion": message.get("params", {}).get("protocolVersion", VERSION), "capabilities": {"tools": {}},
-                  "serverInfo": {"name": "cobtest", "version": "0.1.0"}}
+                  "serverInfo": {"name": "cobolden", "version": "0.1.0"}}
     elif method == "ping":
         result = {}
     elif method == "tools/list":
@@ -122,7 +122,7 @@ def handle(message: dict[str, Any], work: Path) -> dict[str, Any] | None:
 
 
 def serve() -> int:
-    with tempfile.TemporaryDirectory(prefix="cobtest-") as folder:
+    with tempfile.TemporaryDirectory(prefix="cobolden-") as folder:
         for line in sys.stdin:
             if not line.strip():
                 continue

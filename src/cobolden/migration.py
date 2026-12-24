@@ -64,9 +64,9 @@ def verify(suite: dict[str, Any], command: list[str], work: Path, timeout: float
         for name, f in case.files.items():
             if f.present:
                 (folder / name).write_bytes(flat(f.records, f.low, f.high, f.organization))
-        env = {**os.environ, "COBTEST_NOW": NOW}
+        env = {**os.environ, "COBOLDEN_NOW": NOW}
         for k, value in enumerate(case.args, 1):
-            env[f"COBTEST_ARG{k}"] = value.hex()
+            env[f"COBOLDEN_ARG{k}"] = value.hex()
         try:
             done = subprocess.run(command, cwd=folder, env=env, capture_output=True, timeout=timeout,
                                   input=b"".join(x + b"\n" for x in case.stdin))

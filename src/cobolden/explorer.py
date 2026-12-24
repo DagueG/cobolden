@@ -461,7 +461,7 @@ class Explorer:
                         self.tried["index", d.site, name] += 1
                         solved = self.solve(case, result, i, formula)
                         if solved is not None:
-                            solved.reason = f"line {d.stmt.line if d.stmt else 0}: {d.site[-1]} {name}"
+                            solved.reason = f"{place(d.stmt)}: {d.site[-1]} {name}"
                             self.push(solved, 2)
                 continue
             target = (d.site, not d.way)
@@ -795,7 +795,7 @@ class Explorer:
         other = case.copy()
         s = d.stmt
         if s is not None:
-            other.reason = f"line {s.line}: {explain(d)}"
+            other.reason = f"{place(s)}: {explain(d)}"
         statuses: dict[tuple[str, str, int], list[int]] = {}
         edits: dict[tuple[Any, ...], dict[int, int]] = defaultdict(dict)
         for name, value in model.items():
@@ -845,7 +845,7 @@ class Explorer:
             else:
                 other.faults[key] = status
                 if s is not None:
-                    other.reason = f"line {s.line}: the {ordinal(n)} {verb} of {path} answers {status}"
+                    other.reason = f"{place(s)}: the {ordinal(n)} {verb} of {path} answers {status}"
         for f in other.files.values():
             f.tidy()
         return other
@@ -998,9 +998,17 @@ def operand_text(x: Any) -> str:
     return "a value" if x is None else f'"{x[1]}"' if isinstance(x, tuple) else str(x)
 
 
+def place(s: Stmt | None) -> str:
+    """Where a statement is; copybooks are named."""
+    if s is None:
+        return "line 0"
+    name, _, suffix = s.file.rpartition("/")[2].rpartition(".")
+    return f"{name} line {s.line}" if suffix.lower() in ("cpy", "copy", "dcl") else f"line {s.line}"
+
+
 def explain_edge(d: Decision, name: str) -> str:
     kind, *rest = d.site[1:]
-    where = f"line {d.stmt.line if d.stmt else 0}: "
+    where = place(d.stmt) + ": "
     if kind == "fits":
         return where + f"{rest[0]} before rounding ends in exactly half a unit"
     if kind not in ("rel", "cond"):

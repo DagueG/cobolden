@@ -12,11 +12,11 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from cobtest.explorer import Explorer
-from cobtest.layout import IBM
-from cobtest.parser import ParseError, parse_file
-from cobtest.runner import BuildError, Runner, compare
-from cobtest.source import SourceError
+from cobolden.explorer import Explorer
+from cobolden.layout import IBM
+from cobolden.parser import ParseError, parse_file
+from cobolden.runner import BuildError, Runner, compare
+from cobolden.source import SourceError
 
 CALLED = {"CSUTLDTC", "CBSTM03B"}
 

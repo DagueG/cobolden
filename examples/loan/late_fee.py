@@ -1,4 +1,4 @@
-"""LATEFEE in Python. Files are plain fixed records, as cobtest gives them."""
+"""LATEFEE in Python. Files are plain fixed records, as cobolden gives them."""
 import sys
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
@@ -13,8 +13,13 @@ def unpack(raw: bytes, scale: int = 2) -> Decimal:
 
 
 def pack(value: Decimal, size: int, scale: int = 2) -> bytes:
-    digits = int(abs(value).scaleb(scale)) % 10 ** (size * 2 - 1)
+    digits = int(abs(value).scaleb(scale))
     return bytes.fromhex(f"{digits:0{size * 2 - 1}d}" + ("d" if value < 0 else "c"))
+
+
+def cut(value: Decimal, digits: int) -> Decimal:
+    """What a COBOL field keeps: the highest digits go when there are too many."""
+    return (abs(value) % 10**digits).copy_sign(value)
 
 
 def edited(value: Decimal) -> bytes:
@@ -42,7 +47,7 @@ def fee_for(amount: Decimal, days: int, preferred: bool, branch: bool) -> Decima
         fee = Decimal(5)
     if branch:
         fee += Decimal("1.50")
-    return fee % 100000  # PIC S9(5)V99
+    return cut(fee, 5)
 
 
 def main() -> int:
@@ -71,8 +76,8 @@ def main() -> int:
         if fee > 0:
             count = min(count + 1, 99)
             notices += key + b"LATE FEE CHARGED".ljust(24) + edited(fee)
-        balance = unpack(loan[7:13]) - amount + fee
-        fees = unpack(loan[13:17]) + fee
+        balance = cut(cut(unpack(loan[7:13]) - amount, 9) + fee, 9)  # two statements, two cuts
+        fees = cut(unpack(loan[13:17]) + fee, 5)
         book[key] = loan[:7] + pack(balance, 6) + pack(fees, 4) + b"%02d" % count
     loans.write_bytes(b"".join(book[k] for k in sorted(book)))
     Path("NOTICES").write_bytes(notices)

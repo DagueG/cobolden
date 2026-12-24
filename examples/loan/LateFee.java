@@ -7,8 +7,8 @@ import java.util.*;
 /**
  * LATEFEE in Java, with three mistakes. Two were put in on purpose: money is rounded
  * the way Java likes it, and one limit of the fee table is off by a day. The third
- * was ours, and the tests found it: a balance that outgrows its COBOL field is cut
- * at each payment there, and only when the file is written here.
+ * was ours, and the tests found it: COBOL cuts a balance that outgrows its field
+ * after each statement, this class only when it writes the file.
  */
 public class LateFee {
     record Loan(byte kind, BigDecimal balance, BigDecimal fees, int late) {}

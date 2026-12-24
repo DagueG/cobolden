@@ -1,6 +1,6 @@
 """COBOL-85 parser (plus the common IBM and GnuCOBOL extensions).
 
-Hand written recursive descent over the token list of :mod:`cobtest.source`.
+Hand written recursive descent over the token list of :mod:`cobolden.source`.
 What it does not understand is refused with a line number: nothing is skipped
 silently, because a statement skipped here would be a wrong test later.
 """

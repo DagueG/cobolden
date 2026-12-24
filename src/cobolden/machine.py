@@ -127,6 +127,7 @@ class Machine:
         # abend there (S0C7) and compilers differ: such a run proves nothing.
         self.undefined = False
         self.comparing = False
+        self.uncut: dict[tuple[int, int], tuple[bytes, V.Number]] | None = None  # see mutants.py
         self.instances: dict[int, Instance] = {}
         self.external: dict[str, Block] = {}
         self.registers = {
@@ -603,6 +604,10 @@ class Machine:
                 self.warn("data", f"{f.item.label() if f.item else 'a field'} is compared as a number but may hold none")
             else:
                 self.undefined = True
+        if self.uncut:
+            whole = self.uncut.get((id(f.block), f.off))
+            if whole is not None and whole[0] == raw:
+                return whole[1]
         if self.symbolic is not None and f.block.shadow:
             return self.symbolic.read_number(f, number)
         return number
@@ -753,6 +758,10 @@ class Machine:
         if data is None:
             return False
         self.poke(target.block, target.off, data, cells)
+        if self.uncut is not None and target.type.kind == NUM and self.stmt.a.get("late"):
+            whole = V.rescale(number, target.type.scale, rounded), target.type.scale
+            if whole != V.read_number(data, target.type):
+                self.uncut[id(target.block), target.off] = data, whole
         return True
 
     # ------------------------------------------------------------------

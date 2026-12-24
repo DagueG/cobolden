@@ -53,7 +53,7 @@ class Runner:
         self.stubs = sorted(stubs - KNOWN)
         self.fmt = fmt
         self.bin = work / "bin"
-        self.bin.mkdir(parents=True, exist_ok=True)
+        (self.bin / "plain").mkdir(parents=True, exist_ok=True)
         self.loaders: dict[tuple[Any, ...], tuple[str, str]] = {}
         self.statements = statements
         self.online = any(x.verb == "EXEC" for x in statements)
@@ -73,25 +73,32 @@ class Runner:
                 source = self.bin / (source.stem + ".cob")
                 source.write_text(text, encoding="latin-1")
             for name in [self.programs[0].name] if translated else self._names(source):
-                command = ["cobc", "-m", "--save-temps", f"-std={std}", "-ftraceall", "-fcallfh=cobtest_fh", *include,
+                command = ["cobc", "-m", "--save-temps", f"-std={std}", "-ftraceall", "-fcallfh=cobolden_fh", *include,
                            *(["-free"] if translated or self.fmt == "free" else []), "-o", f"{name}.so", str(source.resolve())]
                 done = _run(command, self.bin)
                 if done.returncode:
                     raise BuildError(done.stderr.decode("latin-1")[:2000])
+                if self.shapes:
+                    # GnuCOBOL 3.1 can crash behind an external file handler
+                    # (OPEN after an OPEN that failed), so only the tests that
+                    # need a file to fail go through ours.
+                    plain = [x for x in command if not x.startswith(("-fcallfh", "--save"))]
+                    plain[plain.index("-o") + 1] = f"plain/{name}.so"
+                    _run(plain, self.bin)
                 break
         main = self.programs[0]
         self.entry = main.name
         if main.using:
             # A program with parameters is called from COBOL, so that EXIT
             # PROGRAM leaves it as it would in production.
-            self.entry = "COBTESTM"
+            self.entry = "GOLDMAIN"
             names = [f"A{k}" for k in range(len(main.using))]
-            (self.bin / "COBTESTM.cob").write_text("\n".join([
-                "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. COBTESTM.", "       DATA DIVISION.", "       LINKAGE SECTION.",
+            (self.bin / "GOLDMAIN.cob").write_text("\n".join([
+                "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. GOLDMAIN.", "       DATA DIVISION.", "       LINKAGE SECTION.",
                 *(f"       01 {x} PIC X." for x in names),
                 f"       PROCEDURE DIVISION USING {' '.join(names)}.",
                 f'           CALL "{main.name}" USING {" ".join(names)}.', "           GOBACK.", ""]))
-            done = _run(["cobc", "-m", "-std=default", "COBTESTM.cob"], self.bin)
+            done = _run(["cobc", "-m", "-std=default", "GOLDMAIN.cob"], self.bin)
             if done.returncode:
                 raise BuildError(done.stderr.decode("latin-1")[:2000])
         (self.bin / "stubs.h").write_text("".join(f'STUB("{name}", {name.replace("-", "__")})\n' for name in self.stubs))
@@ -263,8 +270,8 @@ class Runner:
             (control / f"reply.{name}.{n}.{k}").write_bytes(value)
         (control / "faults").write_text("".join(f"{p} {verb} {n} {status}\n" for (p, verb, n), status in sorted(case.faults.items())))
         date, time_ = case.clock.get("DATE YYYYMMDD", "20261224"), case.clock.get("TIME", "10301500")
-        env = {**os.environ, "COB_LIBRARY_PATH": str(self.bin), "COB_SET_TRACE": "Y", "COB_TRACE_FILE": str(control / "trace"),
-               "TZ": "UTC", "COBTEST_TIME": str(calendar.timegm(time.strptime(date + time_[:6], "%Y%m%d%H%M%S")))}
+        env = {**os.environ, "COB_LIBRARY_PATH": f"{self.bin}/plain:{self.bin}" if not case.faults else str(self.bin), "COB_SET_TRACE": "Y", "COB_TRACE_FILE": str(control / "trace"),
+               "TZ": "UTC", "COBOLDEN_TIME": str(calendar.timegm(time.strptime(date + time_[:6], "%Y%m%d%H%M%S")))}
         try:
             done = _run([str(self.bin / "driver"), self.entry, str(control.resolve())], data, env=env, timeout=timeout,
                         input=b"".join(line + b"\n" for line in case.stdin))

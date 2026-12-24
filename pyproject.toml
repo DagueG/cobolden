@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cobolden"
+version = "0.1.0"
+description = "Generates regression tests for COBOL programs, and checks a rewrite in any language against them."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Daniel Guedj" }]
+requires-python = ">=3.11"
+dependencies = ["z3-solver>=4.12"]
+keywords = ["cobol", "testing", "regression", "symbolic-execution", "mutation-testing", "legacy", "migration", "mainframe"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Cobol",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.scripts]
+cobolden = "cobolden.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cobolden"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["needs_cobc: needs GnuCOBOL 3"]
+
+[tool.ruff]
+line-length = 140

@@ -5,11 +5,11 @@ import collections, json, re, sys, time, traceback
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from cobtest.files import Disk
-from cobtest.machine import Fault, Machine, NotModelled, StepLimit
-from cobtest.parser import ParseError, Unsupported, parse_file
-from cobtest.source import SourceError
-from cobtest.layout import LayoutError
+from cobolden.files import Disk
+from cobolden.machine import Fault, Machine, NotModelled, StepLimit
+from cobolden.parser import ParseError, Unsupported, parse_file
+from cobolden.source import SourceError
+from cobolden.layout import LayoutError
 
 from run_cobc import SUMMARY
 

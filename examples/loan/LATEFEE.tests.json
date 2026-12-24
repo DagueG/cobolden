@@ -13,8 +13,8 @@
   "missing": []
  },
  "mutants": {
-  "total": 112,
-  "caught": 103,
+  "total": 118,
+  "caught": 105,
   "survivors": [
    {
     "line": 72,
@@ -24,12 +24,22 @@
    {
     "line": 78,
     "verb": "ADD",
-    "what": "a result too long is not cut"
+    "what": "a result too long is not stored"
+   },
+   {
+    "line": 78,
+    "verb": "ADD",
+    "what": "a result too long is cut too late"
    },
    {
     "line": 97,
     "verb": "MOVE",
     "what": "left out"
+   },
+   {
+    "line": 102,
+    "verb": "ADD",
+    "what": "a result too long is cut too late"
    },
    {
     "line": 109,
@@ -44,7 +54,12 @@
    {
     "line": 122,
     "verb": "ADD",
-    "what": "a result too long is not cut"
+    "what": "a result too long is not stored"
+   },
+   {
+    "line": 122,
+    "verb": "ADD",
+    "what": "a result too long is cut too late"
    },
    {
     "line": 124,
@@ -59,7 +74,12 @@
    {
     "line": 133,
     "verb": "ADD",
-    "what": "a result too long is not cut"
+    "what": "a result too long is not stored"
+   },
+   {
+    "line": 133,
+    "verb": "ADD",
+    "what": "a result too long is cut too late"
    }
   ]
  },
@@ -180,6 +200,7 @@
   ]
  },
  "aid": 0,
+ "areas": {},
  "files": {
   "LOANS": [
    "INDEXED",
@@ -727,7 +748,7 @@
      "keys": [],
      "duplicates": [],
      "records": [
-      "hex:412020202020000000100c31303041"
+      "hex:412020202020000000100c30333141"
      ]
     }
    },
@@ -746,7 +767,7 @@
       "A     LATE FEE CHARGED             5.00 "
      ],
      "PAYMENTS": [
-      "hex:412020202020000000100c31303041"
+      "hex:412020202020000000100c30333141"
      ]
     }
    },
@@ -796,8 +817,10 @@
      108
     ],
     110,
-    112,
-    115,
+    [
+     112,
+     113
+    ],
     [
      117,
      119
@@ -945,7 +968,7 @@
   },
   {
    "name": "case-008",
-   "reason": "line 107: PM-DAYS-LATE <= 90",
+   "reason": "line 107: PM-DAYS-LATE > 90",
    "files": {
     "LOANS": {
      "organization": "INDEXED",
@@ -977,7 +1000,7 @@
      "keys": [],
      "duplicates": [],
      "records": [
-      "hex:412020202020000000100c30333141"
+      "hex:412020202020000000100c31303041"
      ]
     }
    },
@@ -996,7 +1019,7 @@
       "A     LATE FEE CHARGED             5.00 "
      ],
      "PAYMENTS": [
-      "hex:412020202020000000100c30333141"
+      "hex:412020202020000000100c31303041"
      ]
     }
    },
@@ -1046,10 +1069,8 @@
      108
     ],
     110,
-    [
-     112,
-     113
-    ],
+    112,
+    115,
     [
      117,
      119
@@ -1303,7 +1324,7 @@
      "keys": [],
      "duplicates": [],
      "records": [
-      "hex:412020202020000040009c30303142"
+      "hex:412020202020000039960c30303142"
      ]
     }
    },
@@ -1317,13 +1338,13 @@
     "files": {
      "LOANS": [
       "hex:3030303030314100000000100c0000100c3031",
-      "hex:4120202020204100000039259d0000750c3032"
+      "hex:4120202020204100000039210d0000750c3032"
      ],
      "NOTICES": [
       "A     LATE FEE CHARGED             6.50 "
      ],
      "PAYMENTS": [
-      "hex:412020202020000040009c30303142"
+      "hex:412020202020000039960c30303142"
      ]
     }
    },
@@ -1773,7 +1794,7 @@
   },
   {
    "name": "case-015",
-   "reason": "line 93: PM-AMOUNT equal to 0",
+   "reason": "",
    "files": {
     "LOANS": {
      "organization": "INDEXED",
@@ -1792,9 +1813,8 @@
       false
      ],
      "records": [
-      "hex:2020202020204100000000100c0000100c3031",
-      "hex:2020202020214100000000100c0000100c3031",
-      "hex:2020202020224100000000100c0000100c3031"
+      "hex:3030303030314100000000100c0000100c3031",
+      "hex:3030303030324100000000100c0000100c3031"
      ]
     },
     "PAYMENTS": {
@@ -1807,148 +1827,7 @@
      "keys": [],
      "duplicates": [],
      "records": [
-      "hex:202020202020000000000c30303141",
-      "hex:202020202021000000100c30303141"
-     ]
-    }
-   },
-   "expected": {
-    "ending": "normal",
-    "code": 4,
-    "stdout": [
-     "READ    00002",
-     "REFUSED 00001"
-    ],
-    "files": {
-     "LOANS": [
-      "hex:2020202020204100000000100c0000100c3031",
-      "hex:2020202020214100000000500c0000600c3032",
-      "hex:2020202020224100000000100c0000100c3031"
-     ],
-     "NOTICES": [
-      "      AMOUNT IS NOT POSITIVE       0.00 ",
-      "     !LATE FEE CHARGED             5.00 "
-     ],
-     "PAYMENTS": [
-      "hex:202020202020000000000c30303141",
-      "hex:202020202021000000100c30303141"
-     ]
-    }
-   },
-   "matters": [
-    "LOANS OPEN #1",
-    "LOANS[1].LN-ID",
-    "LOANS[2].LN-CLASS",
-    "LOANS[2].LN-ID",
-    "LOANS[2].LN-LATE-COUNT",
-    "LOANS[3].LN-ID",
-    "PAYMENTS OPEN #1",
-    "PAYMENTS[1].PM-LOAN-ID",
-    "PAYMENTS[2].PM-CHANNEL",
-    "PAYMENTS[2].PM-DAYS-LATE",
-    "PAYMENTS[2].PM-LOAN-ID"
-   ],
-   "lines": [
-    [
-     57,
-     60
-    ],
-    [
-     65,
-     70
-    ],
-    [
-     72,
-     73
-    ],
-    [
-     76,
-     78
-    ],
-    [
-     82,
-     83
-    ],
-    88,
-    90,
-    [
-     93,
-     95
-    ],
-    [
-     97,
-     99
-    ],
-    [
-     101,
-     103
-    ],
-    [
-     107,
-     108
-    ],
-    [
-     110,
-     111
-    ],
-    [
-     117,
-     119
-    ],
-    121,
-    [
-     124,
-     125
-    ],
-    [
-     128,
-     129
-    ],
-    [
-     133,
-     135
-    ],
-    [
-     138,
-     140
-    ]
-   ]
-  },
-  {
-   "name": "case-016",
-   "reason": "line 83: the key does not match record 3 of LOANS",
-   "files": {
-    "LOANS": {
-     "organization": "INDEXED",
-     "present": true,
-     "size": [
-      19,
-      19
-     ],
-     "keys": [
-      [
-       0,
-       6
-      ]
-     ],
-     "duplicates": [
-      false
-     ],
-     "records": [
-      "hex:2020202020214100000000100c0000100c3031"
-     ]
-    },
-    "PAYMENTS": {
-     "organization": "SEQUENTIAL",
-     "present": true,
-     "size": [
-      15,
-      15
-     ],
-     "keys": [],
-     "duplicates": [],
-     "records": [
-      "hex:202020202020000000001d30303141",
+      "hex:412020202020000000100c30303141",
       "hex:412020202020000000100c30303141"
      ]
     }
@@ -1962,14 +1841,15 @@
     ],
     "files": {
      "LOANS": [
-      "hex:2020202020214100000000100c0000100c3031"
+      "hex:3030303030314100000000100c0000100c3031",
+      "hex:3030303030324100000000100c0000100c3031"
      ],
      "NOTICES": [
-      "      UNKNOWN LOAN                 0.00 ",
+      "A     UNKNOWN LOAN                 0.00 ",
       "A     UNKNOWN LOAN                 0.00 "
      ],
      "PAYMENTS": [
-      "hex:202020202020000000001d30303141",
+      "hex:412020202020000000100c30303141",
       "hex:412020202020000000100c30303141"
      ]
     }
@@ -1977,6 +1857,7 @@
    "matters": [
     "LOANS OPEN #1",
     "LOANS[1].LN-ID",
+    "LOANS[2].LN-ID",
     "PAYMENTS OPEN #1",
     "PAYMENTS[1].PM-LOAN-ID",
     "PAYMENTS[2].PM-LOAN-ID"
@@ -2018,7 +1899,7 @@
    ]
   },
   {
-   "name": "case-017",
+   "name": "case-016",
    "reason": "line 83: the key matches record 1 of LOANS",
    "files": {
     "LOANS": {
@@ -2038,8 +1919,8 @@
       false
      ],
      "records": [
-      "hex:2020202020204100000000100c0000100c3031",
-      "hex:3030303030324100000000100c0000100c3031"
+      "hex:3030303030324100000000100c0000100c3031",
+      "hex:4141414130414100000000100c0000100c3031"
      ]
     },
     "PAYMENTS": {
@@ -2052,7 +1933,7 @@
      "keys": [],
      "duplicates": [],
      "records": [
-      "hex:202020202020000000100c30303141",
+      "hex:414141413041000000100c30303141",
       "hex:412020202020000000100c30303141"
      ]
     }
@@ -2066,25 +1947,25 @@
     ],
     "files": {
      "LOANS": [
-      "hex:2020202020204100000000500c0000600c3032",
-      "hex:3030303030324100000000100c0000100c3031"
+      "hex:3030303030324100000000100c0000100c3031",
+      "hex:4141414130414100000000500c0000600c3032"
      ],
      "NOTICES": [
-      "      LATE FEE CHARGED             5.00 ",
+      "AAAA0ALATE FEE CHARGED             5.00 ",
       "A     UNKNOWN LOAN                 0.00 "
      ],
      "PAYMENTS": [
-      "hex:202020202020000000100c30303141",
+      "hex:414141413041000000100c30303141",
       "hex:412020202020000000100c30303141"
      ]
     }
    },
    "matters": [
     "LOANS OPEN #1",
-    "LOANS[1].LN-CLASS",
     "LOANS[1].LN-ID",
-    "LOANS[1].LN-LATE-COUNT",
+    "LOANS[2].LN-CLASS",
     "LOANS[2].LN-ID",
+    "LOANS[2].LN-LATE-COUNT",
     "PAYMENTS OPEN #1",
     "PAYMENTS[1].PM-CHANNEL",
     "PAYMENTS[1].PM-DAYS-LATE",
@@ -2159,7 +2040,7 @@
    ]
   },
   {
-   "name": "case-018",
+   "name": "case-017",
    "reason": "line 102: the result does not fit in LN-BALANCE",
    "files": {
     "LOANS": {
@@ -2181,7 +2062,7 @@
      "records": [
       "hex:3030303030314100000000100c0000100c3031",
       "hex:3030303030324100000000100c0000100c3031",
-      "hex:4120202020204199999960499d0000100c3031"
+      "hex:4120202020204199999999999d0000100c3031"
      ]
     },
     "PAYMENTS": {
@@ -2194,7 +2075,7 @@
      "keys": [],
      "duplicates": [],
      "records": [
-      "hex:412020202020000040001c30303141",
+      "hex:412020202020000100000c30303141",
       "hex:412020202020000000100c30303141"
      ]
     }
@@ -2210,14 +2091,152 @@
      "LOANS": [
       "hex:3030303030314100000000100c0000100c3031",
       "hex:3030303030324100000000100c0000100c3031",
-      "hex:4120202020204100000000400c0001100c3033"
+      "hex:4120202020204100000098349d0001850c3033"
      ],
      "NOTICES": [
-      "A     LATE FEE CHARGED             5.00 ",
+      "A     LATE FEE CHARGED            12.50 ",
       "A     LATE FEE CHARGED             5.00 "
      ],
      "PAYMENTS": [
-      "hex:412020202020000040001c30303141",
+      "hex:412020202020000100000c30303141",
+      "hex:412020202020000000100c30303141"
+     ]
+    }
+   },
+   "matters": [
+    "LOANS OPEN #1",
+    "LOANS[1].LN-ID",
+    "LOANS[2].LN-ID",
+    "LOANS[3].LN-CLASS",
+    "LOANS[3].LN-ID",
+    "LOANS[3].LN-LATE-COUNT",
+    "PAYMENTS OPEN #1",
+    "PAYMENTS[1].PM-CHANNEL",
+    "PAYMENTS[1].PM-DAYS-LATE",
+    "PAYMENTS[1].PM-LOAN-ID",
+    "PAYMENTS[2].PM-CHANNEL",
+    "PAYMENTS[2].PM-DAYS-LATE",
+    "PAYMENTS[2].PM-LOAN-ID"
+   ],
+   "lines": [
+    [
+     57,
+     60
+    ],
+    [
+     65,
+     69
+    ],
+    [
+     72,
+     73
+    ],
+    [
+     76,
+     78
+    ],
+    [
+     82,
+     83
+    ],
+    88,
+    90,
+    93,
+    [
+     97,
+     99
+    ],
+    [
+     101,
+     103
+    ],
+    [
+     107,
+     108
+    ],
+    [
+     110,
+     111
+    ],
+    [
+     117,
+     119
+    ],
+    121,
+    [
+     124,
+     125
+    ],
+    [
+     128,
+     129
+    ],
+    [
+     138,
+     140
+    ]
+   ]
+  },
+  {
+   "name": "case-018",
+   "reason": "line 102: the result does not fit in LN-FEES",
+   "files": {
+    "LOANS": {
+     "organization": "INDEXED",
+     "present": true,
+     "size": [
+      19,
+      19
+     ],
+     "keys": [
+      [
+       0,
+       6
+      ]
+     ],
+     "duplicates": [
+      false
+     ],
+     "records": [
+      "hex:3030303030314100000000100c0000100c3031",
+      "hex:3030303030324100000000100c0000100c3031",
+      "hex:4120202020204100000000000d9999299c3031"
+     ]
+    },
+    "PAYMENTS": {
+     "organization": "SEQUENTIAL",
+     "present": true,
+     "size": [
+      15,
+      15
+     ],
+     "keys": [],
+     "duplicates": [],
+     "records": [
+      "hex:412020202020000100900c30303141",
+      "hex:412020202020000000100c30303141"
+     ]
+    }
+   },
+   "expected": {
+    "ending": "normal",
+    "code": 0,
+    "stdout": [
+     "READ    00002",
+     "REFUSED 00000"
+    ],
+    "files": {
+     "LOANS": [
+      "hex:3030303030314100000000100c0000100c3031",
+      "hex:3030303030324100000000100c0000100c3031",
+      "hex:4120202020204100000099239d0001060c3033"
+     ],
+     "NOTICES": [
+      "A     LATE FEE CHARGED            12.61 ",
+      "A     LATE FEE CHARGED             5.00 "
+     ],
+     "PAYMENTS": [
+      "hex:412020202020000100900c30303141",
       "hex:412020202020000000100c30303141"
      ]
     }
@@ -2298,7 +2317,7 @@
   },
   {
    "name": "case-019",
-   "reason": "line 102: the result does not fit in LN-FEES",
+   "reason": "line 121: PM-CHANNEL is \"B\", other LN-BALANCE",
    "files": {
     "LOANS": {
      "organization": "INDEXED",
@@ -2317,9 +2336,7 @@
       false
      ],
      "records": [
-      "hex:3030303030314100000000100c0000100c3031",
-      "hex:3030303030324100000000100c0000100c3031",
-      "hex:4120202020204100000000000d9999599c3031"
+      "hex:4120202020204199999999999d0000100c3031"
      ]
     },
     "PAYMENTS": {
@@ -2332,8 +2349,7 @@
      "keys": [],
      "duplicates": [],
      "records": [
-      "hex:412020202020000040000c30303141",
-      "hex:412020202020000000100c30303141"
+      "hex:412020202020000000100c30303142"
      ]
     }
    },
@@ -2341,39 +2357,30 @@
     "ending": "normal",
     "code": 0,
     "stdout": [
-     "READ    00002",
+     "READ    00001",
      "REFUSED 00000"
     ],
     "files": {
      "LOANS": [
-      "hex:3030303030314100000000100c0000100c3031",
-      "hex:3030303030324100000000100c0000100c3031",
-      "hex:4120202020204100000039100d0000599c3033"
+      "hex:4120202020204100000000551c0000750c3032"
      ],
      "NOTICES": [
-      "A     LATE FEE CHARGED             5.00 ",
-      "A     LATE FEE CHARGED             5.00 "
+      "A     LATE FEE CHARGED             6.50 "
      ],
      "PAYMENTS": [
-      "hex:412020202020000040000c30303141",
-      "hex:412020202020000000100c30303141"
+      "hex:412020202020000000100c30303142"
      ]
     }
    },
    "matters": [
     "LOANS OPEN #1",
+    "LOANS[1].LN-CLASS",
     "LOANS[1].LN-ID",
-    "LOANS[2].LN-ID",
-    "LOANS[3].LN-CLASS",
-    "LOANS[3].LN-ID",
-    "LOANS[3].LN-LATE-COUNT",
+    "LOANS[1].LN-LATE-COUNT",
     "PAYMENTS OPEN #1",
     "PAYMENTS[1].PM-CHANNEL",
     "PAYMENTS[1].PM-DAYS-LATE",
-    "PAYMENTS[1].PM-LOAN-ID",
-    "PAYMENTS[2].PM-CHANNEL",
-    "PAYMENTS[2].PM-DAYS-LATE",
-    "PAYMENTS[2].PM-LOAN-ID"
+    "PAYMENTS[1].PM-LOAN-ID"
    ],
    "lines": [
     [
@@ -2419,7 +2426,10 @@
      117,
      119
     ],
-    121,
+    [
+     121,
+     122
+    ],
     [
      124,
      125
@@ -2564,7 +2574,7 @@
   },
   {
    "name": "case-021",
-   "reason": "line 107: PM-DAYS-LATE <= 90, other PM-AMOUNT",
+   "reason": "line 107: PM-DAYS-LATE > 30, other PM-AMOUNT",
    "files": {
     "LOANS": {
      "organization": "INDEXED",
@@ -3062,6 +3072,132 @@
      121,
      122
     ],
+    [
+     124,
+     125
+    ],
+    [
+     128,
+     129
+    ],
+    [
+     138,
+     140
+    ]
+   ]
+  },
+  {
+   "name": "case-025",
+   "reason": "line 107: PM-DAYS-LATE > 30, other PM-AMOUNT",
+   "files": {
+    "LOANS": {
+     "organization": "INDEXED",
+     "present": true,
+     "size": [
+      19,
+      19
+     ],
+     "keys": [
+      [
+       0,
+       6
+      ]
+     ],
+     "duplicates": [
+      false
+     ],
+     "records": [
+      "hex:4120202020204100000000100c0000100c3031"
+     ]
+    },
+    "PAYMENTS": {
+     "organization": "SEQUENTIAL",
+     "present": true,
+     "size": [
+      15,
+      15
+     ],
+     "keys": [],
+     "duplicates": [],
+     "records": [
+      "hex:412020202020999999999c30333141"
+     ]
+    }
+   },
+   "expected": {
+    "ending": "normal",
+    "code": 0,
+    "stdout": [
+     "READ    00001",
+     "REFUSED 00000"
+    ],
+    "files": {
+     "LOANS": [
+      "hex:4120202020204100994999899d5000100c3032"
+     ],
+     "NOTICES": [
+      "A     LATE FEE CHARGED        50,000.00 "
+     ],
+     "PAYMENTS": [
+      "hex:412020202020999999999c30333141"
+     ]
+    }
+   },
+   "matters": [
+    "LOANS OPEN #1",
+    "LOANS[1].LN-ID",
+    "LOANS[1].LN-LATE-COUNT",
+    "PAYMENTS OPEN #1",
+    "PAYMENTS[1].PM-CHANNEL",
+    "PAYMENTS[1].PM-DAYS-LATE",
+    "PAYMENTS[1].PM-LOAN-ID"
+   ],
+   "lines": [
+    [
+     57,
+     60
+    ],
+    [
+     65,
+     69
+    ],
+    [
+     72,
+     73
+    ],
+    [
+     76,
+     78
+    ],
+    [
+     82,
+     83
+    ],
+    88,
+    90,
+    93,
+    [
+     97,
+     99
+    ],
+    [
+     101,
+     103
+    ],
+    [
+     107,
+     108
+    ],
+    110,
+    [
+     112,
+     113
+    ],
+    [
+     117,
+     118
+    ],
+    121,
     [
      124,
      125

@@ -7,8 +7,8 @@
  * CASEDIR/reply.NAME.N.K   what argument K holds after the N-th call of the stub NAME
  * CASEDIR/ending      written by the abend routines
  *
- * File operations reach cobtest_fh because programs are compiled with
- * -fcallfh=cobtest_fh.
+ * File operations reach cobolden_fh because programs are compiled with
+ * -fcallfh=cobolden_fh.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -32,10 +32,10 @@ static int faults;
 static struct { char key[272]; int count; } counts[MAX_COUNTS];
 static int counted;
 
-/* The clock of a test stands still: COBTEST_TIME is in seconds since 1970. */
+/* The clock of a test stands still: COBOLDEN_TIME is in seconds since 1970. */
 int clock_gettime(clockid_t id, struct timespec *t)
 {
-    const char *fixed = getenv("COBTEST_TIME");
+    const char *fixed = getenv("COBOLDEN_TIME");
     (void)id;
     t->tv_sec = fixed ? atol(fixed) : 0;
     t->tv_nsec = 0;
@@ -44,7 +44,7 @@ int clock_gettime(clockid_t id, struct timespec *t)
 
 time_t time(time_t *t)
 {
-    const char *fixed = getenv("COBTEST_TIME");
+    const char *fixed = getenv("COBOLDEN_TIME");
     time_t now = fixed ? atol(fixed) : 0;
     if (t) *t = now;
     return now;
@@ -113,7 +113,7 @@ static const char *verb_of(unsigned op)
     return "READ";
 }
 
-int cobtest_fh(unsigned char *opcode, FCD3 *fcd)
+int cobolden_fh(unsigned char *opcode, FCD3 *fcd)
 {
     char file[256], key[272];
     const char *verb = verb_of(opcode[1]);

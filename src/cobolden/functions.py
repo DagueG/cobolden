@@ -29,6 +29,9 @@ def call(m: Any, f: Func) -> Any:
         result = temp(result)
     if m.symbolic is not None:
         result = m.symbolic.function(f.name, args, result)
+        if isinstance(result, Field) and args and isinstance(args[0], Field):
+            inner = args[0].label or (args[0].item.label() if args[0].item else "")
+            result.label = f"{f.name}({inner})" if inner else ""
     if f.refmod is not None:
         return m._refmod(result, f.refmod)
     return result
