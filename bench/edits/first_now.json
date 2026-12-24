@@ -8,18 +8,20 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1707,
+  "inputs": 1351,
   "differences": [
    [
     "return code: before 4, after 0",
     "output line 2: before 'TRANSACTIONS PROCESSED :000000001', after 'TCATBAL record not found for key : 00000000001010001.. Creating.'",
+    "ACCTFILE record 1, ACCT-CURR-BAL: before 1.00, after 2.00",
+    "ACCTFILE record 1, ACCT-CURR-CYC-CREDIT: before 1.00, after 2.00",
     "DALYREJS: before 1 record, after 0",
     "TCATBALF: before 0 records, after 1",
     "TRANFILE: before 0 records, after 1"
    ]
   ],
   "open": [],
-  "seconds": 46.0
+  "seconds": 41.3
  },
  {
   "id": "02",
@@ -30,14 +32,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 2438,
+  "inputs": 2598,
   "differences": [
    [
     "DALYREJS record 1, FD-VALIDATION-TRAILER: before '0103TRANSACTION RECEIVED AFTER ACCT EXPIRATION', after '0102OVERLIMIT TRANSACTION'"
    ]
   ],
   "open": [],
-  "seconds": 62.9
+  "seconds": 59.2
  },
  {
   "id": "03",
@@ -48,20 +50,20 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": true,
-  "inputs": 2470,
+  "inputs": 2345,
   "differences": [
    [
     "return code: before 0, after 4",
     "output line 2: before 'TCATBAL record not found for key : 00000000001010001.. Creating.', after 'TRANSACTIONS PROCESSED :000000001'",
-    "ACCTFILE record 1, ACCT-CURR-BAL: before 1000000000.99, after 1.00",
-    "ACCTFILE record 1, ACCT-CURR-CYC-CREDIT: before 1000000000.99, after 1.00",
+    "ACCTFILE record 1, ACCT-CURR-BAL: before 2.00, after 1.00",
+    "ACCTFILE record 1, ACCT-CURR-CYC-CREDIT: before 1.01, after 0.01",
     "DALYREJS: before 0 records, after 1",
     "TCATBALF: before 1 record, after 0",
     "TRANFILE: before 1 record, after 0"
    ]
   ],
   "open": [],
-  "seconds": 52.3
+  "seconds": 48.0
  },
  {
   "id": "04",
@@ -72,7 +74,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1400,
+  "inputs": 1502,
   "differences": [
    [
     "output line 3: before 'ERROR WRITING TO TRANSACTION FILE', after 'ERROR WRITING TRANSACTION BALANCE FILE'",
@@ -82,7 +84,7 @@
    ]
   ],
   "open": [],
-  "seconds": 45.6
+  "seconds": 44.8
  },
  {
   "id": "05",
@@ -93,14 +95,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1342,
+  "inputs": 1406,
   "differences": [
    [
     "return code: before 4, after 8"
    ]
   ],
   "open": [],
-  "seconds": 42.9
+  "seconds": 42.2
  },
  {
   "id": "06",
@@ -111,19 +113,20 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1704,
+  "inputs": 1640,
   "differences": [
    [
-    "return code: before 0, after 4",
-    "output line 2: before 'TCATBAL record not found for key : 00000000001010001.. Creating.', after 'TRANSACTIONS PROCESSED :000000001'",
-    "ACCTFILE record 1, ACCT-CURR-CYC-CREDIT: before '000000000000', after '00000000000p'",
-    "DALYREJS: before 0 records, after 1",
+    "output line 2: before 'TCATBAL record not found for key : 00000000001010001.. Creating.', after 'TRANSACTIONS PROCESSED :000000002'",
+    "ACCTFILE record 1, ACCT-CURR-BAL: before 2.00, after 1.00",
+    "ACCTFILE record 1, ACCT-CURR-CYC-CREDIT: before 2.00, after 1.00",
+    "DALYREJS: before 1 record, after 2",
+    "DALYREJS record 2: before no such record, after '0000000000000001010001A         REFUND                      '",
     "TCATBALF: before 1 record, after 0",
     "TRANFILE: before 1 record, after 0"
    ]
   ],
   "open": [],
-  "seconds": 43.0
+  "seconds": 38.6
  },
  {
   "id": "07",
@@ -134,7 +137,7 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 3900,
+  "inputs": 3454,
   "differences": [],
   "open": [],
   "seconds": 51.1
@@ -148,7 +151,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1025,
+  "inputs": 1063,
   "differences": [
    [
     "output line 21: before 'WS-PAGE-TOTAL00000000100+', after 'WS-PAGE-TOTAL00000001700+'",
@@ -159,7 +162,7 @@
    ]
   ],
   "open": [],
-  "seconds": 46.6
+  "seconds": 44.6
  },
  {
   "id": "09",
@@ -170,7 +173,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1150,
+  "inputs": 848,
   "differences": [
    [
     "TRANREPT record 6, FD-REPTFILE-REC from byte 101: before '        2.00', after '        1.00'",
@@ -178,7 +181,7 @@
    ]
   ],
   "open": [],
-  "seconds": 46.1
+  "seconds": 41.8
  },
  {
   "id": "10",
@@ -189,7 +192,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1543,
+  "inputs": 1160,
   "differences": [
    [
     "output line 3: before 'TRAN-AMT 00000000000+', after 'END OF EXECUTION OF PROGRAM CBTRN03C'",
@@ -208,7 +211,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1302,
+  "inputs": 930,
   "differences": [
    [
     "output line 3: before 'END OF EXECUTION OF PROGRAM CBTRN03C', after 'TRAN-AMT 00000000000+'",
@@ -216,7 +219,7 @@
    ]
   ],
   "open": [],
-  "seconds": 44.6
+  "seconds": 41.6
  },
  {
   "id": "12",
@@ -227,14 +230,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1158,
+  "inputs": 1142,
   "differences": [
    [
     "TRANREPT record 9, FD-REPTFILE-REC from byte 101: before '        1.00', after '        2.00'"
    ]
   ],
   "open": [],
-  "seconds": 47.1
+  "seconds": 43.5
  },
  {
   "id": "13",
@@ -245,10 +248,10 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 1369,
+  "inputs": 1388,
   "differences": [],
   "open": [],
-  "seconds": 79.3
+  "seconds": 77.5
  },
  {
   "id": "14",
@@ -259,7 +262,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1367,
+  "inputs": 1293,
   "differences": [
    [
     "ACCTFILE record 1, ACCT-CURR-CYC-CREDIT: before 1.00, after 0.00",
@@ -267,7 +270,7 @@
    ]
   ],
   "open": [],
-  "seconds": 32.3
+  "seconds": 32.7
  },
  {
   "id": "15",
@@ -278,14 +281,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1453,
+  "inputs": 1364,
   "differences": [
    [
-    "TRANSACT record 1, TRAN-AMT: before -833333.33, after -832999.99"
+    "TRANSACT record 1, TRAN-AMT: before 833333.33, after 832999.99"
    ]
   ],
   "open": [],
-  "seconds": 38.9
+  "seconds": 38.8
  },
  {
   "id": "16",
@@ -296,14 +299,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1410,
+  "inputs": 1327,
   "differences": [
    [
-    "TRANSACT record 1, TRAN-AMT: before -0.16, after -0.17"
+    "TRANSACT record 1, TRAN-AMT: before 0.00, after -0.01"
    ]
   ],
   "open": [],
-  "seconds": 35.6
+  "seconds": 37.9
  },
  {
   "id": "17",
@@ -314,14 +317,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 4564,
+  "inputs": 4336,
   "differences": [
    [
-    "ACCTFILE record 1, ACCT-CURR-BAL: before 0.17, after 1.00"
+    "ACCTFILE record 1, ACCT-CURR-BAL: before 833334.33, after 1.00"
    ]
   ],
   "open": [],
-  "seconds": 55.8
+  "seconds": 55.9
  },
  {
   "id": "18",
@@ -332,14 +335,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1750,
+  "inputs": 1306,
   "differences": [
    [
     "ACCTFILE record 1, ACCT-CURR-BAL: before 1.00, after 26.00"
    ]
   ],
   "open": [],
-  "seconds": 38.6
+  "seconds": 35.2
  },
  {
   "id": "19",
@@ -350,7 +353,7 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 3357,
+  "inputs": 2930,
   "differences": [],
   "open": [],
   "seconds": 51.1
@@ -364,14 +367,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 563,
+  "inputs": 385,
   "differences": [
    [
     "OUTFILE record 1, OUT-ACCT-CURR-CYC-DEBIT: before X'00000000000000', after 1.00"
    ]
   ],
   "open": [],
-  "seconds": 13.2
+  "seconds": 13.6
  },
  {
   "id": "21",
@@ -382,7 +385,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 478,
+  "inputs": 355,
   "differences": [
    [
     "output line 15: before 'VBRC-REC2:000000000010000000001000000000001002024', after 'VBRC-REC2:000000000010000000001000000000001002028'",
@@ -390,7 +393,7 @@
    ]
   ],
   "open": [],
-  "seconds": 13.9
+  "seconds": 9.9
  },
  {
   "id": "22",
@@ -401,7 +404,7 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 3398,
+  "inputs": 3411,
   "differences": [],
   "open": [],
   "seconds": 51.1
@@ -415,14 +418,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 337,
+  "inputs": 293,
   "differences": [
    [
     "output line 7: before 'END OF EXECUTION OF PROGRAM CBACT02C', after 'CARDS LISTED SO FAR: 000000005'"
    ]
   ],
   "open": [],
-  "seconds": 6.6
+  "seconds": 4.9
  },
  {
   "id": "24",
@@ -441,7 +444,7 @@
    ]
   ],
   "open": [],
-  "seconds": 5.9
+  "seconds": 5.5
  },
  {
   "id": "25",
@@ -452,14 +455,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 310,
+  "inputs": 316,
   "differences": [
    [
     "output line 3: before '400000000000000200000000100000000000A             ', after 'MULTIPLE CARDS FOR ACCOUNT: 00000000000'"
    ]
   ],
   "open": [],
-  "seconds": 7.6
+  "seconds": 8.7
  },
  {
   "id": "26",
@@ -470,14 +473,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 705,
+  "inputs": 373,
   "differences": [
    [
     "output line 4: before 'END OF EXECUTION OF PROGRAM CBCUS01C', after 'LOW FICO CUSTOMER: 000000001'"
    ]
   ],
   "open": [],
-  "seconds": 9.5
+  "seconds": 6.5
  },
  {
   "id": "27",
@@ -488,10 +491,10 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 4664,
+  "inputs": 5537,
   "differences": [],
   "open": [],
-  "seconds": 47.0
+  "seconds": 48.2
  },
  {
   "id": "28",
@@ -509,7 +512,7 @@
    ]
   ],
   "open": [],
-  "seconds": 52.1
+  "seconds": 50.4
  },
  {
   "id": "29",
@@ -520,14 +523,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1179,
+  "inputs": 991,
   "differences": [
    [
     "output line 7: before 'END OF EXECUTION OF PROGRAM CBTRN01C', after X'4143434F554E542030303030303030303030312045585049524544204F4E2000212121212121212100'"
    ]
   ],
   "open": [],
-  "seconds": 36.4
+  "seconds": 30.0
  },
  {
   "id": "30",
@@ -546,7 +549,7 @@
    ]
   ],
   "open": [],
-  "seconds": 5.2
+  "seconds": 6.2
  },
  {
   "id": "31",
@@ -557,7 +560,7 @@
   "status": "differs",
   "confirmed": 0,
   "extreme": false,
-  "inputs": 2123,
+  "inputs": 1854,
   "differences": [
    [
     "output line 13: before 'CBIMPORT: Errors Written: 000000002', after 'CBIMPORT: Errors Written: 000000003'",
@@ -566,7 +569,7 @@
    ]
   ],
   "open": [],
-  "seconds": 35.3
+  "seconds": 35.1
  },
  {
   "id": "32",
@@ -577,7 +580,7 @@
   "status": "unsettled",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 978,
+  "inputs": 1388,
   "differences": [],
   "open": [
    "line 273: this WHEN was never chosen",
@@ -593,7 +596,7 @@
    "line 275: this WHEN was never chosen",
    "line 276: PERFORM was never run"
   ],
-  "seconds": 57.7
+  "seconds": 62.3
  },
  {
   "id": "33",
@@ -604,10 +607,10 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 780,
+  "inputs": 781,
   "differences": [],
   "open": [],
-  "seconds": 8.1
+  "seconds": 8.9
  },
  {
   "id": "34",
@@ -621,7 +624,7 @@
   "inputs": 235,
   "differences": [],
   "open": [],
-  "seconds": 4.1
+  "seconds": 4.3
  },
  {
   "id": "35",
@@ -640,7 +643,7 @@
    ]
   ],
   "open": [],
-  "seconds": 1.7
+  "seconds": 1.8
  },
  {
   "id": "36",
@@ -651,10 +654,10 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 31,
+  "inputs": 32,
   "differences": [
    [
-    "call 1, to MVSWAIT: before X'00002710', after X'00001770'"
+    "call 1, to MVSWAIT: before X'00018A7E', after X'00001770'"
    ]
   ],
   "open": [],
@@ -669,14 +672,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 87,
+  "inputs": 92,
   "differences": [
    [
     "before CICS XCTL COADM01C, after CICS SEND MAP COSGN0A 'Wrong Password. Try again ...'"
    ]
   ],
   "open": [],
-  "seconds": 24.9
+  "seconds": 24.6
  },
  {
   "id": "38",
@@ -687,10 +690,10 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 421,
+  "inputs": 385,
   "differences": [],
   "open": [],
-  "seconds": 33.6
+  "seconds": 35.1
  },
  {
   "id": "39",
@@ -701,14 +704,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 101,
+  "inputs": 89,
   "differences": [
    [
     "before CICS XCTL 'COTRTLIC', after CICS SEND MAP COADM1A 'No access - restricted option...'"
    ]
   ],
   "open": [],
-  "seconds": 10.2
+  "seconds": 10.8
  },
  {
   "id": "40",
@@ -719,7 +722,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1247,
+  "inputs": 1189,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, PAGENUMO: before '00000001', after X'0000000000000000'",
@@ -728,7 +731,7 @@
    ]
   ],
   "open": [],
-  "seconds": 43.1
+  "seconds": 47.8
  },
  {
   "id": "41",
@@ -739,10 +742,10 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 1699,
+  "inputs": 1430,
   "differences": [],
   "open": [],
-  "seconds": 119.4
+  "seconds": 122.3
  },
  {
   "id": "42",
@@ -753,14 +756,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 618,
+  "inputs": 589,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, CARDNUMO: before '4000000000000002', after '************0002'"
    ]
   ],
   "open": [],
-  "seconds": 11.0
+  "seconds": 13.7
  },
  {
   "id": "43",
@@ -771,7 +774,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1498,
+  "inputs": 1295,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, TPROCDTL: before 0, after -1",
@@ -780,7 +783,7 @@
    ]
   ],
   "open": [],
-  "seconds": 40.8
+  "seconds": 41.9
  },
  {
   "id": "44",
@@ -791,7 +794,7 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 1303,
+  "inputs": 1226,
   "differences": [],
   "open": [],
   "seconds": 51.2
@@ -805,14 +808,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1698,
+  "inputs": 1620,
   "differences": [
    [
-    "CICS REWRITE, FROM record 1, ACCT-CURR-BAL: before 1000000000.00, after 0.00"
+    "CICS REWRITE, FROM record 1, ACCT-CURR-BAL: before 9000000000.00, after 0.00"
    ]
   ],
   "open": [],
-  "seconds": 38.5
+  "seconds": 40.5
  },
  {
   "id": "46",
@@ -823,7 +826,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1740,
+  "inputs": 1398,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, CONFIRML: before 0, after -1",
@@ -831,7 +834,7 @@
    ]
   ],
   "open": [],
-  "seconds": 38.9
+  "seconds": 38.6
  },
  {
   "id": "47",
@@ -842,14 +845,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 2029,
+  "inputs": 1539,
   "differences": [
    [
     "before CICS REWRITE 'ACCTDAT', after CICS SEND MAP COBIL0A 'Payment successful.  Your Transaction ID is 0000000000000001.'"
    ]
   ],
   "open": [],
-  "seconds": 41.4
+  "seconds": 38.9
  },
  {
   "id": "48",
@@ -860,7 +863,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1468,
+  "inputs": 1583,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, SDTMML: before 0, after -1",
@@ -869,7 +872,7 @@
    ]
   ],
   "open": [],
-  "seconds": 38.8
+  "seconds": 42.4
  },
  {
   "id": "49",
@@ -880,14 +883,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1188,
+  "inputs": 1138,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, PAGENUMO: before '00000000', after '00000001'"
    ]
   ],
   "open": [],
-  "seconds": 42.7
+  "seconds": 44.5
  },
  {
   "id": "50",
@@ -898,7 +901,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 414,
+  "inputs": 397,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, USERIDL: before -1, after 0",
@@ -906,7 +909,7 @@
    ]
   ],
   "open": [],
-  "seconds": 10.5
+  "seconds": 12.6
  },
  {
   "id": "51",
@@ -917,14 +920,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1018,
+  "inputs": 1114,
   "differences": [
    [
     "before CICS REWRITE 'USRSEC', after CICS SEND MAP COUSR2A 'Please modify to update ...'"
    ]
   ],
   "open": [],
-  "seconds": 24.3
+  "seconds": 29.8
  },
  {
   "id": "52",
@@ -935,10 +938,10 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 1154,
+  "inputs": 1246,
   "differences": [],
   "open": [],
-  "seconds": 57.5
+  "seconds": 71.1
  },
  {
   "id": "53",
@@ -949,7 +952,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 718,
+  "inputs": 724,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, ERRMSGO: before 'User ID NOT found...', after 'You can NOT delete your own User ID...'",
@@ -957,7 +960,7 @@
    ]
   ],
   "open": [],
-  "seconds": 14.5
+  "seconds": 18.0
  },
  {
   "id": "54",
@@ -968,14 +971,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1846,
+  "inputs": 1444,
   "differences": [
    [
     "before nothing more, after CICS XCTL 'COCRDSLC'"
    ]
   ],
   "open": [],
-  "seconds": 44.4
+  "seconds": 50.5
  },
  {
   "id": "55",
@@ -986,14 +989,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1869,
+  "inputs": 1880,
   "differences": [
    [
-    "CICS RETURN, COMMAREA record 1, WS-COMMAREA from byte 168: before '0000000080000000000100000000000000020000000000119Y', after '0000000070000000000100000000000000020000000000119Y'"
+    "CICS RETURN, COMMAREA record 1, WS-COMMAREA from byte 153: before 'ACOCRDLIMARY ANN        00000000001400000000000000', after 'ACOCRDLI400000000000000800000000001400000000000000'"
    ]
   ],
   "open": [],
-  "seconds": 43.6
+  "seconds": 45.5
  },
  {
   "id": "56",
@@ -1004,7 +1007,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1225,
+  "inputs": 1208,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, ACCTSIDC: before X'00', after '2'",
@@ -1016,7 +1019,7 @@
    ]
   ],
   "open": [],
-  "seconds": 36.2
+  "seconds": 40.0
  },
  {
   "id": "57",
@@ -1027,14 +1030,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 767,
+  "inputs": 815,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, EXPYEARC: before X'00', after '2'"
    ]
   ],
   "open": [],
-  "seconds": 41.2
+  "seconds": 47.8
  },
  {
   "id": "58",
@@ -1045,14 +1048,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 699,
+  "inputs": 696,
   "differences": [
    [
-    "before CICS SEND MAP 'CCRDUPA' 'Please enter Account and Card Number' 'Record changed by some one else. Please review', after CICS REWRITE 'CARDDAT'"
+    "before CICS SEND MAP 'CCRDUPA' 'Details of selected card shown above' 'Record changed by some one else. Please review', after CICS REWRITE 'CARDDAT'"
    ]
   ],
   "open": [],
-  "seconds": 54.2
+  "seconds": 54.3
  },
  {
   "id": "59",
@@ -1063,10 +1066,10 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 1128,
+  "inputs": 882,
   "differences": [],
   "open": [],
-  "seconds": 59.2
+  "seconds": 59.9
  },
  {
   "id": "60",
@@ -1077,13 +1080,13 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1488,
+  "inputs": 1187,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, ERRMSGO: before 'Account Filter must  be a non-zero 11 digit number', after 'Account:00000000000 not found in Cross ref file.  '"
    ]
   ],
   "open": [],
-  "seconds": 37.9
+  "seconds": 37.8
  }
 ]
