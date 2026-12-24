@@ -22,6 +22,8 @@ a test to see its inputs, its results and the lines it runs.
 
 ![The report: a listing on the left, one test on the right](docs/report.png)
 
+The page itself is in [docs/sample](docs/sample/CBTRN02C.tests.html).
+
 ## Checking a rewrite
 
 `examples/loan` holds the same small program in COBOL, Python and Java. The Java one is wrong
@@ -87,7 +89,31 @@ For Claude Code: `claude mcp add cobolden -- cobolden mcp`.
 
 ## How far it goes
 
-@@RESULTS@@
+Measured on [AWS CardDemo](https://github.com/aws-samples/aws-mainframe-modernization-carddemo), a
+credit card system that Amazon wrote to look like the real thing: 44 programs, with files, CICS,
+DB2 and IMS. Two minutes of search for each program, without any help or setting:
+
+| | Programs | Statement lines run | Branches taken | Small mistakes noticed |
+|---|---|---|---|---|
+| Batch | 16 | 99.5 % (2,046 of 2,057) | 97.5 % (656 of 673) | 80 % (2,198 of 2,760) |
+| Online | 22 | 90.4 % (5,879 of 6,503) | 85.8 % (2,179 of 2,540) | 85 % (6,079 of 7,179) |
+
+- Lines come from GnuCOBOL's trace, over the tests that both sides agree on: 1,033 of 1,036.
+- Large screens are the weak point. `COACTUPC`, 4,000 lines and some thirty checked fields, stays at
+  75 % of its lines. A longer search helps.
+- The other 6 programs do not run: 3 need IBM's MQ copybooks, which CardDemo does not include, 2 are
+  refused by GnuCOBOL and 1 walks through z/OS control blocks.
+- Mistakes are counted in code that the tests reach. For `COACTUPC` they are a random sample of 246
+  out of 1,615. Many that go unnoticed change nothing you could see, such as a value that is
+  overwritten before anyone reads it.
+- It found a real defect along the way: `COMEN01C` reads entry 0 of a table that starts at 1 when
+  the option is left empty (line 136).
+
+The interpreter was checked against the NIST COBOL-85 suite. Of its individual tests, 8,276 pass and
+343 fail. Under the GnuCOBOL 3.1.2 of Ubuntu, which cannot compile some of the programs, 8,152 pass
+and 319 fail. Of the 390 main programs, 349 end with the same totals on both sides.
+
+`bench/` has the scripts that produce these numbers.
 
 ## What it understands
 
@@ -109,8 +135,8 @@ does not replace someone who knows the business.
 
 **GnuCOBOL is not Enterprise COBOL.** Results come from GnuCOBOL in its IBM mode, in ASCII. The
 order of letters and digits differs from EBCDIC, and so may anything the standard leaves
-open. When a field that should hold a number holds something else, compilers part ways: such
-runs are left out, or flagged when they only compare the field.
+open. When a field that should hold a number holds something else, compilers part ways. Runs that
+calculate with such a field are left out. Lines that only compare or copy one are listed.
 
 **Some inputs cannot happen in production.** Each screen and each answer is chosen freely, so a
 test may show a state no user can reach.

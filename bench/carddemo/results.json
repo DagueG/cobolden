@@ -1,0 +1,1114 @@
+[
+ {
+  "program": "CBACT01C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 190,
+  "lines_hit": 190,
+  "branches": 46,
+  "branches_hit": 45,
+  "online": false,
+  "cases": 11,
+  "same": 11,
+  "different": [],
+  "mutants": 247,
+  "possible": 247,
+  "tried": 247,
+  "caught": 209,
+  "findings": [],
+  "seconds": 15.5
+ },
+ {
+  "program": "CBACT02C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 63,
+  "lines_hit": 63,
+  "branches": 24,
+  "branches_hit": 23,
+  "online": false,
+  "cases": 4,
+  "same": 4,
+  "different": [],
+  "mutants": 92,
+  "possible": 92,
+  "tried": 92,
+  "caught": 71,
+  "findings": [],
+  "seconds": 4.6
+ },
+ {
+  "program": "CBACT03C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 64,
+  "lines_hit": 64,
+  "branches": 24,
+  "branches_hit": 23,
+  "online": false,
+  "cases": 4,
+  "same": 4,
+  "different": [],
+  "mutants": 93,
+  "possible": 93,
+  "tried": 93,
+  "caught": 72,
+  "findings": [],
+  "seconds": 3.8
+ },
+ {
+  "program": "CBACT04C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 294,
+  "lines_hit": 293,
+  "branches": 94,
+  "branches_hit": 93,
+  "online": false,
+  "cases": 31,
+  "same": 31,
+  "different": [],
+  "mutants": 383,
+  "possible": 384,
+  "tried": 384,
+  "caught": 307,
+  "findings": [
+   {
+    "kind": "data",
+    "line": 204,
+    "text": "TRANCAT-ACCT-ID is moved as a number but may hold none",
+    "case": "case-006"
+   },
+   {
+    "kind": "data",
+    "line": 202,
+    "text": "TRANCAT-ACCT-ID is moved as a number but may hold none",
+    "case": "case-006"
+   },
+   {
+    "kind": "data",
+    "line": 211,
+    "text": "TRANCAT-CD is moved as a number but may hold none",
+    "case": "case-007"
+   }
+  ],
+  "seconds": 100.0
+ },
+ {
+  "program": "CBCUS01C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 64,
+  "lines_hit": 64,
+  "branches": 24,
+  "branches_hit": 23,
+  "online": false,
+  "cases": 4,
+  "same": 4,
+  "different": [],
+  "mutants": 93,
+  "possible": 93,
+  "tried": 93,
+  "caught": 72,
+  "findings": [],
+  "seconds": 7.8
+ },
+ {
+  "program": "CBEXPORT",
+  "folder": "app",
+  "status": "cobc",
+  "detail": "/app/cbl/CBEXPORT.cbl:68: error: 'EXPORT-SEQUENCE-NUM' is not defined\n",
+  "seconds": 17.4,
+  "different": []
+ },
+ {
+  "program": "CBIMPORT",
+  "folder": "app",
+  "status": "cobc",
+  "detail": "/app/cbl/CBIMPORT.cbl:40: error: 'EXPORT-SEQUENCE-NUM' is not defined\n",
+  "seconds": 162.7,
+  "different": []
+ },
+ {
+  "program": "CBPAUP0C",
+  "folder": "app-authorization-ims-db2-mq",
+  "status": "ok",
+  "lines": 113,
+  "lines_hit": 112,
+  "branches": 44,
+  "branches_hit": 44,
+  "online": false,
+  "cases": 15,
+  "same": 15,
+  "different": [],
+  "mutants": 186,
+  "possible": 186,
+  "tried": 186,
+  "caught": 120,
+  "findings": [],
+  "seconds": 84.8
+ },
+ {
+  "program": "CBSTM03A",
+  "folder": "app",
+  "status": "refused",
+  "detail": "SET ADDRESS OF ... TO pointer",
+  "seconds": 0.0,
+  "different": []
+ },
+ {
+  "program": "CBSTM03B",
+  "folder": "app",
+  "status": "ok",
+  "lines": 57,
+  "lines_hit": 57,
+  "branches": 29,
+  "branches_hit": 29,
+  "online": false,
+  "cases": 19,
+  "same": 17,
+  "different": [
+   "line 188: LK-M03B-OPER is \"K\", other LK-M03B-KEY-LN",
+   "line 213: LK-M03B-OPER is \"K\", other LK-M03B-KEY-LN"
+  ],
+  "mutants": 34,
+  "possible": 34,
+  "tried": 34,
+  "caught": 34,
+  "findings": [],
+  "seconds": 2.8
+ },
+ {
+  "program": "CBTRN01C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 216,
+  "lines_hit": 216,
+  "branches": 72,
+  "branches_hit": 71,
+  "online": false,
+  "cases": 16,
+  "same": 16,
+  "different": [],
+  "mutants": 282,
+  "possible": 282,
+  "tried": 282,
+  "caught": 212,
+  "findings": [
+   {
+    "kind": "data",
+    "line": 242,
+    "text": "ACCT-ID is moved as a number but may hold none",
+    "case": ""
+   },
+   {
+    "kind": "data",
+    "line": 175,
+    "text": "XREF-ACCT-ID is moved as a number but may hold none",
+    "case": ""
+   }
+  ],
+  "seconds": 68.8
+ },
+ {
+  "program": "CBTRN02C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 339,
+  "lines_hit": 337,
+  "branches": 106,
+  "branches_hit": 104,
+  "online": false,
+  "cases": 36,
+  "same": 36,
+  "different": [],
+  "mutants": 445,
+  "possible": 449,
+  "tried": 449,
+  "caught": 363,
+  "findings": [
+   {
+    "kind": "data",
+    "line": 394,
+    "text": "XREF-ACCT-ID is moved as a number but may hold none",
+    "case": "case-016"
+   },
+   {
+    "kind": "data",
+    "line": 471,
+    "text": "DALYTRAN-CAT-CD is moved as a number but may hold none",
+    "case": "case-017"
+   },
+   {
+    "kind": "data",
+    "line": 427,
+    "text": "DALYTRAN-CAT-CD is moved as a number but may hold none",
+    "case": "case-017"
+   },
+   {
+    "kind": "data",
+    "line": 469,
+    "text": "XREF-ACCT-ID is moved as a number but may hold none",
+    "case": "case-016"
+   },
+   {
+    "kind": "data",
+    "line": 505,
+    "text": "XREF-ACCT-ID is moved as a number but may hold none",
+    "case": "case-016"
+   },
+   {
+    "kind": "data",
+    "line": 507,
+    "text": "DALYTRAN-CAT-CD is moved as a number but may hold none",
+    "case": "case-027"
+   }
+  ],
+  "seconds": 86.4
+ },
+ {
+  "program": "CBTRN03C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 319,
+  "lines_hit": 319,
+  "branches": 90,
+  "branches_hit": 89,
+  "online": false,
+  "cases": 22,
+  "same": 22,
+  "different": [],
+  "mutants": 429,
+  "possible": 429,
+  "tried": 429,
+  "caught": 328,
+  "findings": [
+   {
+    "kind": "data",
+    "line": 193,
+    "text": "TRAN-CAT-CD is moved as a number but may hold none",
+    "case": "case-018"
+   },
+   {
+    "kind": "data",
+    "line": 367,
+    "text": "TRAN-CAT-CD is moved as a number but may hold none",
+    "case": "case-018"
+   }
+  ],
+  "seconds": 147.6
+ },
+ {
+  "program": "COACCT01",
+  "folder": "app-vsam-mq",
+  "status": "refused",
+  "detail": "/app/app-vsam-mq/cbl/COACCT01.cbl:71: copybook CMQGMOV not found",
+  "seconds": 0.0,
+  "different": []
+ },
+ {
+  "program": "COACTUPC",
+  "folder": "app",
+  "status": "ok",
+  "lines": 1166,
+  "lines_hit": 878,
+  "branches": 670,
+  "branches_hit": 511,
+  "online": true,
+  "cases": 132,
+  "same": 132,
+  "different": [],
+  "mutants": 196,
+  "possible": 1615,
+  "tried": 246,
+  "caught": 146,
+  "findings": [
+   {
+    "kind": "data",
+    "line": 243,
+    "text": "WS-EDIT-DATE-MM-N is compared as a number but may hold none",
+    "case": "case-001"
+   },
+   {
+    "kind": "data",
+    "line": 2703,
+    "text": "CC-ACCT-ID-N is compared as a number but may hold none",
+    "case": "case-002"
+   },
+   {
+    "kind": "data",
+    "line": 213,
+    "text": "WS-EDIT-DATE-MM-N is compared as a number but may hold none",
+    "case": "case-001"
+   },
+   {
+    "kind": "data",
+    "line": 213,
+    "text": "WS-EDIT-DATE-DD-N is compared as a number but may hold none",
+    "case": "case-001"
+   },
+   {
+    "kind": "data",
+    "line": 2710,
+    "text": "CC-ACCT-ID-N is compared as a number but may hold none",
+    "case": "case-007"
+   },
+   {
+    "kind": "data",
+    "line": 228,
+    "text": "WS-EDIT-DATE-MM-N is compared as a number but may hold none",
+    "case": "case-001"
+   },
+   {
+    "kind": "data",
+    "line": 111,
+    "text": "WS-EDIT-DATE-MM-N is compared as a number but may hold none",
+    "case": "case-032"
+   },
+   {
+    "kind": "data",
+    "line": 243,
+    "text": "WS-EDIT-DATE-DD-N is compared as a number but may hold none",
+    "case": ""
+   },
+   {
+    "kind": "data",
+    "line": 228,
+    "text": "WS-EDIT-DATE-DD-N is compared as a number but may hold none",
+    "case": ""
+   },
+   {
+    "kind": "data",
+    "line": 3666,
+    "text": "XREF-CUST-ID is moved as a number but may hold none",
+    "case": "case-131"
+   },
+   {
+    "kind": "data",
+    "line": 3631,
+    "text": "CDEMO-CUST-ID is moved as a number but may hold none",
+    "case": "case-131"
+   }
+  ],
+  "seconds": 305.9
+ },
+ {
+  "program": "COACTVWC",
+  "folder": "app",
+  "status": "ok",
+  "lines": 255,
+  "lines_hit": 236,
+  "branches": 100,
+  "branches_hit": 89,
+  "online": true,
+  "cases": 40,
+  "same": 40,
+  "different": [],
+  "mutants": 257,
+  "possible": 271,
+  "tried": 271,
+  "caught": 214,
+  "findings": [
+   {
+    "kind": "data",
+    "line": 708,
+    "text": "CDEMO-CUST-ID is moved as a number but may hold none",
+    "case": "case-039"
+   },
+   {
+    "kind": "data",
+    "line": 739,
+    "text": "XREF-CUST-ID is moved as a number but may hold none",
+    "case": "case-039"
+   }
+  ],
+  "seconds": 129.0
+ },
+ {
+  "program": "COADM01C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 92,
+  "lines_hit": 74,
+  "branches": 30,
+  "branches_hit": 24,
+  "online": true,
+  "cases": 7,
+  "same": 7,
+  "different": [],
+  "mutants": 104,
+  "possible": 117,
+  "tried": 117,
+  "caught": 86,
+  "findings": [],
+  "seconds": 12.4
+ },
+ {
+  "program": "COBIL00C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 204,
+  "lines_hit": 195,
+  "branches": 48,
+  "branches_hit": 45,
+  "online": true,
+  "cases": 32,
+  "same": 32,
+  "different": [],
+  "mutants": 281,
+  "possible": 297,
+  "tried": 297,
+  "caught": 237,
+  "findings": [],
+  "seconds": 104.8
+ },
+ {
+  "program": "COBSWAIT",
+  "folder": "app",
+  "status": "ok",
+  "lines": 4,
+  "lines_hit": 4,
+  "branches": 0,
+  "branches_hit": 0,
+  "online": false,
+  "cases": 1,
+  "same": 1,
+  "different": [],
+  "mutants": 2,
+  "possible": 2,
+  "tried": 2,
+  "caught": 0,
+  "findings": [],
+  "seconds": 0.4
+ },
+ {
+  "program": "COBTUPDT",
+  "folder": "app-transaction-type-db2",
+  "status": "ok",
+  "lines": 70,
+  "lines_hit": 69,
+  "branches": 24,
+  "branches_hit": 20,
+  "online": false,
+  "cases": 10,
+  "same": 10,
+  "different": [],
+  "mutants": 90,
+  "possible": 91,
+  "tried": 91,
+  "caught": 82,
+  "findings": [],
+  "seconds": 165.3
+ },
+ {
+  "program": "COCRDLIC",
+  "folder": "app",
+  "status": "ok",
+  "lines": 485,
+  "lines_hit": 460,
+  "branches": 186,
+  "branches_hit": 179,
+  "online": true,
+  "cases": 54,
+  "same": 54,
+  "different": [],
+  "mutants": 597,
+  "possible": 618,
+  "tried": 618,
+  "caught": 499,
+  "findings": [
+   {
+    "kind": "subscript",
+    "line": 418,
+    "text": "subscript of WS-EDIT-SELECT is 0, outside 1..7",
+    "case": "case-002"
+   },
+   {
+    "kind": "data",
+    "line": 1042,
+    "text": "CC-CARD-NUM-N is compared as a number but may hold none",
+    "case": "case-013"
+   },
+   {
+    "kind": "data",
+    "line": 1007,
+    "text": "CC-ACCT-ID-N is compared as a number but may hold none",
+    "case": "case-013"
+   },
+   {
+    "kind": "data",
+    "line": 1177,
+    "text": "WS-CA-SCREEN-NUM is compared as a number but may hold none",
+    "case": ""
+   },
+   {
+    "kind": "data",
+    "line": 1241,
+    "text": "WS-CA-SCREEN-NUM is compared as a number but may hold none",
+    "case": ""
+   },
+   {
+    "kind": "data",
+    "line": 1174,
+    "text": "CARD-ACCT-ID is moved as a number but may hold none",
+    "case": ""
+   },
+   {
+    "kind": "data",
+    "line": 1236,
+    "text": "CARD-ACCT-ID is moved as a number but may hold none",
+    "case": "case-041"
+   },
+   {
+    "kind": "data",
+    "line": 1194,
+    "text": "CARD-ACCT-ID is moved as a number but may hold none",
+    "case": "case-046"
+   },
+   {
+    "kind": "data",
+    "line": 1212,
+    "text": "CARD-ACCT-ID is moved as a number but may hold none",
+    "case": "case-046"
+   }
+  ],
+  "seconds": 181.7
+ },
+ {
+  "program": "COCRDSLC",
+  "folder": "app",
+  "status": "ok",
+  "lines": 242,
+  "lines_hit": 210,
+  "branches": 109,
+  "branches_hit": 97,
+  "online": true,
+  "cases": 42,
+  "same": 42,
+  "different": [],
+  "mutants": 254,
+  "possible": 285,
+  "tried": 285,
+  "caught": 214,
+  "findings": [
+   {
+    "kind": "data",
+    "line": 651,
+    "text": "CC-ACCT-ID-N is compared as a number but may hold none",
+    "case": "case-031"
+   },
+   {
+    "kind": "data",
+    "line": 691,
+    "text": "CC-CARD-NUM-N is compared as a number but may hold none",
+    "case": "case-033"
+   }
+  ],
+  "seconds": 82.9
+ },
+ {
+  "program": "COCRDUPC",
+  "folder": "app",
+  "status": "ok",
+  "lines": 492,
+  "lines_hit": 463,
+  "branches": 218,
+  "branches_hit": 192,
+  "online": true,
+  "cases": 64,
+  "same": 64,
+  "different": [],
+  "mutants": 585,
+  "possible": 616,
+  "tried": 616,
+  "caught": 504,
+  "findings": [
+   {
+    "kind": "data",
+    "line": 1087,
+    "text": "CC-ACCT-ID-N is compared as a number but may hold none",
+    "case": "case-003"
+   },
+   {
+    "kind": "data",
+    "line": 1093,
+    "text": "CC-CARD-NUM-N is compared as a number but may hold none",
+    "case": "case-003"
+   },
+   {
+    "kind": "data",
+    "line": 934,
+    "text": "CARD-YEAR-CHECK-N is compared as a number but may hold none",
+    "case": "case-034"
+   },
+   {
+    "kind": "data",
+    "line": 898,
+    "text": "CARD-MONTH-CHECK-N is compared as a number but may hold none",
+    "case": "case-034"
+   },
+   {
+    "kind": "data",
+    "line": 768,
+    "text": "CC-CARD-NUM-N is compared as a number but may hold none",
+    "case": "case-035"
+   },
+   {
+    "kind": "data",
+    "line": 725,
+    "text": "CC-ACCT-ID-N is compared as a number but may hold none",
+    "case": "case-036"
+   },
+   {
+    "kind": "data",
+    "line": 1465,
+    "text": "CARD-CVV-CD-N is moved as a number but may hold none",
+    "case": "case-056"
+   },
+   {
+    "kind": "data",
+    "line": 1463,
+    "text": "CC-ACCT-ID-N is moved as a number but may hold none",
+    "case": "case-056"
+   }
+  ],
+  "seconds": 180.3
+ },
+ {
+  "program": "CODATE01",
+  "folder": "app-vsam-mq",
+  "status": "refused",
+  "detail": "/app/app-vsam-mq/cbl/CODATE01.cbl:71: copybook CMQGMOV not found",
+  "seconds": 0.0,
+  "different": []
+ },
+ {
+  "program": "COMEN01C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 107,
+  "lines_hit": 97,
+  "branches": 37,
+  "branches_hit": 33,
+  "online": true,
+  "cases": 9,
+  "same": 9,
+  "different": [],
+  "mutants": 134,
+  "possible": 143,
+  "tried": 143,
+  "caught": 117,
+  "findings": [
+   {
+    "kind": "subscript",
+    "line": 136,
+    "text": "subscript of CDEMO-MENU-OPT-USRTYPE is 0, outside 1..12",
+    "case": "case-001"
+   }
+  ],
+  "seconds": 24.3
+ },
+ {
+  "program": "COPAUA0C",
+  "folder": "app-authorization-ims-db2-mq",
+  "status": "refused",
+  "detail": "/app/app-authorization-ims-db2-mq/cbl/COPAUA0C.cbl:149: copybook CMQODV not found",
+  "seconds": 0.0,
+  "different": []
+ },
+ {
+  "program": "COPAUS0C",
+  "folder": "app-authorization-ims-db2-mq",
+  "status": "ok",
+  "lines": 396,
+  "lines_hit": 392,
+  "branches": 97,
+  "branches_hit": 94,
+  "online": true,
+  "cases": 37,
+  "same": 37,
+  "different": [],
+  "mutants": 524,
+  "possible": 527,
+  "tried": 527,
+  "caught": 448,
+  "findings": [
+   {
+    "kind": "data",
+    "line": 918,
+    "text": "XREF-CUST-ID is moved as a number but may hold none",
+    "case": "case-031"
+   },
+   {
+    "kind": "data",
+    "line": 830,
+    "text": "XREF-CUST-ID is moved as a number but may hold none",
+    "case": "case-031"
+   },
+   {
+    "kind": "subscript",
+    "line": 439,
+    "text": "subscript of CDEMO-CPVS-PAUKEY-PREV-PG is 21, outside 1..20",
+    "case": "case-001"
+   },
+   {
+    "kind": "subscript",
+    "line": 368,
+    "text": "subscript of CDEMO-CPVS-PAUKEY-PREV-PG is 21, outside 1..20",
+    "case": "case-001"
+   }
+  ],
+  "seconds": 168.3
+ },
+ {
+  "program": "COPAUS1C",
+  "folder": "app-authorization-ims-db2-mq",
+  "status": "ok",
+  "lines": 204,
+  "lines_hit": 204,
+  "branches": 52,
+  "branches_hit": 52,
+  "online": true,
+  "cases": 22,
+  "same": 22,
+  "different": [],
+  "mutants": 237,
+  "possible": 237,
+  "tried": 237,
+  "caught": 213,
+  "findings": [],
+  "seconds": 4.7
+ },
+ {
+  "program": "COPAUS2C",
+  "folder": "app-authorization-ims-db2-mq",
+  "status": "ok",
+  "lines": 56,
+  "lines_hit": 56,
+  "branches": 6,
+  "branches_hit": 6,
+  "online": true,
+  "cases": 4,
+  "same": 4,
+  "different": [],
+  "mutants": 67,
+  "possible": 67,
+  "tried": 67,
+  "caught": 45,
+  "findings": [],
+  "seconds": 1.1
+ },
+ {
+  "program": "CORPT00C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 223,
+  "lines_hit": 208,
+  "branches": 71,
+  "branches_hit": 62,
+  "online": true,
+  "cases": 36,
+  "same": 35,
+  "different": [
+   "line 313: unsigned fails"
+  ],
+  "mutants": 394,
+  "possible": 419,
+  "tried": 419,
+  "caught": 313,
+  "findings": [],
+  "seconds": 97.7
+ },
+ {
+  "program": "COSGN00C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 75,
+  "lines_hit": 75,
+  "branches": 17,
+  "branches_hit": 17,
+  "online": true,
+  "cases": 10,
+  "same": 10,
+  "different": [],
+  "mutants": 102,
+  "possible": 102,
+  "tried": 102,
+  "caught": 91,
+  "findings": [],
+  "seconds": 8.4
+ },
+ {
+  "program": "COTRN00C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 324,
+  "lines_hit": 314,
+  "branches": 109,
+  "branches_hit": 99,
+  "online": true,
+  "cases": 55,
+  "same": 55,
+  "different": [],
+  "mutants": 477,
+  "possible": 500,
+  "tried": 500,
+  "caught": 434,
+  "findings": [
+   {
+    "kind": "data",
+    "line": 386,
+    "text": "WS-TIMESTAMP-DT-MM is moved as a number but may hold none",
+    "case": "case-006"
+   },
+   {
+    "kind": "data",
+    "line": 387,
+    "text": "WS-TIMESTAMP-DT-DD is moved as a number but may hold none",
+    "case": "case-006"
+   }
+  ],
+  "seconds": 120.0
+ },
+ {
+  "program": "COTRN01C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 101,
+  "lines_hit": 100,
+  "branches": 24,
+  "branches_hit": 23,
+  "online": true,
+  "cases": 13,
+  "same": 13,
+  "different": [],
+  "mutants": 129,
+  "possible": 131,
+  "tried": 131,
+  "caught": 119,
+  "findings": [],
+  "seconds": 8.3
+ },
+ {
+  "program": "COTRN02C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 313,
+  "lines_hit": 306,
+  "branches": 85,
+  "branches_hit": 81,
+  "online": true,
+  "cases": 53,
+  "same": 53,
+  "different": [],
+  "mutants": 550,
+  "possible": 561,
+  "tried": 561,
+  "caught": 447,
+  "findings": [],
+  "seconds": 129.5
+ },
+ {
+  "program": "COTRTLIC",
+  "folder": "app-transaction-type-db2",
+  "status": "ok",
+  "lines": 619,
+  "lines_hit": 509,
+  "branches": 275,
+  "branches_hit": 215,
+  "online": true,
+  "cases": 52,
+  "same": 52,
+  "different": [],
+  "mutants": 702,
+  "possible": 821,
+  "tried": 821,
+  "caught": 527,
+  "findings": [
+   {
+    "kind": "refmod",
+    "line": 1569,
+    "text": "reference modification of WS-STRING-OUT has length zero",
+    "case": "case-004"
+   },
+   {
+    "kind": "refmod",
+    "line": 1569,
+    "text": "reference modification of WS-INFO-MSG has length zero",
+    "case": "case-004"
+   }
+  ],
+  "seconds": 222.9
+ },
+ {
+  "program": "COTRTUPC",
+  "folder": "app-transaction-type-db2",
+  "status": "ok",
+  "lines": 452,
+  "lines_hit": 426,
+  "branches": 199,
+  "branches_hit": 168,
+  "online": true,
+  "cases": 58,
+  "same": 58,
+  "different": [],
+  "mutants": 572,
+  "possible": 595,
+  "tried": 595,
+  "caught": 492,
+  "findings": [],
+  "seconds": 174.6
+ },
+ {
+  "program": "COUSR00C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 318,
+  "lines_hit": 308,
+  "branches": 108,
+  "branches_hit": 98,
+  "online": true,
+  "cases": 57,
+  "same": 57,
+  "different": [],
+  "mutants": 472,
+  "possible": 495,
+  "tried": 495,
+  "caught": 432,
+  "findings": [],
+  "seconds": 86.5
+ },
+ {
+  "program": "COUSR01C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 98,
+  "lines_hit": 97,
+  "branches": 21,
+  "branches_hit": 20,
+  "online": true,
+  "cases": 13,
+  "same": 13,
+  "different": [],
+  "mutants": 155,
+  "possible": 157,
+  "tried": 157,
+  "caught": 142,
+  "findings": [],
+  "seconds": 4.9
+ },
+ {
+  "program": "COUSR02C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 157,
+  "lines_hit": 152,
+  "branches": 46,
+  "branches_hit": 44,
+  "online": true,
+  "cases": 22,
+  "same": 22,
+  "different": [],
+  "mutants": 230,
+  "possible": 239,
+  "tried": 239,
+  "caught": 214,
+  "findings": [],
+  "seconds": 38.2
+ },
+ {
+  "program": "COUSR03C",
+  "folder": "app",
+  "status": "ok",
+  "lines": 124,
+  "lines_hit": 119,
+  "branches": 32,
+  "branches_hit": 30,
+  "online": true,
+  "cases": 16,
+  "same": 16,
+  "different": [],
+  "mutants": 160,
+  "possible": 169,
+  "tried": 169,
+  "caught": 145,
+  "findings": [],
+  "seconds": 17.8
+ },
+ {
+  "program": "CSUTLDTC",
+  "folder": "app",
+  "status": "ok",
+  "lines": 36,
+  "lines_hit": 36,
+  "branches": 10,
+  "branches_hit": 10,
+  "online": false,
+  "cases": 10,
+  "same": 10,
+  "different": [],
+  "mutants": 53,
+  "possible": 53,
+  "tried": 53,
+  "caught": 50,
+  "findings": [],
+  "seconds": 0.9
+ },
+ {
+  "program": "DBUNLDGS",
+  "folder": "app-authorization-ims-db2-mq",
+  "status": "ok",
+  "lines": 67,
+  "lines_hit": 66,
+  "branches": 22,
+  "branches_hit": 21,
+  "online": false,
+  "cases": 6,
+  "same": 6,
+  "different": [],
+  "mutants": 97,
+  "possible": 97,
+  "tried": 97,
+  "caught": 70,
+  "findings": [],
+  "seconds": 14.6
+ },
+ {
+  "program": "PAUDBLOD",
+  "folder": "app-authorization-ims-db2-mq",
+  "status": "ok",
+  "lines": 88,
+  "lines_hit": 84,
+  "branches": 38,
+  "branches_hit": 36,
+  "online": false,
+  "cases": 12,
+  "same": 12,
+  "different": [],
+  "mutants": 121,
+  "possible": 124,
+  "tried": 124,
+  "caught": 121,
+  "findings": [],
+  "seconds": 123.5
+ },
+ {
+  "program": "PAUDBUNL",
+  "folder": "app-authorization-ims-db2-mq",
+  "status": "ok",
+  "lines": 73,
+  "lines_hit": 72,
+  "branches": 26,
+  "branches_hit": 25,
+  "online": false,
+  "cases": 7,
+  "same": 7,
+  "different": [],
+  "mutants": 113,
+  "possible": 113,
+  "tried": 113,
+  "caught": 87,
+  "findings": [],
+  "seconds": 13.7
+ }
+]

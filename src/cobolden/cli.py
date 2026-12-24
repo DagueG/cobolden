@@ -45,7 +45,11 @@ def _generate(a: argparse.Namespace, work: Path) -> int:
         print(f"  mistakes  {m['caught']}/{m['total']} small changes to the program make a test fail  ({100 * m['caught'] / m['total']:.0f} %)"
               + (f", from a sample of {m['tried']} out of {m['possible']}" if m["tried"] < m["possible"] else ""))
     for f in suite["findings"]:
-        print(f"  look at line {f['line']}: {f['text']}")
+        if f["kind"] != "data":
+            print(f"  look at line {f['line']}: {f['text']}")
+    doubtful = sorted({f["line"] for f in suite["findings"] if f["kind"] == "data"})
+    if doubtful:
+        print(f"  a field used as a number may hold none on line{'s' if len(doubtful) > 1 else ''} {', '.join(map(str, doubtful))}")
     if suite["stubs"]:
         print(f"  not provided, so simulated: {', '.join(suite['stubs'])}")
     if suite["disagreements"]:

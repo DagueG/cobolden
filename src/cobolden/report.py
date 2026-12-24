@@ -144,7 +144,7 @@ def write_report(suite: dict[str, Any], project: Project, path: Path) -> None:
     for x in (m or {}).get("survivors", ()):
         notes.setdefault(x["line"], []).append(f"no test notices: {x['verb']} {x['what']}")
     for x in suite["findings"]:
-        notes.setdefault(x["line"], []).insert(0, "! " + x["text"])
+        notes.setdefault(x["line"], []).insert(0, ("" if x["kind"] == "data" else "! ") + x["text"])
     data = {
         "start": next((n for n, line in enumerate(source) if "PROCEDURE DIVISION" in " ".join(line.upper().split())
                        and line[6:7] not in ("*", "/")), 0),
@@ -157,8 +157,9 @@ def write_report(suite: dict[str, Any], project: Project, path: Path) -> None:
     if m and m["total"]:
         facts.append(f"Of {m['total']} small mistakes slipped into the program, {m['caught']} make a test fail."
                      + (f" This is a sample: {m['tried']} were tried out of {m['possible']}." if m["tried"] < m["possible"] else ""))
-    if suite["findings"]:
-        facts.append(f"{len(suite['findings'])} line{'s' if len(suite['findings']) > 1 else ''} deserve a look, marked in red.")
+    alerts = sum(x["kind"] != "data" for x in suite["findings"])
+    if alerts:
+        facts.append(f"{alerts} line{' deserves' if alerts == 1 else 's deserve'} a look, marked in red.")
     if suite["disagreements"]:
         facts.append(f"{len(suite['disagreements'])} more cases were left out because our machine and GnuCOBOL disagree on them.")
     page = (TEMPLATE.replace("{{title}}", html.escape(suite["program"])).replace("{{facts}}", html.escape(" ".join(facts)))
