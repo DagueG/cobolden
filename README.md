@@ -57,7 +57,7 @@ steps:
   - uses: actions/checkout@v4
     with:
       fetch-depth: 0
-  - uses: DagueG/cobolden/diff@v0.1.0
+  - uses: DagueG/cobolden/diff@main
     with:
       copy: src/copybooks
 ```
