@@ -5,7 +5,7 @@ from __future__ import annotations
 import gc
 import heapq
 import time
-from collections import OrderedDict, defaultdict
+from collections import OrderedDict, defaultdict, deque
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
@@ -340,6 +340,8 @@ class Explorer:
     def explore(self) -> Report:
         report, started = self.report, time.time()
         self.deadline = started + self.seconds
+        gc.collect()
+        gc.freeze()  # the syntax tree is there to stay
         for seed in self.seeds:
             self.push(seed, 0)
         if self.cics:
@@ -350,23 +352,44 @@ class Explorer:
             self.run(self.first_case(1))  # only to learn how the program reads its input
             for count in (1, 2, 0):
                 self.push(self.first_case(count), 0)
-        idle = 0
+        idle = quiet = 0
+        spent = 0.0
+        rota: deque[tuple[int, Any]] = deque()
         while time.time() < self.deadline and report.runs < self.max_runs:
-            if report.runs % 8 == 0:
+            if report.runs % 20 == 0:
                 gc.collect()  # formulas live in Z3, out of sight of the collector
             if report.branches >= report.all_branches and report.statements >= report.all_statements:
                 break
             if not self.queue:
                 idle += 1
-                if idle > 60 or not self._goals():
+                if idle > 400 or not self._goals():
                     break
                 continue
+            if quiet >= 15 and spent < 0.35 * (time.time() - started):
+                # The easy flips no longer bring anything: chase the flags,
+                # one missing branch after the other, within a time share.
+                began = time.time()
+                for _ in range(len(report.all_branches)):
+                    if not rota:
+                        rota.extend(sorted(report.all_branches - report.branches, key=str))
+                        if not rota:
+                            break
+                    goal = rota.popleft()
+                    if goal not in report.branches and self._flags(*goal):
+                        break
+                    if time.time() - began > 0.5:
+                        break
+                spent += time.time() - began
+                quiet = 10
             _, _, case = heapq.heappop(self.queue)
+            covered = len(report.branches)
             result = self.run(case)
             self.remember(case.digest(), result)
             new = self._keep(case, result)
+            quiet = 0 if len(report.branches) > covered else quiet + 1
             self.pool.append(case)
             self._expand(case, result, new)
+        gc.unfreeze()
         self._minimise()
         report.seconds = time.time() - started
         return report
@@ -387,9 +410,13 @@ class Explorer:
             if len(bucket) < 6:
                 bucket.append(case)
         for key, marks in result.layer.blame.items():
-            signature = tuple(writer for _, writer in marks)
+            # The steps count too: one paragraph may check many fields, and
+            # getting further with the same complaint is progress.
+            signature = marks
             known = self.blamed[key]
-            if signature not in known and len(known) < 12:
+            if key not in report.all_branches or (key[0], not key[1]) in report.branches and isinstance(key[1], bool):
+                continue
+            if signature not in known and len(known) < 80:
                 known[signature] = case
         if fresh_statements or fresh_branches or fresh_findings:
             report.kept.append((case, slim(result)))
@@ -470,10 +497,14 @@ class Explorer:
         for (other, taken), cases in list(self.blamed.items()):
             if other != sid or taken == way:
                 continue
-            for signature, case in list(cases.items()):
+            attempts = 0
+            for signature, case in sorted(cases.items(), key=lambda x: -max((steps for steps, _ in x[0]), default=0)):
                 key = ("blame", sid, way, signature)
                 if self.tried[key] or time.time() > self.deadline:
                     continue
+                attempts += 1
+                if attempts > 1:
+                    break  # the one that got furthest first, more next time
                 self.tried[key] = 1
                 result = self.again(case)
                 for steps, _ in result.layer.blame.get((sid, taken), ()):
@@ -484,10 +515,10 @@ class Explorer:
                         solved = self.solve(case, result, i)
                         if solved is not None:
                             before = len(self.queue)
-                            self.push(solved, 1)
+                            self.push(solved, -1)
                             pushed |= len(self.queue) > before
                             found += 1
-                        if found >= 2 or i < steps - 8:
+                        if found >= 2 or i < steps - 6:
                             break
         return pushed
 

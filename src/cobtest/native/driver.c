@@ -98,7 +98,7 @@ static void save_args(void)
     int i;
     for (i = 0; i < args; i++) {
         snprintf(name, sizeof name, "argout.%d", i);
-        save(name, arg[i], arg_size[i]);
+        save(name, arg[i] ? arg[i] : (unsigned char *)"", arg[i] ? arg_size[i] : 0);
     }
 }
 
@@ -234,6 +234,7 @@ int main(int argc, char **argv)
     while (args < MAX_ARGS) {
         snprintf(name, sizeof name, "arg.%d", args);
         if (!(arg[args] = slurp(name, &arg_size[args]))) break;
+        if (!arg_size[args]) arg[args] = NULL; /* no communication area */
         args++;
     }
     snprintf(name, sizeof name, "%s", argv[1]);

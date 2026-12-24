@@ -248,7 +248,7 @@ def f_trim(m: Any, args: list[Any]) -> bytes:
     text = m.text(args[0])
     side = args[1].value if len(args) > 1 and isinstance(args[1], Str) else ""
     text = text.lstrip() if side == "LEADING" else text.rstrip() if side == "TRAILING" else text.strip()
-    return text or b" "
+    return text
 
 
 def f_substitute(m: Any, args: list[Any]) -> bytes:

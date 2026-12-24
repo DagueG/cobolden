@@ -186,6 +186,7 @@ class Layer:
         self.writers: dict[int, dict[int, tuple[int, int, int]]] = {}
         self.regions: dict[int, list[tuple[int, int, tuple[int, int, int]]]] = {}
         self.clock = 0
+        self.carried: list[Any] | None = None
         self.touched: list[tuple[int, int, int]] = []
         self.blame: dict[tuple[int, Any], tuple[tuple[int, int], ...]] = {}
 
@@ -217,7 +218,14 @@ class Layer:
     def typed(self, cells: dict[int, Any]) -> None:
         """Bytes keyed at a terminal: a character, or nothing at all."""
         for cell in cells.values():
-            self._shape(cell, z3.Or(cell == 0, z3.And(cell >= 32, cell <= 126)))
+            name = cell.name()
+            formula = _TYPED.get(name)
+            if formula is None:
+                formula = _TYPED[name] = z3.Or(cell == 0, z3.And(cell >= 32, cell <= 126))
+            if name not in self.shapes:
+                self.shapes[name] = formula
+            else:
+                self._shape(cell, formula)
 
     def browsing(self, name: str, at: int, count: int, stmt: Stmt | None) -> None:
         self.events.append(Event("end" if at >= count else "next", stmt, {"file": name, "at": at, "count": count}))
@@ -255,15 +263,27 @@ class Layer:
         self.clock += 1
         stmt = self.m.stmt
         mark = (self.clock, len(self.path), stmt.id if stmt is not None else -1)
+        carried, self.carried = self.carried, None
         if size <= 24:
             bytes_ = self.writers.setdefault(id(block), {})
-            for k in range(off, off + size):
-                bytes_[k] = mark
+            if carried is not None and len(carried) == size:
+                for k, old in enumerate(carried):
+                    bytes_[off + k] = old or mark
+            else:
+                for k in range(off, off + size):
+                    bytes_[k] = mark
         else:
             regions = self.regions.setdefault(id(block), [])
             regions.append((off, size, mark))
             if len(regions) > 40:
                 del regions[:20]
+
+    def carry(self, source: Any, size: int) -> None:
+        """A copied flag keeps the mark of whoever really set it."""
+        if type(source) is Field and size <= 24 and source.size <= 24:
+            bytes_ = self.writers.get(id(source.block))
+            if bytes_:
+                self.carried = [bytes_.get(source.off + k) if k < source.size else None for k in range(size)]
 
     def touch(self, v: Any) -> None:
         if type(v) is not Field or v.size > 200:
@@ -617,6 +637,7 @@ class Layer:
 
     def moved(self, source: Any, target: Field, data: bytes) -> dict[int, Any] | None:
         t = target.type
+        self.carry(source, target.size)
         if isinstance(source, Sym):
             if t.kind in (NUM, NEDIT):
                 return self.stored(source, target, False, False, data)
@@ -703,6 +724,18 @@ class Layer:
             result.block.shadow = {k - start: c for k, c in cells.items() if 0 <= k - start < result.size}
         elif name == "REVERSE":
             result.block.shadow = {len(raw) - 1 - k: c for k, c in cells.items()}
+        elif name in ("TEST-NUMVAL", "TEST-NUMVAL-C") and f.size <= 30:
+            values = [self.byte_formula(cells[k]) if k in cells else c for k, c in enumerate(raw)]
+            if all(v is not None for v in values):
+                digit = [z3.And(v >= 48, v <= 57) if not isinstance(v, int) else 48 <= v <= 57 for v in values]
+                blank = [v == 32 for v in values]
+                if result[0]:
+                    # Not a number: it would be one with digits, then spaces.
+                    shapes = [z3.And([*digit[:k], *blank[k:]]) for k in range(1, len(values) + 1)]
+                    self.decide(z3.Or(shapes), ("number", _operand(f)), False)
+                else:
+                    self.decide(z3.And([d if 48 <= c <= 57 else v == c for d, v, c in zip(digit, values, raw)]),
+                                ("number", _operand(f)), True)
         elif name in ("NUMVAL", "NUMVAL-C") and isinstance(result, tuple):
             # The layout of the text is held fixed: a digit stays a digit.
             digits, places, seen = [], 0, False
@@ -939,6 +972,9 @@ FAILURES = {
 # --------------------------------------------------------------------------
 # Helpers
 # --------------------------------------------------------------------------
+
+
+_TYPED: dict[str, Any] = {}
 
 
 def same_shape(a: Type, b: Type) -> bool:

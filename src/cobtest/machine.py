@@ -1205,15 +1205,15 @@ class Machine:
     def _section_of(self, stmt: Stmt | None) -> str:
         if stmt is None:
             return ""
-        table = self.inst.ranges.get(-1)
+        table = self.inst.program.layouts.get("sections")
         if table is None:
-            table = {}  # type: ignore[assignment]
+            table = {}
             for p in self.inst.program.paragraphs:
                 for sentence in p.sentences:
                     for x in all_statements(sentence.body):
-                        table[x.id] = p.section  # type: ignore[index]
-            self.inst.ranges[-1] = table  # type: ignore[assignment]
-        return table.get(stmt.id, "")  # type: ignore[attr-defined]
+                        table[x.id] = p.section
+            self.inst.program.layouts["sections"] = table
+        return table.get(stmt.id, "")
 
     def x_go(self, s: Stmt) -> Any:
         a = s.a
