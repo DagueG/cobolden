@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import gc
 import heapq
 import time
-from collections import defaultdict
+from collections import OrderedDict, defaultdict
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
 import z3
 
+from . import terms
 from . import values as V
 from .ast import FileEntry, Program, Ref, Stmt
 from .cases import Case, FileInput, Result
@@ -107,7 +109,9 @@ class Explorer:
         self.order = 0
         self.seen: set[str] = set()
         self.tried: dict[Any, int] = defaultdict(int)
-        self.reached: dict[int, list[tuple[Case, Result]]] = defaultdict(list)
+        self.reached: dict[int, list[Case]] = defaultdict(list)  # statement -> cases that decided there
+        self.blamed: dict[tuple[int, Any], dict[Any, Case]] = defaultdict(dict)  # (statement, way) -> by who set the flag
+        self.recent: OrderedDict[str, Result] = OrderedDict()  # results are heavy: only the latest are kept
         self.hints: dict[tuple[Any, ...], Type] = {}
         self.max_steps = 200_000
         execs = sorted((s for s in statements if s.verb == "EXEC"), key=lambda s: s.id)
@@ -348,15 +352,18 @@ class Explorer:
                 self.push(self.first_case(count), 0)
         idle = 0
         while time.time() < self.deadline and report.runs < self.max_runs:
+            if report.runs % 8 == 0:
+                gc.collect()  # formulas live in Z3, out of sight of the collector
             if report.branches >= report.all_branches and report.statements >= report.all_statements:
                 break
             if not self.queue:
                 idle += 1
-                if idle > 12 or not self._goals():
+                if idle > 60 or not self._goals():
                     break
                 continue
             _, _, case = heapq.heappop(self.queue)
             result = self.run(case)
+            self.remember(case.digest(), result)
             new = self._keep(case, result)
             self.pool.append(case)
             self._expand(case, result, new)
@@ -378,9 +385,14 @@ class Explorer:
         for sid in {sid for sid, _ in result.branches}:
             bucket = self.reached[sid]
             if len(bucket) < 6:
-                bucket.append((case, result))
+                bucket.append(case)
+        for key, marks in result.layer.blame.items():
+            signature = tuple(writer for _, writer in marks)
+            known = self.blamed[key]
+            if signature not in known and len(known) < 12:
+                known[signature] = case
         if fresh_statements or fresh_branches or fresh_findings:
-            report.kept.append((case, result))
+            report.kept.append((case, slim(result)))
             self.log(f"run {report.runs:4}  statements {len(report.statements)}/{len(report.all_statements)}  "
                      f"branches {len(report.branches & report.all_branches)}/{len(report.all_branches)}  {case.reason}")
             return True
@@ -424,7 +436,17 @@ class Explorer:
             self._grow()
             pushed = bool(self.queue)
         for sid, way in sorted(missing, key=str):
-            for case, result in self.reached.get(sid, []):
+            pushed |= self._flags(sid, way)
+        if pushed:
+            return True
+        for sid, way in sorted(missing, key=str):
+            for case in self.reached.get(sid, []):
+                if time.time() > self.deadline:
+                    return pushed
+                if self.tried["done", sid, way, case.digest()]:
+                    continue
+                self.tried["done", sid, way, case.digest()] = 1
+                result = self.again(case)
                 for i, d in enumerate(result.path):
                     key = ("goal", sid, way, case.digest(), i)
                     near = d.stmt is not None and d.stmt.id == sid
@@ -441,6 +463,48 @@ class Explorer:
                         self.push(solved, 2 if near else 4)
                         pushed |= len(self.queue) > before
         return pushed
+
+    def _flags(self, sid: int, way: Any) -> bool:
+        """Turn the decisions that led to the flag a missing branch tests."""
+        pushed = False
+        for (other, taken), cases in list(self.blamed.items()):
+            if other != sid or taken == way:
+                continue
+            for signature, case in list(cases.items()):
+                key = ("blame", sid, way, signature)
+                if self.tried[key] or time.time() > self.deadline:
+                    continue
+                self.tried[key] = 1
+                result = self.again(case)
+                for steps, _ in result.layer.blame.get((sid, taken), ()):
+                    found = 0
+                    for i in range(min(steps, len(result.path)) - 1, -1, -1):
+                        if result.path[i].kind == "pin":
+                            continue
+                        solved = self.solve(case, result, i)
+                        if solved is not None:
+                            before = len(self.queue)
+                            self.push(solved, 1)
+                            pushed |= len(self.queue) > before
+                            found += 1
+                        if found >= 2 or i < steps - 8:
+                            break
+        return pushed
+
+    def again(self, case: Case) -> Result:
+        """The full result of a case, run again if it was let go."""
+        digest = case.digest()
+        result = self.recent.get(digest)
+        if result is None:
+            result = self.run(case)
+            self.remember(digest, result)
+        self.recent.move_to_end(digest)
+        return result
+
+    def remember(self, digest: str, result: Result) -> None:
+        self.recent[digest] = result
+        if len(self.recent) > 24:
+            self.recent.popitem(last=False)
 
     # -- changing the shape of the input -----------------------------------
 
@@ -531,7 +595,7 @@ class Explorer:
         """A case that follows the path up to step i and turns there."""
         layer: Layer = result.layer
         if target is None:
-            target = z3.Not(result.path[i].formula)
+            target = terms.Not(result.path[i].formula)
         prefix = result.path[:i]
         strict = [d.formula for d in prefix]
         loose = [d.formula for d in prefix if d.kind == "branch"]
@@ -543,8 +607,8 @@ class Explorer:
         return None
 
     def _check(self, layer: Layer, target: Any, constraints: list[Any], wide: bool) -> dict[str, int] | None:
-        needed = set(variables(target))
-        pool = [(c, variables(c)) for c in (*constraints, *layer.definitions)]
+        needed = set(target.names())
+        pool = [(c, c.names()) for c in (*constraints, *layer.definitions)]
         chosen = []
         changed = True
         while changed:
@@ -561,14 +625,15 @@ class Explorer:
             pool = rest
         solver = z3.Solver()
         solver.set("timeout", 1500)
-        solver.add(target)
-        solver.add(chosen)
+        memo = layer.memo
+        solver.add(terms.to_z3(target, memo))
+        solver.add([terms.to_z3(c, memo) for c in chosen])
         for name in needed:
             if name.startswith("!"):
                 continue
             shape = layer.shapes.get(name)
             if shape is not None and not wide:
-                solver.add(shape)
+                solver.add(terms.to_z3(shape, memo))
             elif shape is not None or wide:
                 v = z3.Int(name)
                 solver.add(v >= 0, v <= 255)
@@ -653,7 +718,13 @@ class Explorer:
         deadline = time.time() + seconds
         out = []
         done: set[Any] = set()
-        for case, result in [*self.report.kept, *(x for bucket in self.reached.values() for x in bucket)]:
+        for case in [c for c, _ in self.report.kept] + [c for bucket in self.reached.values() for c in bucket]:
+            if time.time() > deadline:
+                break
+            if self.tried["edges of", case.digest()]:
+                continue
+            self.tried["edges of", case.digest()] = 1
+            result = self.again(case)
             for i, d in enumerate(result.path):
                 for name, formula in d.edges:
                     key = (d.site, name)
@@ -744,33 +815,11 @@ SYSTEM = {"CEE3ABD": _abend, "ILBOABN0": _abend, "MVSWAIT": _nothing, "ILBOWAT0"
 # Helpers
 # --------------------------------------------------------------------------
 
-_VARIABLES: dict[int, tuple[Any, frozenset[str]]] = {}
+def slim(result: Result) -> Result:
+    """The observable part of a result."""
+    from dataclasses import replace
 
-
-def variables(e: Any) -> frozenset[str]:
-    """Names of the variables of a formula (cached, formulas share parts)."""
-    key = e.get_id()
-    got = _VARIABLES.get(key)
-    if got is not None and got[0].eq(e):
-        return got[1]
-    names: set[str] = set()
-    stack, visited = [e], set()
-    while stack:
-        x = stack.pop()
-        i = x.get_id()
-        if i in visited:
-            continue
-        visited.add(i)
-        if x.num_args() == 0:
-            if x.decl().kind() == z3.Z3_OP_UNINTERPRETED:
-                names.add(x.decl().name())
-        else:
-            stack.extend(x.children())
-    out = frozenset(names)
-    if len(_VARIABLES) > 200_000:
-        _VARIABLES.clear()
-    _VARIABLES[key] = (e, out)
-    return out
+    return replace(result, layer=None, path=[], events=[])
 
 
 def _elementary(item: Item, base: int) -> list[tuple[int, int, Type, str]]:

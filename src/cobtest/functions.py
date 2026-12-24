@@ -183,6 +183,7 @@ def f_sqrt(m: Any, args: list[Any]) -> V.Number:
     return approx(CTX.sqrt(x)) if x >= 0 else (0, 0)
 
 
+NUMBER_TEXT = r"\s*[+-]?\s*(\d+(\.\d*)?|\.\d+)\s*|\s*(\d+(\.\d*)?|\.\d+)\s*(\+|-|CR|DB)?\s*"
 BASE = date(1600, 12, 31)
 
 
@@ -288,9 +289,17 @@ def f_test_numval(m: Any, args: list[Any]) -> V.Number:
     import re
 
     text = m.text(args[0]).decode("latin-1")
-    if re.fullmatch(r"\s*[+-]?\s*(\d+(\.\d*)?|\.\d+)\s*|\s*(\d+(\.\d*)?|\.\d+)\s*(\+|-|CR|DB)?\s*", text, re.I):
-        return 0, 0
-    return 1, 0
+    return (0 if re.fullmatch(NUMBER_TEXT, text, re.I) else 1), 0
+
+
+def f_test_numval_c(m: Any, args: list[Any]) -> V.Number:
+    import re
+
+    text = m.text(args[0]).decode("latin-1")
+    currency = re.escape(m.text(args[1]).decode("latin-1").strip() if len(args) > 1 else m.inst.program.currency)
+    digits = r"(\d[\d,]*(\.\d*)?|\.\d+)"
+    pattern = rf"\s*[+-]?\s*({currency})?\s*{digits}\s*|\s*({currency})?\s*{digits}\s*(\+|-|CR|DB)?\s*"
+    return (0 if re.fullmatch(pattern, text, re.I) else 1), 0
 
 
 TABLE: dict[str, Callable[[Any, list[Any]], Any]] = {
@@ -308,7 +317,7 @@ TABLE: dict[str, Callable[[Any, list[Any]], Any]] = {
     "CURRENT-DATE": f_current_date, "WHEN-COMPILED": f_current_date,
     "DATE-OF-INTEGER": f_date_of_integer, "DAY-OF-INTEGER": f_day_of_integer,
     "INTEGER-OF-DATE": f_integer_of_date, "INTEGER-OF-DAY": f_integer_of_day,
-    "TEST-DATE-YYYYMMDD": f_test_date, "TEST-NUMVAL": f_test_numval,
+    "TEST-DATE-YYYYMMDD": f_test_date, "TEST-NUMVAL": f_test_numval, "TEST-NUMVAL-C": f_test_numval_c,
     "FACTORIAL": f_factorial, "INTEGER": f_integer, "INTEGER-PART": f_integer_part,
     "FRACTION-PART": lambda m, a: V.sub(m.number(a[0]), f_integer_part(m, a)),
     "LENGTH": f_length, "BYTE-LENGTH": f_length,

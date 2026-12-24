@@ -17,8 +17,7 @@ from dataclasses import dataclass, field
 from math import gcd
 from typing import Any
 
-import z3
-
+from . import terms as z3
 from . import values as V
 from .ast import Fig, IsClass, Num, Rel, Stmt, Str
 from .layout import AEDIT, ALNUM, ALPHA, FLOAT, GROUP, NEDIT, NUM, TEXT, Type
@@ -177,11 +176,18 @@ class Layer:
         self.hints: dict[tuple[Any, ...], Type] = {}  # (source, offset, size) read as this type
         self.findings: dict[tuple[str, int, str], str] = {}
         self.fresh = 0
+        self.memo: dict[int, Any] = {}  # formulas already given to Z3
         self.seen: dict[tuple[Any, ...], Any] = {}
         self.variables: dict[str, tuple[Any, ...]] = {}
         self.current_values: dict[str, int] = {}
         self.statuses: dict[str, tuple[str, str, int]] = {}
         self.limit = 4000
+        # Who wrote each byte last: (order, steps of the path so far, statement)
+        self.writers: dict[int, dict[int, tuple[int, int, int]]] = {}
+        self.regions: dict[int, list[tuple[int, int, tuple[int, int, int]]]] = {}
+        self.clock = 0
+        self.touched: list[tuple[int, int, int]] = []
+        self.blame: dict[tuple[int, Any], tuple[tuple[int, int], ...]] = {}
 
     # -- variables ---------------------------------------------------------
 
@@ -239,6 +245,44 @@ class Layer:
     def finding(self, kind: str, message: str, stmt: Stmt | None) -> None:
         if stmt is not None:
             self.findings.setdefault((kind, stmt.id, message.split(" is ")[0]), message)
+
+    # -- blame -------------------------------------------------------------
+    # A test on a flag is not symbolic: the flag is a constant. But the flag
+    # was set by some statement, reached through some decision, and that
+    # decision can be turned.
+
+    def wrote(self, block: Block, off: int, size: int) -> None:
+        self.clock += 1
+        stmt = self.m.stmt
+        mark = (self.clock, len(self.path), stmt.id if stmt is not None else -1)
+        if size <= 24:
+            bytes_ = self.writers.setdefault(id(block), {})
+            for k in range(off, off + size):
+                bytes_[k] = mark
+        else:
+            regions = self.regions.setdefault(id(block), [])
+            regions.append((off, size, mark))
+            if len(regions) > 40:
+                del regions[:20]
+
+    def touch(self, v: Any) -> None:
+        if type(v) is not Field or v.size > 200:
+            return
+        best = (0, 0, -1)
+        bytes_ = self.writers.get(id(v.block))
+        if bytes_:
+            for k in range(v.off, v.off + v.size):
+                best = max(best, bytes_.get(k, best))
+        for off, size, mark in self.regions.get(id(v.block), ()):
+            if off < v.off + v.size and v.off < off + size:
+                best = max(best, mark)
+        if best[0]:
+            self.touched.append(best)
+
+    def branched(self, s: Stmt, way: Any) -> None:
+        if self.touched:
+            self.blame[s.id, way] = tuple(sorted({(steps, writer) for _, steps, writer in self.touched}))
+            self.touched = []
 
     # -- storage -----------------------------------------------------------
 
@@ -391,6 +435,17 @@ class Layer:
         if f.size > 38:
             return number
         self._hint(f, cells, t)
+        if not _valid_display(f.raw(), t):
+            # Not a number in this run; it could be one in another.
+            sign_at = -1 if not t.signed else 0 if t.sign_leading else f.size - 1
+            tests = []
+            for k, cell in cells.items():
+                b = self.byte_formula(cell)
+                if b is not None and k != sign_at:
+                    tests.append(z3.And(b >= 0x30, b <= 0x39))
+            if tests:
+                self.decide(z3.And(tests), ("digits", _operand(f)), False, "assume")
+            return number
         key = self._signature(f, cells, t)
         expr = self.seen.get(key)
         if expr is None:
@@ -672,6 +727,8 @@ class Layer:
     # -- comparisons -------------------------------------------------------
 
     def relation(self, c: Rel, left: Any, right: Any, result: bool) -> None:
+        self.touch(left)
+        self.touch(right)
         if not self._is_symbolic(left) and not self._is_symbolic(right):
             return
         formula = self.compare(c.op, left, right)
@@ -679,6 +736,7 @@ class Layer:
             self.decide(formula, ("rel", c.op, _operand(left), _operand(right)), result, edges=self._edges(c.op, left, right))
 
     def condition(self, subject: Field, low: Any, high: Any, result: bool) -> None:
+        self.touch(subject)
         if not self._is_symbolic(subject):
             return
         formula = self.compare("=", subject, low) if high is None else None
@@ -765,6 +823,7 @@ class Layer:
     def class_test(self, c: IsClass, f: Any, result: bool) -> None:
         if type(f) is not Field:
             return
+        self.touch(f)
         cells = self.cells(f)
         if not cells:
             return

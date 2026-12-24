@@ -372,6 +372,8 @@ class Machine:
 
     def branch(self, s: Stmt, way: Any) -> None:
         self.branches.add((s.id, way))
+        if self.symbolic is not None:
+            self.symbolic.branched(s, way)
 
     def outcome(self, s: Stmt, happened: bool) -> Any:
         """Run the ON / NOT ON phrase of a statement."""
@@ -623,8 +625,10 @@ class Machine:
         """The only way storage changes. ``cells`` says where the bytes come
         from, for the symbolic layer; None means they are plain constants."""
         block.data[off : off + len(data)] = data
-        if block.shadow or cells:
-            self.symbolic.write(block, off, len(data), cells)
+        if self.symbolic is not None:
+            self.symbolic.wrote(block, off, len(data))
+            if block.shadow or cells:
+                self.symbolic.write(block, off, len(data), cells)
 
     def put(self, f: Field, data: bytes, cells: Any = None) -> None:
         self.poke(f.block, f.off, data, cells)
