@@ -196,6 +196,26 @@ class Layer:
     def input_cells(self, source: tuple[Any, ...], data: bytes, start: int = 0) -> dict[int, Any]:
         return {k: self.byte(source, start + k, c) for k, c in enumerate(data)}
 
+    def outside(self, source: tuple[Any, ...], value: int, allowed: set[int]) -> V.Number:
+        """A whole number decided outside the program, such as RESP."""
+        if len(allowed) < 2:
+            return value, 0
+        name = "|".join(map(str, source))
+        variable = z3.Int(name)
+        if name not in self.variables:
+            self.variables[name] = (source, 0)
+            self.current_values[name] = value
+            self.definitions.append(z3.Or([variable == x for x in sorted(allowed)]))
+        return Sym((value, 0), variable)
+
+    def typed(self, cells: dict[int, Any]) -> None:
+        """Bytes keyed at a terminal: a character, or nothing at all."""
+        for cell in cells.values():
+            self._shape(cell, z3.Or(cell == 0, z3.And(cell >= 32, cell <= 126)))
+
+    def browsing(self, name: str, at: int, count: int, stmt: Stmt | None) -> None:
+        self.events.append(Event("end" if at >= count else "next", stmt, {"file": name, "at": at, "count": count}))
+
     def auxiliary(self, label: str) -> Any:
         self.fresh += 1
         return z3.Int(f"!{label}{self.fresh}")
@@ -359,7 +379,7 @@ class Layer:
         if first is None or isinstance(first, tuple):
             return
         source, offset = self.variables.get(first.decl().name(), (None, 0))
-        if source is None:
+        if source is None or first.num_args():
             return
         for k in range(1, f.size):
             cell = cells.get(k)
@@ -416,7 +436,20 @@ class Layer:
         return self._sym(number, expr, t)
 
     def _shape(self, variable: Any, formula: Any) -> None:
-        self.shapes.setdefault(variable.decl().name(), formula)
+        if variable.num_args():
+            return  # already a formula, not an input byte
+        name = variable.decl().name()
+        known = self.shapes.get(name)
+        if known is None:
+            self.shapes[name] = formula
+        elif not known.eq(formula) and self.fresh_shape((name, formula.get_id())):
+            self.shapes[name] = z3.And(known, formula)
+
+    def fresh_shape(self, key: Any) -> bool:
+        if ("shape", key) in self.seen:
+            return False
+        self.seen["shape", key] = True
+        return True
 
     def _read_binary(self, f: Field, t: Type, cells: dict[int, Any], number: V.Number) -> V.Number:
         self._hint(f, cells, t)
@@ -450,7 +483,7 @@ class Layer:
             if cell is None:
                 nibbles += [raw[k] >> 4, raw[k] & 15]
                 continue
-            if isinstance(cell, tuple):
+            if isinstance(cell, tuple) or cell.num_args():
                 return number
             key = ("nibbles", cell.decl().name())
             pair = self.seen.get(key)
@@ -558,12 +591,83 @@ class Layer:
                 return cells
             if s.kind in (ALNUM, ALPHA, GROUP):
                 raw = source.raw()
-                if not raw.isdigit() or source.size > 18:
+                if source.size > 18:
+                    return None
+                values = self.bytes_of(source)
+                if values is not None:
+                    tests = [z3.And(b >= 48, b <= 57) for b in values if not isinstance(b, int)]
+                    self.decide(z3.And(tests), ("digits", _operand(source)), raw.isdigit(), "assume")
+                if not raw.isdigit():
                     return None
             number = V.read_number(source.raw(), s) if s.kind in (NUM, NEDIT) else (int(source.raw()), 0)
             sym = self.read_number(source, number)
             return self.stored(sym, target, False, False, data) if isinstance(sym, Sym) else None
         return None
+
+    # -- text operations ---------------------------------------------------
+
+    def replaced(self, f: Field, clauses: list[tuple[str, bytes, bytes, bool]], before: bytes, after: bytes) -> dict[int, Any]:
+        """INSPECT REPLACING or CONVERTING. ``clauses`` holds (kind, old, new,
+        whole field). Single characters are followed exactly."""
+        cells = self.cells(f)
+        if f.type.kind == NUM and f.type.signed:
+            return {}
+        simple = all(kind == "ALL" and len(old) == 1 and whole for kind, old, _, whole in clauses)
+        out = {}
+        for k, cell in cells.items():
+            if simple:
+                formula = value = self.byte_formula(cell)
+                if value is None:
+                    continue
+                for _, old, new, _ in reversed(clauses):
+                    formula = z3.If(value == old[0], INT(new[0]), formula)
+                out[k] = formula
+            elif before[k] == after[k]:
+                out[k] = cell
+        return out
+
+    def function(self, name: str, args: list[Any], result: Any) -> Any:
+        """Formula of an intrinsic function, for those met in validations."""
+        if not args or type(args[0]) is not Field:
+            return result
+        f = args[0]
+        cells = self.cells(f)
+        if not cells:
+            return result
+        raw = f.raw()
+        if name in ("UPPER-CASE", "LOWER-CASE"):
+            low, high, shift = (97, 122, -32) if name == "UPPER-CASE" else (65, 90, 32)
+            shadow = {}
+            for k, cell in cells.items():
+                b = self.byte_formula(cell)
+                if b is not None:
+                    shadow[k] = z3.If(z3.And(b >= low, b <= high), b + shift, b)
+            result.block.shadow = shadow
+        elif name == "TRIM":
+            start = len(raw) - len(raw.lstrip()) if len(args) < 2 or getattr(args[1], "value", "") == "LEADING" else 0
+            result.block.shadow = {k - start: c for k, c in cells.items() if 0 <= k - start < result.size}
+        elif name == "REVERSE":
+            result.block.shadow = {len(raw) - 1 - k: c for k, c in cells.items()}
+        elif name in ("NUMVAL", "NUMVAL-C") and isinstance(result, tuple):
+            # The layout of the text is held fixed: a digit stays a digit.
+            digits, places, seen = [], 0, False
+            for k, c in enumerate(raw):
+                b = self.byte_formula(cells[k]) if k in cells else c
+                if b is None:
+                    return result
+                if 48 <= c <= 57:
+                    digits.append(b - 48)
+                    places += seen
+                    if not isinstance(b, int):
+                        self.decide(z3.And(b >= 48, b <= 57), ("numval", k), True, "assume")
+                else:
+                    seen = seen or c == 46
+                    if not isinstance(b, int):
+                        self.decide(b == c, ("numval", k), True, "assume")
+            if digits:
+                total = z3.Sum([INT(0), *(d * V.pow10(len(digits) - 1 - k) for k, d in enumerate(digits))])
+                return Sym(result, -total if b"-" in raw else total, V.pow10(places))
+        return result
 
     # -- comparisons -------------------------------------------------------
 
@@ -693,6 +797,15 @@ class Layer:
             formula = n.num == k * n.den if inside else z3.Or(n.num < n.den, n.num > count * n.den)
             self.decide(formula, ("choice", k if inside else 0), True)
 
+    def index(self, name: str, n: V.Number, k: int, maximum: int) -> None:
+        """A subscript that comes from the input. The element is the one of
+        this run; other elements are worth a visit."""
+        if isinstance(n, Sym):
+            others = [v for v in range(0, maximum + 2) if v != k]
+            if len(others) > 24:
+                others = [*others[:12], *others[-4:]]
+            self.decide(n.num == k * n.den, ("index", name), True, "pin", tuple((f"element {v}", n.num == v * n.den) for v in others))
+
     def times(self, e: Any, count: int) -> None:
         n = self.m.number(e)
         if isinstance(n, Sym):
@@ -787,7 +900,7 @@ def _name(cell: Any) -> Any:
 def _operand(v: Any) -> Any:
     """A stable description of an operand, to recognise a decision later."""
     if type(v) is Field:
-        return v.item.name if v.item is not None else "?"
+        return v.item.name if v.item is not None else f"{v.block.name}+{v.off}:{v.size}"
     if type(v) is Num:
         return v.text
     if type(v) is Str:

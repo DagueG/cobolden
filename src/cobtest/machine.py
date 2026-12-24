@@ -441,7 +441,12 @@ class Machine:
             if len(subs) != len(dims):
                 raise Fault("subscript", f"{ref.name} needs {len(dims)} subscripts, not {len(subs)}", self.stmt)
             for sub, dim in zip(subs, dims):
-                k = self.integer(sub)
+                if self.symbolic is None or type(sub) is Num:
+                    k = self.integer(sub)
+                else:
+                    number = self.number(sub)
+                    k = V.rescale(number, 0)
+                    self.symbolic.index(ref.name, number, k, dim.maximum)
                 if k < 1 or k > dim.maximum:
                     at = off + (k - 1) * dim.stride
                     if at < 0 or at + size > len(block.data):
@@ -1485,7 +1490,8 @@ class Machine:
 
     def x_unstring(self, s: Stmt) -> Any:
         a = s.a
-        source = self.text(self.value(a["source"]))
+        origin = self.value(a["source"])
+        source = self.text(origin)
         at = self.integer(a["pointer"]) - 1 if a["pointer"] is not None else 0
         overflow = at < 0 or at >= len(source)
         filled = 0
@@ -1496,6 +1502,7 @@ class Machine:
                     break
                 target = self.field(ref)
                 found = b""
+                start = at
                 if not delimiters:
                     size = target.size - (1 if target.type.sign_separate else 0)
                     piece = source[at : at + size]
@@ -1519,7 +1526,10 @@ class Machine:
                                 after += len(found)
                     piece = source[at:end]
                     at = after
-                self.move(temp(piece), target)
+                part = temp(piece)
+                if self.symbolic is not None:
+                    part.block.shadow = self.symbolic.piece(origin, start, len(piece))
+                self.move(part, target)
                 if delimiter_in is not None:
                     self.move(temp(found) if found else Fig("SPACE"), self.field(delimiter_in))
                 if count_in is not None:
@@ -1556,14 +1566,21 @@ class Machine:
             low, high = self._limits(bytes(changed), limits)
             for k in range(low, high):
                 changed[k] = table.get(changed[k], changed[k])
-        if changed != data:
+        if changed != data or (self.symbolic is not None and (a["replacing"] or a["converting"])):
             if numeric:
                 raw = target.raw()
                 negative = V.is_negative(raw, target.type)
                 if target.type.signed:
                     value = V._digits_value(bytes(changed))
                     changed = bytearray(V.write_display(value, negative, target.size, target.type))
-            self.put(target, bytes(changed))
+            cells = None
+            if self.symbolic is not None and type(target) is Field:
+                rules = [(kind, self.text(self.value(what), 1) if what is not None else b"", self.text(self.value(by), 1), not limits)
+                         for kind, what, by, limits in a["replacing"]]
+                if a["converting"]:
+                    rules += [("ALL", bytes((p,)), bytes((q,)), not limits) for p, q in table.items()]
+                cells = self.symbolic.replaced(target, rules, target.raw(), bytes(changed))
+            self.put(target, bytes(changed), cells)
 
     def _limits(self, data: bytes, clauses: list[tuple[str, Any]]) -> tuple[int, int]:
         low, high = 0, len(data)

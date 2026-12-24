@@ -37,6 +37,7 @@ class Outcome:
     args: list[bytes]
     lines: set[tuple[str, int]] = field(default_factory=set)  # (program, line) executed
     stderr: str = ""
+    seen: list[bytes] = field(default_factory=list)  # storage shown to each EXEC
 
 
 def _run(command: list[str], cwd: Path, **options: Any) -> subprocess.CompletedProcess[bytes]:
@@ -45,7 +46,8 @@ def _run(command: list[str], cwd: Path, **options: Any) -> subprocess.CompletedP
 
 class Runner:
     def __init__(self, sources: list[Path], programs: list[Program], work: Path, copy_dirs: list[Path] = (), dialect: Dialect = IBM,
-                 shapes: dict[str, Any] | None = None, stubs: set[str] = frozenset(), fmt: str = "fixed"):
+                 shapes: dict[str, Any] | None = None, stubs: set[str] = frozenset(), fmt: str = "fixed",
+                 statements: list[Any] = ()):
         self.sources, self.programs, self.work = sources, programs, work
         self.copy_dirs, self.dialect, self.shapes = list(copy_dirs), dialect, shapes or {}
         self.stubs = sorted(stubs - KNOWN)
@@ -53,6 +55,9 @@ class Runner:
         self.bin = work / "bin"
         self.bin.mkdir(parents=True, exist_ok=True)
         self.loaders: dict[tuple[Any, ...], tuple[str, str]] = {}
+        self.statements = statements
+        self.online = any(x.verb == "EXEC" for x in statements)
+        self.where: list[tuple[str, int]] = []  # line of the translated main program -> original
 
     # -- building ----------------------------------------------------------
 
@@ -60,9 +65,16 @@ class Runner:
         std = "ibm" if self.dialect.name == "ibm" else "default"
         for source in self.sources:
             include = [x for d in self.copy_dirs for x in ("-I", str(d.resolve()))]
-            for name in self._names(source):
+            translated = self.online and source == self.sources[0]
+            if translated:
+                from .online import translate
+
+                text, self.where = translate(source, self.copy_dirs, self.programs[0], self.statements, self.fmt)
+                source = self.bin / (source.stem + ".cob")
+                source.write_text(text, encoding="latin-1")
+            for name in [self.programs[0].name] if translated else self._names(source):
                 command = ["cobc", "-m", "--save-temps", f"-std={std}", "-ftraceall", "-fcallfh=cobtest_fh", *include,
-                           *(["-free"] if self.fmt == "free" else []), "-o", f"{name}.so", str(source.resolve())]
+                           *(["-free"] if translated or self.fmt == "free" else []), "-o", f"{name}.so", str(source.resolve())]
                 done = _run(command, self.bin)
                 if done.returncode:
                     raise BuildError(done.stderr.decode("latin-1")[:2000])
@@ -92,9 +104,20 @@ class Runner:
     def universe(self, source: Path, name: str) -> set[int]:
         """Lines holding a statement, taken from the C code of cobc."""
         text = (self.bin / f"{source.stem}.c").read_text(encoding="latin-1")
+        out: set[int] = set()
+        if self.where and source == self.sources[0]:
+            for line in self._marks(text, source.stem):
+                file, original = self.where[line - 1]
+                if Path(file) == source:
+                    out.add(original)
+            return out
+        return self._marks(text, source.stem)
+
+    @staticmethod
+    def _marks(text: str, stem: str) -> set[int]:
         out = set()
         for line, verb, file in re.findall(r"/\* Line: (\d+)\s*: (.*?)\s*: (\S+) \*/", text):
-            if Path(file).stem.upper() == source.stem.upper() and verb.split()[0] not in ("Entry", "Section", "Exit", "Paragraph"):
+            if Path(file).stem.upper() == stem.upper() and verb.split()[0] not in ("Entry", "Section", "Exit", "Paragraph"):
                 out.add(int(line))
         return out
 
@@ -219,15 +242,21 @@ class Runner:
 
     # -- running -----------------------------------------------------------
 
-    def run(self, case: Case, timeout: float = 20, keep: Path | None = None) -> Outcome:
+    def run(self, case: Case, timeout: float = 20, keep: Path | None = None, execs: list[Any] = ()) -> Outcome:
         folder = keep or self.work / "run"
         shutil.rmtree(folder, ignore_errors=True)
         data, control = folder / "data", folder / "case"
         data.mkdir(parents=True)
         control.mkdir()
         for path, f in case.files.items():
-            if f.present:
+            if f.present and not self.online:
                 self._write_file(f, data / path, control / "spare")
+        for n, call in enumerate(execs, 1):
+            blob = b"%05d" % call.number + call.code.to_bytes(4, "little") + len(call.before).to_bytes(4, "little")
+            for shown, answer in zip(call.before, call.after):
+                blob += len(shown).to_bytes(4, "little") + (-1 if answer is None else len(answer)).to_bytes(4, "little", signed=True)
+                blob += answer or b""
+            (control / f"exec.{n}").write_bytes(blob)
         for k, value in enumerate(case.args):
             (control / f"arg.{k}").write_bytes(value)
         for (name, n, k), value in case.replies.items():
@@ -247,18 +276,27 @@ class Runner:
             ending = "loop"
         elif (control / "ending").exists():
             ending = "abend"
-            code = int((control / "ending").read_text().split()[1])
+            mark = (control / "ending").read_text().split()
+            ending, code = (mark[0], int(mark[1])) if len(mark) > 1 else (mark[0], 0)
         elif code < 0 or "libcob: error" in stderr or re.search(r"attempt to reference|caught signal|abnormal", stderr):
             ending = "fault"
         lines = stdout.split(b"\n")
         if lines and not lines[-1]:
             lines.pop()
         files = {}
-        for path in {*case.files, *self.shapes}:
+        for path in {*case.files, *self.shapes} if not self.online else ():
             f = case.files.get(path) or self._empty(path)
             files[path] = self._read_file(f, data / path, control / "spare")
         args = [(control / f"argout.{k}").read_bytes() if (control / f"argout.{k}").exists() else b"" for k in range(len(case.args))]
-        return Outcome(ending, code, lines, files, args, self._trace(control / "trace"), stderr)
+        seen = []
+        while (control / f"seen.{len(seen) + 1}").exists():
+            seen.append((control / f"seen.{len(seen) + 1}").read_bytes())
+        trace = self._trace(control / "trace")
+        if self.where:
+            name = self.programs[0].name
+            trace = {(p, line) for p, line in trace if p != name} | {
+                (p, self.where[line - 1][1]) for p, line in trace if p == name and Path(self.where[line - 1][0]) == self.sources[0]}
+        return Outcome(ending, code, lines, files, args, trace, stderr, seen)
 
     def _empty(self, path: str) -> FileInput:
         s = self.shapes[path]
@@ -278,8 +316,21 @@ class Runner:
 def compare(result: Any, outcome: Outcome, inputs: dict[str, FileInput]) -> list[str]:
     """Differences between our machine and GnuCOBOL, in plain words."""
     out = []
+    if result.execs or outcome.seen:
+        ours_seen = [b"".join(c.before) for c in result.execs]
+        for k in range(max(len(ours_seen), len(outcome.seen))):
+            a = ours_seen[k] if k < len(ours_seen) else None
+            b = outcome.seen[k] if k < len(outcome.seen) else None
+            if a != b:
+                command = result.execs[k].command if k < len(result.execs) else "none"
+                at = next((i for i in range(min(len(a or b""), len(b or b""))) if a[i] != b[i]), 0) if a and b else 0  # type: ignore[index]
+                out.append(f"EXEC {k + 1} ({command}) byte {at + 1}: ours {(a or b'')[max(0, at - 6):at + 24]!r}, "
+                           f"GnuCOBOL {(b or b'')[max(0, at - 6):at + 24]!r}")
+                break
+        if result.ending == outcome.ending == "normal":
+            return out
     if result.ending != outcome.ending:
-        out.append(f"ending: ours {result.ending} {result.detail}, GnuCOBOL {outcome.ending} {outcome.stderr.strip()[-200:]}")
+        out.append(f"ending: ours {result.ending} {result.detail}, GnuCOBOL {outcome.ending} {outcome.code} {outcome.stderr.strip()[-200:]}")
     elif result.ending != "fault" and result.code != outcome.code and result.ending != "loop":
         out.append(f"return code: ours {result.code}, GnuCOBOL {outcome.code}")
     if result.stdout != outcome.stdout:

@@ -1562,6 +1562,8 @@ class Parser:
             self.i = start
             self._sql(a)
             self.i = end
+        else:
+            raise self.unsupported(f"EXEC {a['kind']} is not supported")
 
     def _cics(self, a: dict[str, Any]) -> None:
         """``COMMAND option(value) option`` with COBOL values."""
@@ -1584,6 +1586,13 @@ class Parser:
                 words.append(name)
             options[name] = value
         a["command"], a["options"] = " ".join(words), options
+        screen = options.get("MAP")
+        if isinstance(screen, Str):  # the symbolic map is implied by its name
+            name = screen.value.strip()
+            if a["command"] == "RECEIVE MAP" and "INTO" not in options:
+                options["INTO"] = Ref(name + "I")
+            elif a["command"] == "SEND MAP" and "FROM" not in options and "MAPONLY" not in options:
+                options["FROM"] = Ref(name + "O")
 
     def _sql(self, a: dict[str, Any]) -> None:
         """Only the shape of a statement matters: what goes in, what comes

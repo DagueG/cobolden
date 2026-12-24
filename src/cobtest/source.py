@@ -22,7 +22,7 @@ _WORD_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012
 _DIGITS = frozenset("0123456789")
 # Paragraphs of the IDENTIFICATION DIVISION whose contents are free text.
 _COMMENT_ENTRIES = ("AUTHOR", "INSTALLATION", "DATE-WRITTEN", "DATE-COMPILED", "SECURITY", "REMARKS")
-_COPY_SUFFIXES = ("", ".cpy", ".CPY", ".cbl", ".CBL", ".cob", ".COB")
+_COPY_SUFFIXES = ("", ".cpy", ".CPY", ".cbl", ".CBL", ".cob", ".COB", ".dcl", ".DCL")
 
 
 # Members IBM ships with CICS and DB2, for programs that need them.

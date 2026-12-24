@@ -23,9 +23,12 @@ def call(m: Any, f: Func) -> Any:
     handler = TABLE.get(f.name)
     if handler is None:
         raise NotModelled(f"FUNCTION {f.name}")
-    result = handler(m, expand(m, f.args))
+    args = expand(m, f.args)
+    result = handler(m, args)
     if isinstance(result, bytes):
         result = temp(result)
+    if m.symbolic is not None:
+        result = m.symbolic.function(f.name, args, result)
     if f.refmod is not None:
         return m._refmod(result, f.refmod)
     return result

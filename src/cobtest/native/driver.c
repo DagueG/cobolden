@@ -152,6 +152,49 @@ int ILBOABN0(unsigned char *code) { abend(code ? (code[0] << 8 | code[1]) : 0); 
 int MVSWAIT(unsigned char *t) { (void)t; return 0; }
 int ILBOWAT0(unsigned char *t) { (void)t; return 0; }
 
+/* EXEC CICS and EXEC SQL. CASEDIR/exec.N holds the answer to the N-th one:
+ * its rank in the source (5 digits), then the code to return, the number of
+ * areas and, for each, its size and what to store there (-1: nothing).
+ * What the program showed goes to CASEDIR/seen.N. */
+int CTEXEC(unsigned char *id, unsigned char *a, unsigned char *b, unsigned char *c, unsigned char *d, unsigned char *e,
+           unsigned char *f, unsigned char *g, unsigned char *h, unsigned char *i, unsigned char *j, unsigned char *k,
+           unsigned char *l, unsigned char *m, unsigned char *n, unsigned char *o)
+{
+    unsigned char *p[15] = {a, b, c, d, e, f, g, h, i, j, k, l, m, n, o};
+    static int rank;
+    char name[64], path[4600], head[16];
+    unsigned char *data, *at;
+    int code, count, q, store;
+    size_t size;
+    FILE *out;
+    snprintf(name, sizeof name, "exec.%d", ++rank);
+    if (!(data = slurp(name, &size)) || memcmp(data, id, 5)) {
+        snprintf(head, sizeof head, "desync %.5s", (char *)id);
+        save("ending", head, strlen(head));
+        cob_stop_run(98);
+    }
+    snprintf(path, sizeof path, "%s/seen.%d", dir, rank);
+    out = fopen(path, "wb");
+    memcpy(&code, data + 5, 4);
+    memcpy(&count, data + 9, 4);
+    /* Areas may overlap: everything is shown before anything is stored. */
+    for (store = 0; store < 2; store++) {
+        at = data + 13;
+        for (q = 0; q < count && q < 15; q++) {
+            int width, answer;
+            memcpy(&width, at, 4);
+            memcpy(&answer, at + 4, 4);
+            at += 8;
+            if (!store && out) fwrite(p[q], 1, (size_t)width, out);
+            if (store && answer >= 0) memcpy(p[q], at, (size_t)answer);
+            if (answer >= 0) at += answer;
+        }
+    }
+    if (out) fclose(out);
+    free(data);
+    return code;
+}
+
 /* Programs that are called but not provided. STUBS is made by runner.py. */
 static int stub(const char *name, int count, unsigned char **p)
 {

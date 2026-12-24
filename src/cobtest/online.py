@@ -146,7 +146,7 @@ def emit(tokens: list[Token], program: Program, statements: list[Stmt]) -> tuple
     """Free format COBOL, and for each of its lines the original position."""
     from .parser import RESPONSES
 
-    execs = [s for s in statements if s.verb == "EXEC"]
+    execs = sorted((s for s in statements if s.verb == "EXEC"), key=lambda s: s.id)
     jumps = labels(statements)
     lines: list[str] = []
     where: list[tuple[str, int]] = []

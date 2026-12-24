@@ -11,10 +11,11 @@ from typing import Any, Callable
 import z3
 
 from . import values as V
-from .ast import Program, Ref, Stmt
+from .ast import FileEntry, Program, Ref, Stmt
 from .cases import Case, FileInput, Result
 from .concolic import Decision, Layer, traced
 from .files import Dataset, Disk, Handle
+from .online import labels
 from .layout import ALNUM, ALPHA, GROUP, IBM, NEDIT, NUM, Dialect, Item, Type
 from .machine import Fault, Machine, NotModelled, StepLimit, all_statements, default_bytes, temp
 
@@ -109,7 +110,14 @@ class Explorer:
         self.reached: dict[int, list[tuple[Case, Result]]] = defaultdict(list)
         self.hints: dict[tuple[Any, ...], Type] = {}
         self.max_steps = 200_000
+        execs = sorted((s for s in statements if s.verb == "EXEC"), key=lambda s: s.id)
+        self.exec_numbers = {s.id: k for k, s in enumerate(execs, 1)}
+        self.labels = [x.name for x in labels(statements)]
+        self.cics = any(s.a["kind"] == "CICS" for s in execs)
+        self.aid = 0
         self.shapes = self._shapes()
+        if self.cics:
+            self._online_shapes(execs)
         self.pool: list[Case] = []  # every case that was run, for mutation testing
 
     # -- the program's files -----------------------------------------------
@@ -165,6 +173,51 @@ class Explorer:
             self.linkage.append(root)
         return out
 
+    def _online_shapes(self, execs: list[Stmt]) -> None:
+        """Files named in EXEC CICS, and the communication area."""
+        layout = self.programs[0].layouts[self.dialect.name]
+        m = Machine(self.programs, self.dialect)
+        m.inst = m.instance(self.main)
+        m._initialise(m.inst)
+        for s in execs:
+            options = s.a.get("options") or {}
+            name = options.get("DATASET") or options.get("FILE")
+            area, key = options.get("INTO") or options.get("FROM"), options.get("RIDFLD")
+            if name is None or not isinstance(area, Ref) or key is None and s.a["command"] != "REWRITE":
+                continue
+            path = m.text(m.value(name)).decode("latin-1").strip()
+            item = layout.find(area)
+            if path in self.shapes or item is None or key is None or not path:
+                continue
+            fields = _elementary(item, -item.offset)
+            key_item = layout.find(key)
+            size = key_item.size
+            offset = _key_offset(fields, key_item)
+            entry = FileEntry(path, s.line, organization="INDEXED")
+            self.shapes[path] = Shape(path, entry, fields, item.size, item.size, ((offset, size),), (False,), True)
+        block = self.linkage[0]
+        self.aid = next(x.offset for x in block.children if x.name == "EIBAID")
+        self.calen = next(x for x in block.children if x.name == "EIBCALEN")
+        parts: list[Item] = []
+        for s in self.statements.values():
+            if s.verb == "MOVE" and isinstance(s.a["value"], Ref) and s.a["value"].name == self.linkage[1].name:
+                for ref in s.a["targets"]:
+                    item = layout.find(ref)
+                    if item is not None and item not in parts:
+                        parts.append(item)
+        self.area = parts
+
+    def first_online(self, aid: bytes, with_area: bool, records: int) -> Case:
+        from .cics import group_sample
+
+        case = self.first_files(records)
+        area = (b"".join(group_sample(x) for x in self.area) or b" " * min(self.linkage[1].size, 100)) if with_area else b""
+        block = bytearray(group_sample(self.linkage[0]))
+        block[self.aid : self.aid + 1] = aid
+        block[self.calen.offset : self.calen.offset + 2] = len(area).to_bytes(2, "big")
+        case.args = [bytes(block), area]
+        return case
+
     def record(self, shape: Shape, n: int) -> bytes:
         """A plausible record: valid numbers, keys numbered from 1."""
         data = bytearray(b" " * shape.high)
@@ -182,6 +235,15 @@ class Explorer:
         return bytes(data)
 
     def first_case(self, count: int) -> Case:
+        case = self.first_files(count)
+        for item in self.linkage:
+            data = bytearray(b" " * item.size)
+            for offset, size, t, _ in _elementary(item, -item.offset):
+                data[offset : offset + size] = plausible(t, size, 1, False)
+            case.args.append(bytes(data))
+        return case
+
+    def first_files(self, count: int) -> Case:
         case = Case()
         for path, shape in self.shapes.items():
             if shape.is_input:
@@ -189,12 +251,18 @@ class Explorer:
                               shape.low, shape.high)
                 f.tidy()
                 case.files[path] = f
-        for item in self.linkage:
-            data = bytearray(b" " * item.size)
-            for offset, size, t, _ in _elementary(item, -item.offset):
-                data[offset : offset + size] = plausible(t, size, 1, False)
-            case.args.append(bytes(data))
         return case
+
+    def online(self, m: Machine) -> Any:
+        """Attach CICS and DB2 when the program uses them."""
+        if not self.exec_numbers:
+            return None
+        from .cics import Online
+
+        m.labels = self.labels  # type: ignore[attr-defined]
+        hook = Online(m, self.exec_numbers)
+        m.exec_hook = hook
+        return hook
 
     # -- one run -----------------------------------------------------------
 
@@ -212,16 +280,25 @@ class Explorer:
                 records = list(zip(f.numbers, records))
             disk.files[path] = Dataset(f.organization, records, f.keys, f.duplicates, [], f.high, f.low)
         m.stdin = [traced(line, layer.input_cells(("stdin", n), line)) for n, line in enumerate(case.stdin)]
-        args = []
+        args: list[Any] = []
         for k, data in enumerate(case.args):
             f = temp(data)
-            f.block.shadow = layer.input_cells(("arg", k), data)
-            args.append(f)
+            if self.cics and k == 0:
+                at = self.aid
+                f.block.shadow = layer.input_cells(("arg", 0), data[at : at + 1], at)
+                f.block.shadow = {at: f.block.shadow[0]}
+                layer.typed({0: f.block.shadow[at]})
+            else:
+                f.block.shadow = layer.input_cells(("arg", k), data)
+                if self.cics:
+                    layer.typed(f.block.shadow)
+            args.append(f if data else None)
         calls: list[Any] = []
         m.calls = calls  # type: ignore[attr-defined]
         m.case = case  # type: ignore[attr-defined]
+        m.defaults = {}  # type: ignore[attr-defined]
         m.hooks = _Hooks(self.hooks, layer, case, calls)  # type: ignore[assignment]
-        m.exec_hook = self.exec_hook
+        online = self.online(m)
         ending, detail, code = "normal", "", 0
         try:
             code = m.run(self.main.name, args)
@@ -237,8 +314,11 @@ class Explorer:
                 m.stdout.append(m._line)
             m.close_all()
         self.report.runs += 1
-        result = Result(ending, detail, code, m.stdout, disk.files, [a.raw() for a in args], m.covered, m.branches, path=layer.path,
-                        events=layer.events, layer=layer, findings=layer.findings, calls=calls)
+        if online is not None:
+            detail = detail or online.ending
+        result = Result(ending, detail, code, m.stdout, disk.files, [a.raw() if a else b"" for a in args], m.covered, m.branches, path=layer.path,
+                        events=layer.events, layer=layer, findings=layer.findings, calls=calls,
+                        execs=online.log if online is not None else [], defaults=m.defaults)  # type: ignore[attr-defined]
         result.decided = {(d.site, d.way) for d in layer.path if d.kind != "pin"}
         for key, t in layer.hints.items():
             self.hints.setdefault((key[0][:2] if key[0][0] == "file" else key[0], key[1], key[2]), t)
@@ -258,10 +338,14 @@ class Explorer:
         self.deadline = started + self.seconds
         for seed in self.seeds:
             self.push(seed, 0)
-        first = self.first_case(1)
-        self.run(first)  # only to learn how the program reads its input
-        for count in (1, 2, 0):
-            self.push(self.first_case(count), 0)
+        if self.cics:
+            self.run(self.first_online(b"'", True, 1))
+            for area, count in ((True, 1), (False, 1), (True, 0), (True, 3)):
+                self.push(self.first_online(b"'", area, count), 0)
+        else:
+            self.run(self.first_case(1))  # only to learn how the program reads its input
+            for count in (1, 2, 0):
+                self.push(self.first_case(count), 0)
         idle = 0
         while time.time() < self.deadline and report.runs < self.max_runs:
             if report.branches >= report.all_branches and report.statements >= report.all_statements:
@@ -306,7 +390,16 @@ class Explorer:
         self._mutate(case, result, new)
         done = set()
         for i, d in enumerate(result.path):
-            if d.kind == "pin" or time.time() > self.deadline:
+            if time.time() > self.deadline:
+                break
+            if d.kind == "pin":
+                for name, formula in d.edges:
+                    if self.tried["index", d.site, name] < 1:
+                        self.tried["index", d.site, name] += 1
+                        solved = self.solve(case, result, i, formula)
+                        if solved is not None:
+                            solved.reason = f"line {d.stmt.line if d.stmt else 0}: {d.site[-1]} {name}"
+                            self.push(solved, 2)
                 continue
             target = (d.site, not d.way)
             if target in done:
@@ -479,7 +572,7 @@ class Explorer:
             elif shape is not None or wide:
                 v = z3.Int(name)
                 solver.add(v >= 0, v <= 255)
-            elif not name.startswith("status|"):
+            elif not name.startswith(("status|", "answer|")):
                 v = z3.Int(name)
                 solver.add(v >= 32, v <= 126)
         answer = solver.check()
@@ -507,6 +600,13 @@ class Explorer:
         edits: dict[tuple[Any, ...], dict[int, int]] = defaultdict(dict)
         for name, value in model.items():
             source, offset = result.layer.variables[name]
+            if source[0] == "answer":
+                if value == 0:
+                    other.faults.pop(source[1:], None)
+                if value != result.layer.current_values[name]:
+                    if value:
+                        other.faults[source[1:]] = str(value)
+                continue
             if source[0] == "status":
                 old = result.layer.current_values
                 key = source[1:]
@@ -525,7 +625,7 @@ class Explorer:
                 holder, index = other.args, source[1]
             else:
                 holder, index = other.replies, source[1:]
-                holder.setdefault(index, next(after[source[3]] for name, n, _, after in result.calls if (name, n) == source[1:3]))
+                holder.setdefault(index, result.defaults[index])
             data = bytearray(holder[index])
             for offset, value in bytes_.items():
                 data[offset] = value
@@ -623,6 +723,7 @@ class _Hooks:
                 after.append(b"")
                 continue
             data = self.case.replies.get((name, n, k), before[k])[: a.size].ljust(a.size)
+            m.defaults[name, n, k] = data  # type: ignore[attr-defined]
             m.put(a, data, self.layer.input_cells(("reply", name, n, k), data) if self.layer is not None else None)
             after.append(data)
         self.calls.append((name, n, before, after))
@@ -684,6 +785,17 @@ def _elementary(item: Item, base: int) -> list[tuple[int, int, Type, str]]:
         else:
             out.append((at + item.offset, item.size, item.type, item.name))
     return out
+
+
+def _key_offset(fields: list[tuple[int, int, Type, str]], key: Item) -> int:
+    """Where the key sits in the record: the field of the same size whose
+    name looks most like the key's, else the start."""
+    wanted = set(key.name.split("-"))
+    best = (0, 0)
+    for offset, size, _, name in fields:
+        if size == key.size:
+            best = max(best, (len(wanted & set(name.split("-"))), -offset))
+    return -best[1]
 
 
 def _detail(item: Item) -> int:
