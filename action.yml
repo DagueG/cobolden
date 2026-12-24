@@ -1,5 +1,5 @@
 name: cobolden
-description: Replay the recorded tests of a COBOL program and fail when its behaviour changed.
+description: Replay the recorded tests of a COBOL program and fail when a recorded result changed.
 inputs:
   program:
     description: COBOL source

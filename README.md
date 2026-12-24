@@ -4,7 +4,7 @@ Regression tests for COBOL programs, written by the machine.
 
 Give it a COBOL source. It searches for inputs that take every branch, runs them under
 GnuCOBOL and records what the program does. From then on you can change the program, or
-rewrite it in another language, and see at once what no longer behaves the same.
+rewrite it in another language, and see which of the recorded results no longer hold.
 
 No mainframe, no test data and no knowledge of the program are needed.
 
@@ -31,20 +31,26 @@ in three places. We put two of them there. The third was ours, and the tests fou
 
 ```console
 $ cobolden verify LATEFEE.tests.json java LateFee.java
+case-015 differs (line 98: PM-DAYS-LATE equal to 0)
+    LOANS record 3, LN-BALANCE: expected X'00000000000C', got X'00000000000D'
 case-016 differs (line 98: PM-DAYS-LATE just above 0)
-    LOANS record 2, LN-BALANCE: expected 5.00, got -999999995.00
+    LOANS record 3, LN-BALANCE: expected 5.00, got -999999995.00
 case-017 differs (line 118: WS-FEE >= 5)
     LOANS record 1, LN-BALANCE: expected -98750.97, got -98750.98
-    ...
+    LOANS record 1, LN-FEES: expected 1251.03, got 1251.02
+    NOTICES record 1, NT-FEE: expected ' 1,250.03', got ' 1,250.02'
 case-022 differs (line 107: PM-DAYS-LATE equal to 30, other PM-AMOUNT)
+    LOANS record 2, LN-BALANCE: expected -7679.55, got -7504.55
     LOANS record 2, LN-FEES: expected 98.22, got 273.22
-    ...
+    NOTICES record 1, NT-FEE: expected '    97.22', got '   272.22'
+20 of 24 tests give the COBOL result; 1 need a system failure and were skipped
 ```
 
 - `case-022`: `days < 30` where the COBOL says `<= 30`.
 - `case-017`: `HALF_EVEN` rounds 2.5 to 2, COBOL's `ROUNDED` gives 3.
 - `case-016`: a COBOL field drops the digits that do not fit after every statement.
-  `BigDecimal` keeps them until the record is written.
+  `BigDecimal` keeps them until the record is written. `case-015` is the same mistake: the sign of
+  a zero gives it away.
 
 These are the usual ways a rewrite goes wrong, so cobolden looks for them on purpose. It puts
 small mistakes into the program one at a time: a limit off by one, a rounding left out, a
@@ -129,6 +135,10 @@ It refuses Report Writer, the Communication Section and `SET ADDRESS OF` a point
 
 ## What it does not tell you
 
+**A green check does not prove that a change is harmless.** `check` replays the recorded inputs. It
+notices when an existing limit moves, but a rule you add, such as "nothing to pay after 365 days",
+passes when no recorded input meets it. Run `generate` again on the new version and compare.
+
 **The tests record what the program does, not what it should do.** If the program has a bug,
 the bug is in the expected results. That is what you want before a change or a rewrite, and it
 does not replace someone who knows the business.
@@ -163,6 +173,11 @@ GnuCOBOL disagree is dropped and reported, never published.
   this project does. It records the results of its own runtime, and its goal is branch coverage.
 - IBM researchers described the idea for watsonx Code Assistant for Z in
   [Automated Testing of COBOL to Java Transformation](https://arxiv.org/abs/2504.10548).
+- [RebirthProof](https://github.com/Rishith-17/RebirthProof),
+  [cobol-bridge](https://github.com/clarkejayden/cobol-bridge) and
+  [Proof-Carrying Modernization](https://github.com/tejasvi/proof-carrying-modernization) start from the
+  translation: they produce one, then test or prove it. This project does not translate. It works on
+  the COBOL as it is, CICS and SQL included, and checks a rewrite whoever wrote it.
 - [COBOL Check](https://github.com/openmainframeproject/cobol-check) and
   [Cobalto](https://github.com/abstracta/cobalto) run the tests that you write.
 
