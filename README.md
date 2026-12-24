@@ -292,6 +292,10 @@ GnuCOBOL disagree is dropped and reported, never published.
 ## Author
 
 [Daniel Guedj](https://github.com/DagueG), freelance AI and automation engineer in France.
+The code was written with [Claude Code](https://claude.com/product/claude-code), an AI coding agent. That is why the
+results are checked against GnuCOBOL and the NIST suite, and why the first runs are published next to
+the later ones.
+
 Questions and programs it gets wrong are welcome in the [issues](https://github.com/DagueG/cobolden/issues).
 
 ## License
