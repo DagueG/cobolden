@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gc
 import heapq
+import random
 import time
 from collections import OrderedDict, defaultdict, deque
 from dataclasses import dataclass, field
@@ -122,6 +123,8 @@ class Explorer:
         if self.cics:
             self._online_shapes(execs)
         self.pool: list[Case] = []  # every case that was run, for mutation testing
+        self.depth: dict[str, int] = {}  # case -> statements it runs
+        self.random = random.Random(1)
 
     # -- the program's files -----------------------------------------------
 
@@ -352,7 +355,7 @@ class Explorer:
             self.run(self.first_case(1))  # only to learn how the program reads its input
             for count in (1, 2, 0):
                 self.push(self.first_case(count), 0)
-        idle = quiet = 0
+        rounds = quiet = stale = best = 0
         spent = 0.0
         rota: deque[tuple[int, Any]] = deque()
         while time.time() < self.deadline and report.runs < self.max_runs:
@@ -361,9 +364,15 @@ class Explorer:
             if report.branches >= report.all_branches and report.statements >= report.all_statements:
                 break
             if not self.queue:
-                idle += 1
-                if idle > 400 or not self._goals():
+                if self._goals():
+                    continue
+                if stale >= 3:
                     break
+                before = len(report.branches)
+                stale = stale + 1 if before == best else 0
+                best = before
+                self._again_from_the_pool(rounds)
+                rounds += 1
                 continue
             if quiet >= 15 and spent < 0.35 * (time.time() - started):
                 # The easy flips no longer bring anything: chase the flags,
@@ -381,6 +390,7 @@ class Explorer:
                         break
                 spent += time.time() - began
                 quiet = 10
+                self._cross()
             _, _, case = heapq.heappop(self.queue)
             covered = len(report.branches)
             result = self.run(case)
@@ -388,6 +398,7 @@ class Explorer:
             new = self._keep(case, result)
             quiet = 0 if len(report.branches) > covered else quiet + 1
             self.pool.append(case)
+            self.depth[case.digest()] = len(result.covered)
             self._expand(case, result, new)
         gc.unfreeze()
         self._minimise()
@@ -425,8 +436,9 @@ class Explorer:
         report = self.report
         for sid in {sid for sid, _ in result.branches}:
             bucket = self.reached[sid]
-            if len(bucket) < 6:
-                bucket.append(case)
+            if len(bucket) >= 10:
+                del bucket[5]  # the first five and the last five
+            bucket.append(case)
         for key, marks in result.layer.blame.items():
             # The steps count too: one paragraph may check many fields, and
             # getting further with the same complaint is progress.
@@ -496,7 +508,10 @@ class Explorer:
                     self.tried[key] += 1
                     if not near:
                         self.tried["far", sid, way] += 1
-                    solved = self.solve(case, result, i)
+                    relax = near and self.tried["relaxed", sid, way] < 12
+                    solved = self.solve(case, result, i, relax=relax)
+                    if relax:
+                        self.tried["relaxed", sid, way] += 1
                     if solved is not None:
                         before = len(self.queue)
                         self.push(solved, 2 if near else 4)
@@ -602,10 +617,43 @@ class Explorer:
                 other.reason = f"record removed from {path}"
                 self.push(other, 1)
 
-    def _grow(self) -> None:
+    def _cross(self) -> None:
+        """An online task depends on the key, the screen and what the last
+        task left. Runs that differ in one of them are worth mixing."""
+        kept = [c for c, _ in self.report.kept if c.args and c.args[0]]
+        if not self.cics or len(kept) < 3:
+            return
+        for _ in range(3):
+            a, b, c = self.random.sample(kept, 3)
+            other = a.copy()
+            block = bytearray(other.args[0])
+            block[self.aid] = b.args[0][self.aid]
+            other.args[0] = bytes(block)
+            for key, data in c.replies.items():
+                if key[0] == "SCREEN":
+                    other.replies[key] = data
+            other.reason = "a mix of other tests"
+            self.push(other, 0)
+
+    def _again_from_the_pool(self, rounds: int) -> None:
+        """Nothing left to try: forget what was tried and start over from
+        other runs, those that went furthest first."""
+        self.tried.clear()
+        order = sorted(self.pool, key=lambda c: -self.depth.get(c.digest(), 0))
+        picked = order[rounds * 4 : rounds * 4 + 4] + self.random.sample(self.pool, min(4, len(self.pool)))
+        for case in picked:
+            if time.time() > self.deadline:
+                break
+            result = self.again(case)
+            self._mutate(case, result, True)
+            for sid in {sid for sid, _ in result.branches}:
+                self.reached[sid].append(case)
+        self._grow(picked[:3])
+
+    def _grow(self, cases: list[Case] | None = None) -> None:
         """Long files, for page breaks, totals and tables that fill up."""
-        richest = sorted(self.report.kept, key=lambda x: -len(x[1].covered))[:3]
-        for case, _ in richest:
+        richest = cases or [c for c, _ in sorted(self.report.kept, key=lambda x: -len(x[1].covered))[:3]]
+        for case in richest:
             for path, f in case.files.items():
                 shape = self.shapes.get(path)
                 if shape is None or not f.records or not f.present:
@@ -634,7 +682,7 @@ class Explorer:
 
     # -- solving -----------------------------------------------------------
 
-    def solve(self, case: Case, result: Result, i: int, target: Any = None) -> Case | None:
+    def solve(self, case: Case, result: Result, i: int, target: Any = None, relax: bool = False) -> Case | None:
         """A case that follows the path up to step i and turns there."""
         layer: Layer = result.layer
         if target is None:
@@ -647,9 +695,29 @@ class Explorer:
             if model is not None:
                 self.report.solved += 1
                 return self._apply(case, result, model, result.path[i])
+        # Some earlier turns forbid this one: "up to 5 days" was taken, and
+        # "over 30" is wanted. Give those up and see where the run goes.
+        # That is a gamble, so once or twice for each turn.
+        d = result.path[i]
+        if not relax:
+            if d.kind != "branch" or (d.site, not d.way) in self.report.decided or self.tried["relax", d.site, d.way] >= 2:
+                return None
+            self.tried["relax", d.site, d.way] += 1
+        for _ in range(3):
+            core: list[int] = []
+            model = self._check(layer, target, loose, False, core)
+            if model is not None:
+                self.report.solved += 1
+                return self._apply(case, result, model, result.path[i])
+            if not core:
+                break
+            dropped = set(core)
+            loose = [c for c in loose if id(c) not in dropped]
         return None
 
-    def _check(self, layer: Layer, target: Any, constraints: list[Any], wide: bool) -> dict[str, int] | None:
+    def _check(self, layer: Layer, target: Any, constraints: list[Any], wide: bool, core: list[int] | None = None) -> dict[str, int] | None:
+        """Values that satisfy target and constraints. When there are none and
+        ``core`` is given, it receives the constraints that clash."""
         needed = set(target.names())
         pool = [(c, c.names()) for c in (*constraints, *layer.definitions)]
         chosen = []
@@ -670,7 +738,17 @@ class Explorer:
         solver.set("timeout", 1500)
         memo = layer.memo
         solver.add(terms.to_z3(target, memo))
-        solver.add([terms.to_z3(c, memo) for c in chosen])
+        marks: dict[str, Any] = {}
+        if core is None:
+            solver.add([terms.to_z3(c, memo) for c in chosen])
+        else:
+            mine = {id(c) for c in constraints}
+            for n, c in enumerate(chosen):
+                if id(c) in mine:
+                    marks[f"?{n}"] = c
+                    solver.assert_and_track(terms.to_z3(c, memo), f"?{n}")
+                else:
+                    solver.add(terms.to_z3(c, memo))
         for name in needed:
             if name.startswith("!"):
                 continue
@@ -687,6 +765,8 @@ class Explorer:
         if answer != z3.sat:
             if answer == z3.unsat:
                 self.report.unsat += 1
+                if core is not None:
+                    core += [id(marks[str(x)]) for x in solver.unsat_core()]
             else:
                 self.report.unknown += 1
             return None
@@ -752,6 +832,8 @@ class Explorer:
                     other.files[path].present = True
             else:
                 other.faults[key] = status
+                if s is not None:
+                    other.reason = f"line {s.line}: the {ORDINAL.get(n, f'{n}th')} {verb} of {path} answers {status}"
         for f in other.files.values():
             f.tidy()
         return other
@@ -777,7 +859,7 @@ class Explorer:
                     solved = self.solve(case, result, i, formula)
                     if solved is not None:
                         done.add(key)
-                        solved.reason = f"line {d.stmt.line if d.stmt else 0}: {name} to the limit"
+                        solved.reason = explain_edge(d, name)
                         out.append(solved)
         return out
 
@@ -867,14 +949,28 @@ SYSTEM = {"CEE3ABD": _abend, "ILBOABN0": _abend, "MVSWAIT": _nothing, "ILBOWAT0"
 OPPOSITE = {"=": "<>", "<>": "=", "<": ">=", ">=": "<", ">": "<=", "<=": ">"}
 
 
+def operand_text(x: Any) -> str:
+    return "a value" if x is None else f'"{x[1]}"' if isinstance(x, tuple) else str(x)
+
+
+def explain_edge(d: Decision, name: str) -> str:
+    kind, *rest = d.site[1:]
+    where = f"line {d.stmt.line if d.stmt else 0}: "
+    if kind not in ("rel", "cond"):
+        return where + f"{operand_text(rest[-1])} {name}"
+    left, right = (rest[1], rest[2]) if kind == "rel" else (rest[0], rest[2] if rest[2] is not None and name.endswith("high") else rest[1])
+    return where + f"{operand_text(left)} {'equal to' if name.startswith('equal') else 'just ' + name.split()[0]} {operand_text(right)}"
+
+
+ORDINAL = {1: "1st", 2: "2nd", 3: "3rd"}
+
+
 def explain(d: Decision) -> str:
     """What a case is after, once decision ``d`` is turned round."""
     kind, *rest = d.site[1:]
     now = not d.way
 
-    def text(x: Any) -> str:
-        return "a value" if x is None else x if isinstance(x, str) and x.replace("-", "").isalnum() and not x.isdigit() else repr(x)
-
+    text = operand_text
     if kind == "rel":
         op, left, right = rest
         return f"{text(left)} {op if now else OPPOSITE[op]} {text(right)}"

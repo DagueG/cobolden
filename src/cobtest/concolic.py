@@ -702,6 +702,40 @@ class Layer:
                 out[k] = cell
         return out
 
+    def counted(self, f: Field, rules: list[Any], counts: list[V.Number]) -> list[V.Number]:
+        """INSPECT TALLYING of single characters. ``rules`` holds (kind,
+        text, from, to); the first rule that fits a character counts it."""
+        cells = self.cells(f)
+        alone = len(rules) == 1
+        if not cells or any(len(text) != (kind != "CHARACTERS") or kind == "TRAILING" or kind == "LEADING" and not alone for kind, text, *_ in rules):
+            return counts
+        raw = f.raw()
+        parts: list[list[Any]] = [[] for _ in rules]
+        led: list[Any] = []
+        for k, c in enumerate(raw):
+            value = self.byte_formula(cells[k]) if k in cells else c
+            if value is None:
+                value = c
+            before: list[Any] = []
+            for (kind, text, low, high), part in zip(rules, parts):
+                if not low <= k < high:
+                    continue
+                fits = True if kind == "CHARACTERS" else value == text[0]
+                if kind == "LEADING":
+                    led.append(fits)
+                    fits = False if any(x is False for x in led) else z3.And([x for x in led if x is not True] or [True])
+                earlier = [x for x in before if x is not False]
+                clear = False if any(x is True for x in earlier) else z3.And([*map(z3.Not, earlier), fits]) if earlier else fits
+                if fits is False or clear is False:
+                    continue
+                part.append(z3.If(clear, INT(1), INT(0)))
+                before.append(fits)
+        out: list[V.Number] = []
+        for number, part in zip(counts, parts):
+            total = z3.Sum(part) if part else 0
+            out.append(number if isinstance(total, int) else Sym(number, total))
+        return out
+
     def function(self, name: str, args: list[Any], result: Any) -> Any:
         """Formula of an intrinsic function, for those met in validations."""
         if not args or type(args[0]) is not Field:
@@ -777,7 +811,7 @@ class Layer:
             x, y = self.compare(">=", subject, low), self.compare("<=", subject, high)
             formula = z3.And(x, y) if x is not None and y is not None else None
         if formula is not None:
-            edges = () if high is None else (*self._edges(">=", subject, low), *self._edges("<=", subject, high))
+            edges = () if high is None else (*self._edges(">=", subject, low), *((n + " high", x) for n, x in self._edges("<=", subject, high)))
             self.decide(formula, ("cond", _operand(subject), _operand(low), _operand(high)), result, edges=edges)
 
     def _edges(self, op: str, left: Any, right: Any) -> tuple[tuple[str, Any], ...]:
@@ -999,11 +1033,11 @@ def _name(cell: Any) -> Any:
 def _operand(v: Any) -> Any:
     """A stable description of an operand, to recognise a decision later."""
     if type(v) is Field:
-        return v.item.name if v.item is not None else f"{v.block.name}+{v.off}:{v.size}"
+        return v.label or (v.item.name if v.item is not None else f"{v.block.name}+{v.off}:{v.size}")
     if type(v) is Num:
         return v.text
     if type(v) is Str:
-        return v.value
+        return "literal", v.value
     if type(v) is Fig:
         return v.name
     return None

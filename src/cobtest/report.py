@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .suite import Project, get
+from .suite import Project, get, number_text
 
 KEYS = {"'": "Enter", "_": "Clear", "%": "PA1", ">": "PA2", ",": "PA3", ":": "PF10", "#": "PF11", "@": "PF12",
         **{str(n): f"PF{n}" for n in range(1, 10)}, **{c: f"PF{n}" for n, c in enumerate("ABCDEFGHI", 13)}, "[": "PF22", ".": "PF23", "<": "PF24"}
@@ -32,12 +32,13 @@ def fields(data: bytes, layout: list[Any], important: set[str], prefix: str, ski
     if not layout:
         return [["whole record", readable(data), True]]
     out = []
-    for offset, size, name in layout:
+    for offset, size, name, numeric in layout:
         value = data[offset : offset + size]
         if skip_empty and not value.strip(b"\0 "):
             continue
         matters = f"{prefix}.{name}" in important
-        out.append([name, readable(value), matters])
+        text = number_text(value, numeric) if numeric and len(value) == size else None
+        out.append([name, text or readable(value), matters])
     return out
 
 
@@ -90,7 +91,7 @@ def describe(row: dict[str, Any], suite: dict[str, Any]) -> dict[str, Any]:
         if records is None or records == old:
             continue
         changed = [r for r in records if old is None or r not in old]
-        then.append([f"{name}: {len(records)} records" + (f", {len(changed)} new or changed" if old else " written"), []])
+        then.append([f"{name}: {len(records)} record{'' if len(records) == 1 else 's'}" + (f", {len(changed)} new or changed" if old else " written"), []])
         for r in changed[:4]:
             was = None
             if old and before and before["keys"]:
@@ -133,6 +134,8 @@ def write_report(suite: dict[str, Any], project: Project, path: Path) -> None:
     for x in suite["findings"]:
         notes.setdefault(x["line"], []).insert(0, "! " + x["text"])
     data = {
+        "start": next((n for n, line in enumerate(source) if "PROCEDURE DIVISION" in " ".join(line.upper().split())
+                       and line[6:7] not in ("*", "/")), 0),
         "source": [line.expandtabs(8).rstrip()[:100] for line in source], "missed": c["missed_lines"], "notes": notes,
         "cases": [describe(r, suite) for r in suite["cases"]],
     }
@@ -167,6 +170,7 @@ header p{margin:0;color:var(--ink);max-width:38rem}
 .legend{display:flex;flex-wrap:wrap;gap:.35rem 1.4rem;margin-top:1rem;font-size:.875rem;color:var(--soft)}
 .legend i{display:inline-block;width:2.2rem;height:.95em;vertical-align:-.12em;margin-right:.45rem;border:1px solid var(--rule)}
 ol{list-style:none;margin:0;padding:0 0 3rem;font:13px/20px "IBM Plex Mono",Menlo,Consolas,monospace;overflow-x:auto}
+[hidden]{display:none!important}
 li{display:flex;white-space:pre;min-width:max-content;border-left:4px solid transparent}
 li b{font-weight:400;width:3.4rem;padding-right:.8rem;text-align:right;color:var(--soft);flex:none;user-select:none}
 li.hit{background:var(--bar)}li.on{background:var(--bar-strong)}
@@ -179,6 +183,7 @@ aside h2{font-size:1.15rem;font-weight:600;margin:0 0 .3rem}aside>p{margin:0 0 1
 button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 .case{display:grid;grid-template-columns:4.6rem 1fr;gap:.2rem .6rem;width:100%;padding:.5rem 0;border-top:1px solid var(--rule);font-size:.9375rem;line-height:1.4}
 .case span:first-child{color:var(--pen);font-variant-numeric:tabular-nums}.case:hover span:first-child{text-decoration:underline}
+.above{color:var(--pen);margin:0 1.5rem 1rem}.above:hover{text-decoration:underline}
 .back{color:var(--pen);margin-bottom:1rem}.back:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--pen);outline-offset:2px}
 h3{font-size:1rem;font-weight:600;margin:1.4rem 0 .2rem}
@@ -193,7 +198,7 @@ details{margin-top:.2rem}summary{color:var(--pen);font-size:.875rem;cursor:point
 </style></head><body>
 <main><header><h1>{{title}}</h1><p>{{facts}}</p>
 <div class="legend"><span><i style="background:var(--bar)"></i>run by a test</span><span><i style="background:var(--paper)"></i>no statement</span><span style="color:var(--pencil)">red text: never run</span></div></header>
-<ol id="listing"></ol></main>
+<button class="above" id="above"></button><ol id="listing"></ol></main>
 <aside id="side" aria-live="polite"></aside>
 <script id="data" type="application/json">{{data}}</script>
 <script>
@@ -207,6 +212,9 @@ const rows=D.source.map((text,i)=>{const n=i+1,li=el('li');li.append(el('b','',n
  if(note)li.classList.add(note[0].startsWith('! ')?'alert':'noted');
  if(by.has(n)||missed.has(n)||note){li.classList.add('can');li.tabIndex=0;li.onclick=()=>line(n);li.onkeydown=e=>{if(e.key==='Enter')line(n)}}
  list.append(li);return li});
+const above=document.getElementById('above');let folded=D.start>1;
+const fold=()=>{for(let i=0;i<D.start;i++)rows[i].hidden=folded;above.hidden=D.start<2;above.textContent=(folded?'Show':'Hide')+' the '+D.start+' lines before the procedure division'};
+above.onclick=()=>{folded=!folded;fold()};fold();
 let picked;const clear=()=>{rows.forEach(r=>r.classList.remove('on'));if(picked)picked.classList.remove('picked');picked=null};
 const item=c=>{const b=el('button','case');b.append(el('span','',c.name),el('span','',c.reason));b.onclick=()=>show(c);return b};
 const back=()=>{const b=el('button','back','All tests');b.onclick=home;return b};

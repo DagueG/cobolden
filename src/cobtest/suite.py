@@ -14,7 +14,8 @@ from .ast import Program, Ref, Str
 from .cases import Case, FileInput
 from .cics import Call
 from .explorer import Explorer, _elementary, plausible, program_statements
-from .layout import GNU, IBM, Item
+from . import values as V
+from .layout import GNU, IBM, NUM, Item, Type
 from .mutants import Bench, Score, score, strengthen
 from .parser import ParseError, parse_file
 from .runner import KNOWN, Outcome, Runner, compare
@@ -270,6 +271,7 @@ def generate(project: Project, work: Path, seconds: float = 60, strong: bool = T
     runner.build()
     seen: set[int] = set()
     ways: set[tuple[int, Any]] = set()
+    shown: dict[Any, str] = {}  # finding -> test that exhibits it
     rows, disagreements = [], []
     main = project.programs[0].name
     for c in cases:
@@ -281,6 +283,8 @@ def generate(project: Project, work: Path, seconds: float = 60, strong: bool = T
             continue
         seen |= {line for name, line in theirs.lines if name == main}
         ways |= ours.branches
+        for key in ours.findings:
+            shown.setdefault(key, c.name)
         row = {**case_to_json(c), "expected": outcome_to_json(theirs), "matters": matters(ex, ours),
                "lines": ranges({line for name, line in theirs.lines if name == main})}
         if ours.execs:
@@ -297,14 +301,33 @@ def generate(project: Project, work: Path, seconds: float = 60, strong: bool = T
                      "branches": len(report.all_branches), "branches_hit": len(ways & report.all_branches), "missing": missing},
         "mutants": {"total": tested, "caught": tested - len(result.survivors),
                     "survivors": [{"line": m.stmt.line, "verb": m.stmt.verb, "what": m.what} for m in result.survivors]} if strong else None,
-        "findings": [{"kind": k[0], "line": ex.statements[k[1]].line, "text": text, "case": next(
-            (r["name"] for r in rows if r["reason"] == c.reason), "")} for k, (text, c) in report.findings.items()],
-        "layouts": {**{name: [[o, s, n or "FILLER"] for o, s, _, n in shape.fields] for name, shape in sorted(ex.shapes.items())},
+        "findings": [{"kind": k[0], "line": ex.statements[k[1]].line, "text": text, "case": shown.get(k, "")} for k, (text, _) in report.findings.items()],
+        "layouts": {**{name: [[o, s, n or "FILLER", picture(t)] for o, s, t, n in shape.fields] for name, shape in sorted(ex.shapes.items())},
                     **online_layouts(ex)},
         "aid": ex.aid,
         "files": {name: [shape.entry.organization, shape.low, shape.high] for name, shape in sorted(ex.shapes.items())},
         "stubs": project.unknown, "cases": rows, "disagreements": disagreements,
     }
+
+
+def picture(t: Type) -> list[Any]:
+    """What it takes to read a number back; empty for anything else."""
+    return [t.usage, t.digits, t.scale, t.signed, t.sign_leading, t.sign_separate] if t.kind == NUM else []
+
+
+def number_text(data: bytes, numeric: list[Any]) -> str | None:
+    """1234.50 for the bytes of a numeric field, None if they hold no number."""
+    usage, digits, scale, signed, leading, separate = numeric
+    t = Type(NUM, usage, digits, scale, signed, leading, separate)
+    if usage not in ("DISPLAY", "COMP-3", "COMP", "COMP-5") or not V.valid(data, t):
+        return None
+    value, scale = V.read_number(data, t)
+    text = str(abs(value)).rjust(max(scale, 0) + 1, "0")
+    if scale > 0:
+        text = text[:-scale] + "." + text[-scale:]
+    elif scale < 0:
+        text += "0" * -scale
+    return ("-" if value < 0 else "") + text
 
 
 def ranges(lines: set[int]) -> list[Any]:
@@ -325,14 +348,14 @@ def online_layouts(ex: Explorer) -> dict[str, list[Any]]:
     out: dict[str, list[Any]] = {"COMMAREA": []}
     at = 0
     for item in ex.area:
-        out["COMMAREA"] += [[at + o, s, n or "FILLER"] for o, s, _, n in _elementary(item, -item.offset)]
+        out["COMMAREA"] += [[at + o, s, n or "FILLER", picture(t)] for o, s, t, n in _elementary(item, -item.offset)]
         at += item.size
     layout = ex.programs[0].layouts[ex.dialect.name]
     for s in ex.statements.values():
         if s.verb == "EXEC" and s.a["command"] == "RECEIVE MAP" and "SCREEN" not in out:
             item = layout.find(s.a["options"]["INTO"])
             if item is not None:
-                out["SCREEN"] = [[o, z, n or "FILLER"] for o, z, _, n in _elementary(item, -item.offset)]
+                out["SCREEN"] = [[o, z, n or "FILLER", picture(t)] for o, z, t, n in _elementary(item, -item.offset)]
     return out
 
 
@@ -403,11 +426,11 @@ def check(project: Project, suite: dict[str, Any], work: Path, say: Say = lambda
     return out
 
 
-def field_at(layout: list[Any], offset: int) -> tuple[str, int, int]:
-    for o, s, name in layout:
+def field_at(layout: list[Any], offset: int) -> tuple[str, int, int, list[Any]]:
+    for o, s, name, numeric in layout:
         if o <= offset < o + s:
-            return name, o, s
-    return f"byte {offset + 1}", offset, 1
+            return name, o, s, numeric
+    return f"byte {offset + 1}", offset, 1, []
 
 
 def show(data: bytes) -> str:
@@ -429,8 +452,12 @@ def record_differences(name: str, layout: list[Any], expected: list[bytes] | Non
             if a[k : k + 1] == b[k : k + 1]:
                 k += 1
                 continue
-            label, start, size = field_at(layout, k)
-            out.append(f"{name} record {n}, {label}: expected {show(a[start : start + size])}, got {show(b[start : start + size])}")
+            label, start, size, numeric = field_at(layout, k)
+            old, new = a[start : start + size], b[start : start + size]
+            texts = [number_text(x, numeric) if numeric and len(x) == size else None for x in (old, new)]
+            if texts[0] == texts[1]:
+                texts = [None, None]  # same number, other bytes
+            out.append(f"{name} record {n}, {label}: expected {texts[0] or show(old)}, got {texts[1] or show(new)}")
             k = start + size
     return out
 
@@ -474,7 +501,7 @@ def _area_field(project: Project | None, call: Call, name: str, offset: int) -> 
             if s.verb == "EXEC" and f"{s.a['kind']} {s.a['command']}" == call.command and isinstance((s.a.get("options") or {}).get(name), Ref):
                 item: Item | None = layout.find(s.a["options"][name]) if layout is not None else None
                 if item is not None:
-                    return field_at([[o, z, n] for o, z, _, n in _elementary(item, -item.offset)], offset)[0]
+                    return field_at([[o, z, n, []] for o, z, _, n in _elementary(item, -item.offset)], offset)[0]
     return f"{name} byte {offset + 1}"
 
 

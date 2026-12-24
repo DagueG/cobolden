@@ -74,6 +74,7 @@ class Field:
     size: int
     type: Type
     item: Item | None = None
+    label: str = ""  # for a part of a field
 
     def raw(self) -> bytes:
         return bytes(self.block.data[self.off : self.off + self.size])
@@ -517,7 +518,8 @@ class Machine:
             if length < 1 or at < 0 or at + length > len(f.block.data):
                 raise Fault("refmod", message, self.stmt)
             self.warn("refmod", message)
-        return Field(f.block, f.off + start - 1, length, TEXT, None)
+        whole = f.item.label() if f.item else f.label
+        return Field(f.block, f.off + start - 1, length, TEXT, None, f"{whole}({start}:{length})" if whole else "")
 
     def warn(self, kind: str, message: str) -> None:
         if self.symbolic is not None:
@@ -1597,7 +1599,7 @@ class Machine:
         else:
             data = bytearray(target.raw() if type(target) is Field else self.text(target))
         if a["tallying"]:
-            self._tally(a["tallying"], bytes(data))
+            self._tally(a["tallying"], bytes(data), target)
         changed = bytearray(data)
         if a["replacing"]:
             self._replace(a["replacing"], changed)
@@ -1641,7 +1643,7 @@ class Machine:
                 high = k if k >= 0 else high
         return low, max(low, high)
 
-    def _tally(self, groups: list[Any], data: bytes) -> None:
+    def _tally(self, groups: list[Any], data: bytes, target: Any = None) -> None:
         rules = []
         for counter, clauses in groups:
             for kind, what, limits in clauses:
@@ -1673,10 +1675,13 @@ class Machine:
                     step = len(text)
                     break
             k += step
-        for counter, *_, count in rules:
-            if count:
+        counts: list[Any] = [(count, 0) for *_, count in rules]
+        if self.symbolic is not None and type(target) is Field:
+            counts = self.symbolic.counted(target, [r[1:5] for r in rules], counts)
+        for (counter, *_), count in zip(rules, counts):
+            if count[0] or type(count) is not tuple:
                 f = self.field(counter)
-                self.store(self.ops.add(self.field_number(f), (count, 0)), f, False, False)
+                self.store(self.ops.add(self.field_number(f), count), f, False, False)
 
     def _replace(self, clauses: list[Any], data: bytearray) -> None:
         original = bytes(data)
