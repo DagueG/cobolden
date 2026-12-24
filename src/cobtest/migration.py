@@ -1,0 +1,108 @@
+"""Checks a translation of a COBOL program, whatever its language.
+
+The translation is run in a folder that holds the input files under their
+COBOL names, as plain records one after the other: indexed and relative files
+are given in key order. Standard input, exit code and printed lines are the
+same as the original's. Whatever files it leaves are compared field by field.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Any
+
+from .runner import Outcome
+from .suite import Failure, case_from_json, outcome_from_json, record_differences, show
+
+NOW = "2026-12-24T10:30:15"
+
+
+def flat(records: list[bytes], low: int, high: int, organization: str) -> bytes:
+    if organization == "LINE SEQUENTIAL":
+        return b"".join(r.rstrip(b" ") + b"\n" for r in records)
+    if low != high and organization == "SEQUENTIAL":
+        return b"".join(len(r).to_bytes(2, "big") + b"\0\0" + r for r in records)
+    return b"".join(r.ljust(high) for r in records)
+
+
+def unflat(data: bytes, low: int, high: int, organization: str) -> list[bytes]:
+    if organization == "LINE SEQUENTIAL":
+        return data.split(b"\n")[:-1]
+    if low != high and organization == "SEQUENTIAL":
+        out, k = [], 0
+        while k + 4 <= len(data):
+            size = int.from_bytes(data[k : k + 2], "big")
+            out.append(data[k + 4 : k + 4 + size])
+            k += 4 + size
+        return out
+    return [data[k : k + high] for k in range(0, len(data), high or 1)]
+
+
+def runnable(row: dict[str, Any]) -> bool:
+    """A translation cannot be made to suffer a disk failure, and online
+    programs have no command line."""
+    return not (row.get("faults") or row.get("replies") or row.get("execs")) and row["expected"]["ending"] in ("normal", "abend")
+
+
+def verify(suite: dict[str, Any], command: list[str], work: Path, timeout: float = 20) -> tuple[list[Failure], int, int]:
+    """(failures, skipped, ran)"""
+    failures: list[Failure] = []
+    skipped = ran = 0
+    command = [str(Path(x).resolve()) if Path(x).is_file() else x for x in command]
+    for row in suite["cases"]:
+        if not runnable(row):
+            skipped += 1
+            continue
+        ran += 1
+        case, expected = case_from_json(row), outcome_from_json(row["expected"])
+        folder = work / "translation"
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir(parents=True)
+        for name, f in case.files.items():
+            if f.present:
+                (folder / name).write_bytes(flat(f.records, f.low, f.high, f.organization))
+        env = {**os.environ, "COBTEST_NOW": NOW}
+        for k, value in enumerate(case.args, 1):
+            env[f"COBTEST_ARG{k}"] = value.hex()
+        try:
+            done = subprocess.run(command, cwd=folder, env=env, capture_output=True, timeout=timeout,
+                                  input=b"".join(x + b"\n" for x in case.stdin))
+            problems = _compare(expected, done, folder, suite, case)
+        except subprocess.TimeoutExpired:
+            problems = [f"still running after {timeout:g} seconds"]
+        if problems:
+            failures.append(Failure(case.name, case.reason, problems))
+    return failures, skipped, ran
+
+
+def _compare(expected: Outcome, done: subprocess.CompletedProcess[bytes], folder: Path, suite: dict[str, Any], case: Any) -> list[str]:
+    out = []
+    if expected.ending == "abend":
+        if done.returncode == 0:
+            out.append(f"ends normally, the original abends with code {expected.code}")
+    elif done.returncode != expected.code:
+        error = done.stderr.decode("utf-8", "replace").strip().splitlines()
+        out.append(f"exit code {done.returncode}, expected {expected.code}" + (f" ({error[-1][:200]})" if error else ""))
+    lines = [x.rstrip() for x in done.stdout.split(b"\n")]
+    while lines and not lines[-1]:
+        lines.pop()
+    wanted = [x.rstrip() for x in expected.stdout]
+    while wanted and not wanted[-1]:
+        wanted.pop()
+    if lines != wanted:
+        n = next((k for k, (a, b) in enumerate(zip(wanted, lines)) if a != b), min(len(lines), len(wanted)))
+        out.append(f"output line {n + 1}: expected {show(wanted[n]) if n < len(wanted) else 'nothing'}, "
+                   f"got {show(lines[n]) if n < len(lines) else 'nothing'}")
+    for name, records in expected.files.items():
+        f = case.files.get(name)
+        info = suite.get("files", {}).get(name)
+        organization, low, high = (f.organization, f.low, f.high) if f else (info or ["SEQUENTIAL", 0, len(records[0]) if records else 1])
+        path = folder / name
+        got = unflat(path.read_bytes(), low, high, organization) if path.exists() else None
+        if records is None and got is None or (records == [] and got is None):
+            continue
+        out += record_differences(name, suite["layouts"].get(name, []), records, got)
+    return out

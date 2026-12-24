@@ -7,6 +7,7 @@ a CALL to a routine that replays the recorded answers of the test case.
 
 from __future__ import annotations
 
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,12 @@ from .ast import AddressOf, Bin, Func, LengthOf, Neg, Num, Program, Ref, Stmt, S
 from .source import DOT, NUM, OP, PSEUDO, STR, WORD, Preprocessor, Token
 
 LEAVE_CODE = 99  # RETURN-CODE of the replay routine when the task ends there
+
+
+def mark(command: str) -> int:
+    """Number that identifies a kind of EXEC in the replay. It depends on the
+    command alone, so a suite survives changes elsewhere in the program."""
+    return zlib.crc32(command.encode()) % 100000
 
 
 def _tokens(text: str, at: Token) -> list[Token]:
@@ -177,7 +184,7 @@ def emit(tokens: list[Token], program: Program, statements: list[Stmt]) -> tuple
             if in_procedure:
                 s = execs[k]
                 k += 1
-                for piece in _call(s, k, jumps):
+                for piece in _call(s, jumps):
                     current += " " + piece
                     flush()
             i = end + 1
@@ -196,9 +203,10 @@ def emit(tokens: list[Token], program: Program, statements: list[Stmt]) -> tuple
     return "\n".join(lines) + "\n", where
 
 
-def _call(s: Stmt, number: int, jumps: list[Any]) -> list[str]:
+def _call(s: Stmt, jumps: list[Any]) -> list[str]:
     if s.a["kind"] == "SQL" and s.a["command"].startswith("DECLARE"):
         return ["CONTINUE"]
+    number = mark(f"{s.a['kind']} {s.a['command']}")
     out = [f'CALL "CTEXEC" USING BY CONTENT "{number:05}" BY REFERENCE']
     out += [reference_text(ref) for _, ref, _ in areas(s)]
     if s.a["kind"] == "CICS":

@@ -199,6 +199,28 @@ def read_number(raw: bytes, t: Type) -> Number:
     return text_number(raw)
 
 
+def valid(raw: bytes, t: Type) -> bool:
+    """Do these bytes hold a number of this type?"""
+    if t.kind != NUM:
+        return True
+    if t.usage == "DISPLAY":
+        return display_digits(raw, t)[0].isdigit()
+    if t.usage == "COMP-3":
+        text = raw.hex()
+        return text[:-1].isdigit() and text[-1] in "cdfabe"
+    return True
+
+
+def loose_number(raw: bytes, t: Type) -> Number:
+    """What libcob makes of a DISPLAY field without digits: each character
+    counts for its distance to "0"."""
+    digits, sign = display_digits(raw, t)
+    value = 0
+    for c in digits:
+        value = value * 10 + c - 0x30
+    return sign * value, t.scale
+
+
 def is_negative(raw: bytes, t: Type) -> bool:
     """Sign as stored, so that negative zero is seen."""
     if t.kind == NUM and t.usage == "DISPLAY":

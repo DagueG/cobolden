@@ -787,7 +787,9 @@ class Layer:
         m = self.m
         zero = lambda v: type(v) is Fig and v.name == "ZERO"  # noqa: E731
         if (m.is_numeric(left) or zero(left)) and (m.is_numeric(right) or zero(right)):
+            m.comparing = True
             (p, dp), (q, dq) = fraction(m.number(left)), fraction(m.number(right))
+            m.comparing = False
             a, b = p * dq if dq != 1 else p, q * dp if dp != 1 else q
             unit = max(dp, dq) and dp * dq // max(dp, dq)
             for name, shift in (("equal", 0), ("above", unit), ("below", -unit)):
@@ -811,7 +813,9 @@ class Layer:
         an, bn = m.is_numeric(a), m.is_numeric(b)
         zero = lambda v: type(v) is Fig and v.name == "ZERO"  # noqa: E731
         if (an or zero(a)) and (bn or zero(b)):
+            m.comparing = True
             x, y = m.number(a), m.number(b)
+            m.comparing = False
             if not isinstance(x, Sym) and not isinstance(y, Sym):
                 return None
             (p, dp), (q, dq) = fraction(x), fraction(y)

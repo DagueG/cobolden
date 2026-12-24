@@ -47,6 +47,15 @@ class StepLimit(Exception):
     pass
 
 
+class Unwind:
+    """Control reached the end of an outer PERFORM."""
+
+    __slots__ = ("depth",)
+
+    def __init__(self, depth: int):
+        self.depth = depth
+
+
 class Block:
     """A piece of storage. ``shadow`` is used by the symbolic layer."""
 
@@ -97,6 +106,7 @@ class Instance:
     ranges: dict[int, tuple[int, int]] = field(default_factory=dict)
     segments: dict[int, int] = field(default_factory=dict)  # paragraph -> independent segment
     segment: int = 0
+    frames: list[int] = field(default_factory=list)  # last paragraph of each active PERFORM
 
 
 class Machine:
@@ -112,6 +122,10 @@ class Machine:
         self._line = b""
         self.max_steps = max_steps
         self.steps = 0
+        # Set when a number is read from bytes that are not one. IBM machines
+        # abend there (S0C7) and compilers differ: such a run proves nothing.
+        self.undefined = False
+        self.comparing = False
         self.instances: dict[int, Instance] = {}
         self.external: dict[str, Block] = {}
         self.registers = {
@@ -320,7 +334,19 @@ class Machine:
         """Run paragraphs first..last. A GO TO out of the range goes on until
         control reaches the end of ``last`` again, as PERFORM does."""
         inst = self.inst
+        inst.frames.append(last)
+        depth = len(inst.frames)
+        try:
+            signal = self._run_range(inst, first, last, depth)
+        finally:
+            del inst.frames[depth - 1 :]
+        if type(signal) is Unwind and signal.depth == depth:
+            return None
+        return signal
+
+    def _run_range(self, inst: Instance, first: int, last: int, depth: int) -> Any:
         paragraphs = inst.program.paragraphs
+        frames = inst.frames if self.dialect.unwind else None
         i, n = first, len(paragraphs)
         while i < n:
             if inst.segments:
@@ -338,6 +364,8 @@ class Machine:
                     return signal
             if i == last:
                 return None
+            if frames is not None and i in frames:
+                return Unwind(max(k for k, end in enumerate(frames, 1) if end == i))
             i += 1
         return LEAVE
 
@@ -479,6 +507,9 @@ class Machine:
     def _refmod(self, f: Field, refmod: tuple[Any, Any]) -> Field:
         start = self.integer(refmod[0])
         length = f.size - start + 1 if refmod[1] is None else self.integer(refmod[1])
+        if length == 0 and 1 <= start <= f.size + 1:
+            self.warn("refmod", f"reference modification of {f.item.label() if f.item else 'a function'} has length zero")
+            return Field(f.block, f.off + start - 1, 0, TEXT, None)
         if start < 1 or length < 1 or start + length - 1 > f.size:
             name = f.item.label() if f.item else "function"
             at = f.off + start - 1
@@ -561,7 +592,15 @@ class Machine:
         return got if isinstance(got, tuple) else self.number(got)
 
     def field_number(self, f: Field) -> V.Number:
-        number = V.read_number(bytes(f.block.data[f.off : f.off + f.size]), f.type)
+        raw = bytes(f.block.data[f.off : f.off + f.size])
+        number = V.read_number(raw, f.type)
+        if not raw.isdigit() and not V.valid(raw, f.type):
+            if self.comparing and f.type.usage == "DISPLAY":
+                # Compilers do compare such fields, each in its own way.
+                number = V.loose_number(raw, f.type)
+                self.warn("data", f"{f.item.label() if f.item else 'a field'} is compared as a number but may hold none")
+            else:
+                self.undefined = True
         if self.symbolic is not None and f.block.shadow:
             return self.symbolic.read_number(f, number)
         return number
@@ -659,6 +698,8 @@ class Machine:
                 return V.write_number(number, size, t, negative=negative)  # type: ignore[return-value]
             raw = source.raw()
             number = V.read_number(raw, source.type)
+            if not raw.isdigit() and not V.valid(raw, source.type):
+                self.undefined = True
             negative = V.is_negative(raw, source.type) if number[0] == 0 or sk == NUM else number[0] < 0
             if kind == NUM and source.type.symbols == t.symbols and source.type.usage == t.usage == "DISPLAY" and size == source.size \
                     and source.type.sign_leading == t.sign_leading and source.type.sign_separate == t.sign_separate \
@@ -760,16 +801,16 @@ class Machine:
 
     def compare(self, a: Any, b: Any) -> int:
         an, bn = self.is_numeric(a), self.is_numeric(b)
-        if an and bn:
-            return V.compare(self.number(a), self.number(b))
-        if an and type(b) is Fig and b.name == "ZERO":
-            return V.compare(self.number(a), (0, 0))
-        if bn and type(a) is Fig and a.name == "ZERO":
-            return V.compare((0, 0), self.number(b))
-        if (an and type(a) is not Field and type(b) is Field and b.type.kind == NEDIT and False):
-            return 0
+        if (an or bn) and (an or _zero(a)) and (bn or _zero(b)):
+            self.comparing = True
+            try:
+                return V.compare(self.number(a), self.number(b))
+            finally:
+                self.comparing = False
         x = self.text(a) if not _filling(a) else b""
         y = self.text(b) if not _filling(b) else b""
+        if (_filling(a) and not y) or (_filling(b) and not x):
+            return 0  # an empty text equals any figurative constant
         if _filling(a):
             x = self.text(a, len(y))
         if _filling(b):
@@ -2000,6 +2041,10 @@ def shown_number(v: V.Number) -> bytes:
         return str(value * V.pow10(-scale)).encode()
     text = str(abs(value)).rjust(scale + 1, "0")
     return (("-" if value < 0 else "") + text[:-scale] + "." + text[-scale:]).encode()
+
+
+def _zero(v: Any) -> bool:
+    return type(v) is Fig and v.name == "ZERO"
 
 
 def _filling(v: Any) -> bool:

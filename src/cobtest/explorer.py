@@ -93,12 +93,11 @@ def ways(s: Stmt) -> list[Any]:
 class Explorer:
     def __init__(self, programs: list[Program], dialect: Dialect = IBM, seconds: float = 60, max_runs: int = 4000,
                  max_records: int = 3, seeds: list[Case] | None = None, hooks: dict[str, Any] | None = None,
-                 exec_hook: Any = None, log: Callable[[str], None] | None = None):
+                 log: Callable[[str], None] | None = None):
         self.programs, self.dialect = programs, dialect
         self.seconds, self.max_runs, self.max_records = seconds, max_runs, max_records
         self.seeds = seeds or []
         self.hooks = hooks or {}
-        self.exec_hook = exec_hook
         self.log = log or (lambda text: None)
         self.report = Report()
         statements = program_statements(programs)
@@ -115,7 +114,7 @@ class Explorer:
         self.hints: dict[tuple[Any, ...], Type] = {}
         self.max_steps = 200_000
         execs = sorted((s for s in statements if s.verb == "EXEC"), key=lambda s: s.id)
-        self.exec_numbers = {s.id: k for k, s in enumerate(execs, 1)}
+        self.has_execs = bool(execs)
         self.labels = [x.name for x in labels(statements)]
         self.cics = any(s.a["kind"] == "CICS" for s in execs)
         self.aid = 0
@@ -259,12 +258,12 @@ class Explorer:
 
     def online(self, m: Machine) -> Any:
         """Attach CICS and DB2 when the program uses them."""
-        if not self.exec_numbers:
+        if not self.has_execs:
             return None
         from .cics import Online
 
         m.labels = self.labels  # type: ignore[attr-defined]
-        hook = Online(m, self.exec_numbers)
+        hook = Online(m)
         m.exec_hook = hook
         return hook
 
@@ -323,6 +322,7 @@ class Explorer:
         result = Result(ending, detail, code, m.stdout, disk.files, [a.raw() if a else b"" for a in args], m.covered, m.branches, path=layer.path,
                         events=layer.events, layer=layer, findings=layer.findings, calls=calls,
                         execs=online.log if online is not None else [], defaults=m.defaults)  # type: ignore[attr-defined]
+        result.undefined = m.undefined
         result.decided = {(d.site, d.way) for d in layer.path if d.kind != "pin"}
         for key, t in layer.hints.items():
             self.hints.setdefault((key[0][:2] if key[0][0] == "file" else key[0], key[1], key[2]), t)
@@ -396,6 +396,14 @@ class Explorer:
 
     def _keep(self, case: Case, result: Result) -> bool:
         report = self.report
+        if result.undefined or result.ending == "loop":
+            # Not a test, but a step towards one.
+            if result.ending == "loop" and not result.undefined and ENDLESS_TEXT not in result.detail:
+                report.findings.setdefault(("endless", result.layer.m.stmt.id, ""), ("the program may never end", case))
+            fresh = result.decided - report.decided
+            report.decided |= result.decided
+            self._remember_ways(case, result)
+            return bool(fresh)
         fresh_statements = result.covered - report.statements
         fresh_branches = result.branches - report.branches
         fresh_findings = {k for k in result.findings if k not in report.findings}
@@ -405,6 +413,16 @@ class Explorer:
             report.findings[k] = (result.findings[k], case)
         fresh_decisions = result.decided - report.decided
         report.decided |= result.decided
+        self._remember_ways(case, result)
+        if fresh_statements or fresh_branches or fresh_findings:
+            report.kept.append((case, slim(result)))
+            self.log(f"run {report.runs:4}  statements {len(report.statements)}/{len(report.all_statements)}  "
+                     f"branches {len(report.branches & report.all_branches)}/{len(report.all_branches)}  {case.reason}")
+            return True
+        return bool(fresh_decisions)
+
+    def _remember_ways(self, case: Case, result: Result) -> None:
+        report = self.report
         for sid in {sid for sid, _ in result.branches}:
             bucket = self.reached[sid]
             if len(bucket) < 6:
@@ -418,12 +436,6 @@ class Explorer:
                 continue
             if signature not in known and len(known) < 80:
                 known[signature] = case
-        if fresh_statements or fresh_branches or fresh_findings:
-            report.kept.append((case, slim(result)))
-            self.log(f"run {report.runs:4}  statements {len(report.statements)}/{len(report.all_statements)}  "
-                     f"branches {len(report.branches & report.all_branches)}/{len(report.all_branches)}  {case.reason}")
-            return True
-        return bool(fresh_decisions)
 
     def _expand(self, case: Case, result: Result, new: bool) -> None:
         self._mutate(case, result, new)
@@ -691,7 +703,7 @@ class Explorer:
         other = case.copy()
         s = d.stmt
         if s is not None:
-            other.reason = f"line {s.line}: {s.verb} {' '.join(str(x) for x in d.site[1:] if x is not None)} -> {not d.way}"
+            other.reason = f"line {s.line}: {explain(d)}"
         statuses: dict[tuple[str, str, int], list[int]] = {}
         edits: dict[tuple[Any, ...], dict[int, int]] = defaultdict(dict)
         for name, value in model.items():
@@ -797,6 +809,10 @@ class Explorer:
         report.kept = chosen
 
 
+ENDLESS = 60  # calls of one missing program in a run
+ENDLESS_TEXT = " is called without end"
+
+
 class _Hooks:
     """Programs that are called but not provided. Known system routines are
     modelled; for any other one, what it returns is an input of the test."""
@@ -818,6 +834,8 @@ class _Hooks:
     def _stub(self, name: str, m: Machine, args: list[Any]) -> None:
         self.counts[name] += 1
         n = self.counts[name]
+        if n > ENDLESS:
+            raise StepLimit(name + ENDLESS_TEXT)
         before = [a.raw() if a is not None else b"" for a in args]
         after = []
         for k, a in enumerate(args):
@@ -845,6 +863,38 @@ SYSTEM = {"CEE3ABD": _abend, "ILBOABN0": _abend, "MVSWAIT": _nothing, "ILBOWAT0"
 # --------------------------------------------------------------------------
 # Helpers
 # --------------------------------------------------------------------------
+
+OPPOSITE = {"=": "<>", "<>": "=", "<": ">=", ">=": "<", ">": "<=", "<=": ">"}
+
+
+def explain(d: Decision) -> str:
+    """What a case is after, once decision ``d`` is turned round."""
+    kind, *rest = d.site[1:]
+    now = not d.way
+
+    def text(x: Any) -> str:
+        return "a value" if x is None else x if isinstance(x, str) and x.replace("-", "").isalnum() and not x.isdigit() else repr(x)
+
+    if kind == "rel":
+        op, left, right = rest
+        return f"{text(left)} {op if now else OPPOSITE[op]} {text(right)}"
+    if kind == "cond":
+        subject, low, high = rest
+        return f"{text(subject)} {'is' if now else 'is not'} {text(low)}" + (f" to {text(high)}" if high is not None else "")
+    if kind == "class":
+        return f"{text(rest[1])} {'is' if now else 'is not'} {rest[0].lower()}"
+    if kind in ("digits", "number"):
+        return f"{text(rest[0])} {'holds' if now else 'does not hold'} a number"
+    if kind == "fits":
+        return f"the result {'fits' if now else 'does not fit'} in {rest[0]}"
+    if kind == "key":
+        return f"the key {'matches' if now else 'does not match'} record {rest[1] + 1} of {rest[0]}"
+    if kind == "sign":
+        return f"the sign {'is' if now else 'is not'} {str(rest[0]).lower()}"
+    if kind == "divisor":
+        return "the divisor is zero" if not now else "the divisor is not zero"
+    return " ".join(map(str, d.site[1:])) + f" {'holds' if now else 'fails'}"
+
 
 def slim(result: Result) -> Result:
     """The observable part of a result."""

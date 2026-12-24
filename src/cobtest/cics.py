@@ -20,7 +20,7 @@ from .ast import Ref, Stmt
 from .files import Dataset
 from .layout import ALNUM, ALPHA, GROUP, NEDIT, NUM, Item
 from .machine import STOP, Field, Machine, NotModelled
-from .online import LEAVE_CODE, areas
+from .online import LEAVE_CODE, areas, mark
 from .parser import RESPONSES
 
 NAMES = {code: name for name, code in RESPONSES.items()}
@@ -42,7 +42,7 @@ SQL_CODES = {
 class Call:
     """One EXEC of a run, as the replay needs it."""
 
-    number: int  # which EXEC of the source, from 1
+    number: int  # see online.mark
     command: str
     before: list[bytes]
     after: list[bytes | None]  # None for an area that is only shown
@@ -71,9 +71,8 @@ class _View:
 class Online:
     """Hook for ``Machine.exec_hook``; one instance serves one run."""
 
-    def __init__(self, machine: Machine, numbers: dict[int, int]):
+    def __init__(self, machine: Machine):
         self.m = machine
-        self.numbers = numbers  # statement id -> rank among the EXECs
         self.log: list[Call] = []
         self.counts: dict[str, int] = defaultdict(int)
         self.browses: dict[str, Browse] = {}
@@ -98,7 +97,7 @@ class Online:
             code, signal = signal[1], signal[2]
         elif signal == STOP:
             code = LEAVE_CODE
-        call = Call(self.numbers[s.id], f"{kind} {command}", before, [f.raw() if r else None for f, (_, _, r) in zip(fields, shown)], code,
+        call = Call(mark(f"{kind} {command}"), f"{kind} {command}", before, [f.raw() if r else None for f, (_, _, r) in zip(fields, shown)], code,
                     [name for name, _, _ in shown])
         self.log.append(call)
         return signal

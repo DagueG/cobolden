@@ -82,5 +82,6 @@ class Result:
     layer: Any = None
     findings: dict[Any, str] = field(default_factory=dict)
     calls: list[tuple[str, int, list[bytes], list[bytes]]] = field(default_factory=list)  # stubbed CALLs: before, after
+    undefined: bool = False  # a number was read from bytes that are not one
     execs: list[Any] = field(default_factory=list)  # every EXEC, see cics.Call
     defaults: dict[tuple[str, int, int], bytes] = field(default_factory=dict)  # replies actually given

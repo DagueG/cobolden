@@ -8,6 +8,7 @@ published case.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -156,8 +157,15 @@ def fingerprint(ending: str, code: int, stdout: list[bytes], files: dict[str, An
 class Bench:
     """Runs cases without the symbolic layer, which is several times faster."""
 
-    def __init__(self, programs: list[Any], dialect: Dialect, hooks: dict[str, Any], exec_hook: Any = None):
-        self.programs, self.dialect, self.hooks, self.exec_hook = programs, dialect, hooks, exec_hook
+    def __init__(self, programs: list[Any], dialect: Dialect, hooks: dict[str, Any], online: Callable[[Machine], Any] | None = None):
+        self.programs, self.dialect, self.hooks, self.online = programs, dialect, hooks, online or (lambda m: None)
+        self.branches: set[Any] = set()
+        self.undefined = False
+
+    def outline(self, case: Case) -> set[Any]:
+        """Branches taken by a case."""
+        self.run(case)
+        return set() if self.undefined else self.branches
 
     def run(self, case: Case, max_steps: int = 200_000) -> tuple[Any, set[int], int]:
         from .explorer import Abend, _Hooks
@@ -170,10 +178,10 @@ class Bench:
                 records: list[Any] = list(zip(f.numbers, f.records)) if f.organization == "RELATIVE" else list(f.records)
                 disk.files[path] = Dataset(f.organization, records, f.keys, f.duplicates, [], f.high, f.low)
         m.stdin = list(case.stdin)
-        args = [temp(x) for x in case.args]
-        m.case, m.calls = case, []  # type: ignore[attr-defined]
+        args = [temp(x) if x else None for x in case.args]
+        m.case, m.calls, m.defaults = case, [], {}  # type: ignore[attr-defined]
         m.hooks = _Hooks(self.hooks, None, case, m.calls)  # type: ignore[assignment, arg-type, attr-defined]
-        m.exec_hook = self.exec_hook
+        online = self.online(m)
         ending, code = "normal", 0
         try:
             code = m.run(self.programs[0].name, args)
@@ -187,11 +195,16 @@ class Bench:
             ending = "broken " + type(x).__name__
         if m._line:
             m.stdout.append(m._line)
+        self.branches = m.branches
+        self.undefined = m.undefined
         calls = [(name, n, *before) for name, n, before, _ in m.calls]  # type: ignore[attr-defined]
-        return (fingerprint(ending, code, m.stdout, disk.files, [a.raw() for a in args]), tuple(calls)), m.covered, m.steps
+        if online is not None:  # what an online program does is what it shows
+            shown = tuple((c.command, *c.before) for c in online.log)
+            return (ending, online.ending, shown, tuple(calls)), m.covered, m.steps
+        return (fingerprint(ending, code, m.stdout, disk.files, [a.raw() if a else b"" for a in args]), tuple(calls)), m.covered, m.steps
 
 
-def score(bench: Bench, statements: list[Stmt], cases: list[Case], progress: Callable[[str], None] = lambda text: None) -> Score:
+def score(bench: Bench, statements: list[Stmt], cases: list[Case], deadline: float = float("inf")) -> Score:
     """Run every mutant against the cases that reach its statement."""
     out = Score()
     base = []
@@ -201,6 +214,8 @@ def score(bench: Bench, statements: list[Stmt], cases: list[Case], progress: Cal
     base.sort(key=lambda x: x[3])
     for s in statements:
         reaching = [x for x in base if s.id in x[2]]
+        if time.time() > deadline:
+            break
         for mutant in list(mutants_of(s)):
             out.total += 1
             if not reaching:
@@ -226,14 +241,16 @@ def kill(bench: Bench, mutant: Mutant, reaching: list[tuple[Case, Any, set[int],
     return False
 
 
-def strengthen(bench: Bench, survivors: list[Mutant], pool: list[Case], limit: int = 10**9) -> tuple[list[Case], list[Mutant]]:
+def strengthen(bench: Bench, survivors: list[Mutant], pool: list[Case], deadline: float = float("inf")) -> tuple[list[Case], list[Mutant]]:
     """Cases of ``pool`` that notice mistakes the current tests miss."""
     added: list[Case] = []
     left = list(survivors)
     for case in pool:
-        if not left or len(added) >= limit:
+        if not left or time.time() > deadline:
             break
         expected, covered, steps = bench.run(case)
+        if bench.undefined:
+            continue
         still = []
         hit = 0
         for mutant in left:

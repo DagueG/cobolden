@@ -50,10 +50,11 @@ def one(root: str, work: str, path: str, seconds: float) -> dict:
         seen, same, different = set(), 0, []
         for case, result in report.kept:
             outcome = runner.run(case, execs=result.execs)
-            seen |= {line for name, line in outcome.lines if name == programs[0].name}
             problems = compare(result, outcome, case.files)
             same += not problems
-            if problems:
+            if not problems:
+                seen |= {line for name, line in outcome.lines if name == programs[0].name}
+            else:
                 different.append([case.name, case.reason, problems])
         lines = runner.universe(source, programs[0].name)
         out |= {"lines": len(lines), "lines_hit": len(lines & seen), "same": same, "different": different}
