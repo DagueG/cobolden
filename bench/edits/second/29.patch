@@ -1,0 +1,16 @@
+--- a/src/base/cobol_src/INQCUST.cbl
++++ b/src/base/cobol_src/INQCUST.cbl
+@@ -336,10 +336,9 @@
+       *    output record (this will indicate that the supplied
+       *    customer number was a dud.
+       *
+-           IF (WS-CICS-RESP = DFHRESP(NOTFND)
+-                AND INQCUST-CUSTNO NOT = 9999999999)
+-                AND (WS-CICS-RESP = DFHRESP(NOTFND)
+-                AND INQCUST-CUSTNO NOT = 0000000000)
++           IF WS-CICS-RESP = DFHRESP(NOTFND) AND
++           (INQCUST-CUSTNO NOT = 9999999999 OR
++           INQCUST-CUSTNO NOT = 0000000000)
+               MOVE REQUIRED-CUST-NUMBER TO CUSTOMER-NUMBER
+                                            OF OUTPUT-DATA
+               MOVE 'Y' TO EXIT-VSAM-READ

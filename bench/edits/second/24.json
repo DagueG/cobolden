@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "CREACC",
+ "kind": "dead code removal",
+ "what": "The computation of the next statement date with its leap year handling is removed from CALCULATE-DATES, because WRITE-ACCOUNT-DB2 computes the stored date again.",
+ "equivalent": true,
+ "difficulty": "hard",
+ "witness": "Nothing can differ: the removed code only sets WS-STDT-X, WS-INTEGER and WS-FUTURE-DATE, which WAD010 sets again from WS-ORIG-DATE right after PERFORM CALCULATE-DATES and before any use, and ACCOUNT-NEXT-STMT-DATE in OUTPUT-DATA, which is never displayed, passed or stored. The date inserted, logged in PROCTRAN and returned is always today + 30 days, February included."
+}

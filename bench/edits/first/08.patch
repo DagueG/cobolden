@@ -1,0 +1,11 @@
+--- a/app/cbl/CBTRN03C.cbl
++++ b/app/cbl/CBTRN03C.cbl
+@@ -129,7 +129,7 @@
+            05 WS-LINE-COUNTER    PIC 9(09) COMP-3                               
+                                             VALUE 0.                            
+            05 WS-PAGE-SIZE       PIC 9(03) COMP-3                               
+-                                            VALUE 20.                           
++                                            VALUE 25.
+            05 WS-BLANK-LINE      PIC X(133) VALUE SPACES.                       
+            05 WS-PAGE-TOTAL      PIC S9(09)V99 VALUE 0.                         
+            05 WS-ACCOUNT-TOTAL   PIC S9(09)V99 VALUE 0.                         

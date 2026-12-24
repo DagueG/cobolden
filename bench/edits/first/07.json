@@ -1,0 +1,8 @@
+{
+ "program": "CBTRN02C",
+ "kind": "refactoring (IF to EVALUATE)",
+ "what": "The status handling of 1000-DALYTRAN-GET-NEXT is rewritten as one EVALUATE on DALYTRAN-STATUS, without going through APPL-RESULT.",
+ "equivalent": true,
+ "difficulty": "medium",
+ "witness": "Same three cases ('00' continue, '10' end of file, anything else the same messages and abend). APPL-RESULT is no longer set here, but every later paragraph sets it before testing it and it is never displayed or written."
+}

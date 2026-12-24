@@ -1,0 +1,8 @@
+{
+ "program": "CBTRN02C",
+ "kind": "new business rule over consecutive records",
+ "what": "A transaction with the same card number, amount and merchant id as the one read just before it is rejected as a duplicate (reason 104).",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "Two consecutive valid DALYTRAN records with different DALYTRAN-ID but the same CARD-NUM, AMT=25.00 and MERCHANT-ID=000000123 (account within limit, not expired). Original: both posted, RC 0. Modified: the second goes to DALYREJS with reason 0104, RC 4, account balance only increased by 25.00."
+}

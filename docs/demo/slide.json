@@ -1,0 +1,1202 @@
+[
+ {
+  "amount": 1,
+  "before": {
+   "accepted": true,
+   "balance": "481.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "481.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 2,
+  "before": {
+   "accepted": true,
+   "balance": "482.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "482.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 3,
+  "before": {
+   "accepted": true,
+   "balance": "483.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "483.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 4,
+  "before": {
+   "accepted": true,
+   "balance": "484.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "484.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 5,
+  "before": {
+   "accepted": true,
+   "balance": "485.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "485.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 6,
+  "before": {
+   "accepted": true,
+   "balance": "486.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "486.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 7,
+  "before": {
+   "accepted": true,
+   "balance": "487.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "487.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 8,
+  "before": {
+   "accepted": true,
+   "balance": "488.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "488.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 9,
+  "before": {
+   "accepted": true,
+   "balance": "489.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "489.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 10,
+  "before": {
+   "accepted": true,
+   "balance": "490.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "490.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 11,
+  "before": {
+   "accepted": true,
+   "balance": "491.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "491.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 12,
+  "before": {
+   "accepted": true,
+   "balance": "492.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "492.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 13,
+  "before": {
+   "accepted": true,
+   "balance": "493.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "493.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 14,
+  "before": {
+   "accepted": true,
+   "balance": "494.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "494.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 15,
+  "before": {
+   "accepted": true,
+   "balance": "495.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "495.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 16,
+  "before": {
+   "accepted": true,
+   "balance": "496.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "496.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 17,
+  "before": {
+   "accepted": true,
+   "balance": "497.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "497.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 18,
+  "before": {
+   "accepted": true,
+   "balance": "498.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "498.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 19,
+  "before": {
+   "accepted": true,
+   "balance": "499.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "499.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 20,
+  "before": {
+   "accepted": true,
+   "balance": "500.00",
+   "reason": "",
+   "code": 0
+  },
+  "after": {
+   "accepted": true,
+   "balance": "500.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 21,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "501.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 22,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "502.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 23,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "503.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 24,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "504.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 25,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "505.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 26,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "506.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 27,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "507.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 28,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "508.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 29,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "509.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 30,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "510.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 31,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "511.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 32,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "512.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 33,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "513.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 34,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "514.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 35,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "515.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 36,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "516.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 37,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "517.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 38,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "518.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 39,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "519.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 40,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "520.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 41,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "521.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 42,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "522.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 43,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "523.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 44,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "524.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 45,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "525.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 46,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "526.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 47,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "527.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 48,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "528.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 49,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "529.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 50,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": true,
+   "balance": "530.00",
+   "reason": "",
+   "code": 0
+  }
+ },
+ {
+  "amount": 51,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 52,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 53,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 54,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 55,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 56,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 57,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 58,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 59,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 60,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 61,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 62,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 63,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 64,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 65,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 66,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 67,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 68,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 69,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 70,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 71,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 72,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 73,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 74,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 75,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 76,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 77,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 78,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 79,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ },
+ {
+  "amount": 80,
+  "before": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  },
+  "after": {
+   "accepted": false,
+   "balance": "480.00",
+   "reason": "0102OVERLIMIT TRANSACTION",
+   "code": 4
+  }
+ }
+]

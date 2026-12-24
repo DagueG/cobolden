@@ -1,0 +1,20 @@
+--- a/src/base/cobol_src/XFRFUN.cbl
++++ b/src/base/cobol_src/XFRFUN.cbl
+@@ -1482,7 +1482,7 @@
+ 
+                  END-IF
+ 
+-                 IF SQLERRD(3) = 13172872
++                 IF SQLERRD(3) = 13172894
+                     DISPLAY 'TIMEOUT DETECTED!'
+ 
+                  END-IF
+@@ -1526,7 +1526,7 @@
+ 
+               MOVE ZEROS      TO ABND-SQLCODE
+ 
+-              IF SQLERRD(3) = 13172872
++              IF SQLERRD(3) = 13172894
+                  STRING 'UAD010-TO(5) - timeout detected '
+                        DELIMITED BY SIZE,
+                        ' EIBRESP=' DELIMITED BY SIZE,

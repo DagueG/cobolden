@@ -1,0 +1,64 @@
+--- a/app/cbl/CBACT04C.cbl
++++ b/app/cbl/CBACT04C.cbl
+@@ -186,38 +186,31 @@
+            PERFORM 0400-TRANFILE-OPEN.                                          
+                                                                                 
+            PERFORM UNTIL END-OF-FILE = 'Y'                                      
++               PERFORM 1000-TCATBALF-GET-NEXT                                   
+                IF  END-OF-FILE = 'N'                                            
+-                   PERFORM 1000-TCATBALF-GET-NEXT                               
+-                   IF  END-OF-FILE = 'N'                                        
+-                     ADD 1 TO WS-RECORD-COUNT                                   
+-                     DISPLAY TRAN-CAT-BAL-RECORD                                
+-                     IF TRANCAT-ACCT-ID NOT= WS-LAST-ACCT-NUM                   
+-                       IF WS-FIRST-TIME NOT = 'Y'                               
+-                          PERFORM 1050-UPDATE-ACCOUNT                           
+-                       ELSE                                                     
+-                          MOVE 'N' TO WS-FIRST-TIME                             
+-                       END-IF                                                   
+-                       MOVE 0 TO WS-TOTAL-INT                                   
+-                       MOVE TRANCAT-ACCT-ID TO WS-LAST-ACCT-NUM                 
+-                       MOVE TRANCAT-ACCT-ID TO FD-ACCT-ID                       
+-                       PERFORM 1100-GET-ACCT-DATA                               
+-                       MOVE TRANCAT-ACCT-ID TO FD-XREF-ACCT-ID                  
+-                       PERFORM 1110-GET-XREF-DATA                               
+-                     END-IF                                                     
+-      *              DISPLAY 'ACCT-GROUP-ID: ' ACCT-GROUP-ID                    
+-      *              DISPLAY 'TRANCAT-CD: ' TRANCAT-CD                          
+-      *              DISPLAY 'TRANCAT-TYPE-CD: ' TRANCAT-TYPE-CD                
+-                     MOVE ACCT-GROUP-ID TO FD-DIS-ACCT-GROUP-ID                 
+-                     MOVE TRANCAT-CD TO FD-DIS-TRAN-CAT-CD                      
+-                     MOVE TRANCAT-TYPE-CD TO FD-DIS-TRAN-TYPE-CD                
+-                     PERFORM 1200-GET-INTEREST-RATE                             
+-                     IF DIS-INT-RATE NOT = 0                                    
+-                       PERFORM 1300-COMPUTE-INTEREST                            
+-                       PERFORM 1400-COMPUTE-FEES                                
+-                     END-IF                                                     
++                 ADD 1 TO WS-RECORD-COUNT                                       
++                 DISPLAY TRAN-CAT-BAL-RECORD                                    
++                 IF TRANCAT-ACCT-ID NOT= WS-LAST-ACCT-NUM                       
++                   IF WS-FIRST-TIME NOT = 'Y'                                   
++                      PERFORM 1050-UPDATE-ACCOUNT                               
++                   ELSE                                                         
++                      MOVE 'N' TO WS-FIRST-TIME                                 
+                    END-IF                                                       
+-               ELSE                                                             
+-                    PERFORM 1050-UPDATE-ACCOUNT                                 
++                   MOVE 0 TO WS-TOTAL-INT                                       
++                   MOVE TRANCAT-ACCT-ID TO WS-LAST-ACCT-NUM                     
++                   MOVE TRANCAT-ACCT-ID TO FD-ACCT-ID                           
++                   PERFORM 1100-GET-ACCT-DATA                                   
++                   MOVE TRANCAT-ACCT-ID TO FD-XREF-ACCT-ID                      
++                   PERFORM 1110-GET-XREF-DATA                                   
++                 END-IF                                                         
++                 MOVE ACCT-GROUP-ID TO FD-DIS-ACCT-GROUP-ID                     
++                 MOVE TRANCAT-CD TO FD-DIS-TRAN-CAT-CD                          
++                 MOVE TRANCAT-TYPE-CD TO FD-DIS-TRAN-TYPE-CD                    
++                 PERFORM 1200-GET-INTEREST-RATE                                 
++                 IF DIS-INT-RATE NOT = 0                                        
++                   PERFORM 1300-COMPUTE-INTEREST                                
++                   PERFORM 1400-COMPUTE-FEES                                    
++                 END-IF                                                         
+                END-IF                                                           
+            END-PERFORM.                                                         
+                                                                                 

@@ -1,0 +1,23 @@
+--- a/app/cbl/CBTRN03C.cbl
++++ b/app/cbl/CBTRN03C.cbl
+@@ -324,19 +324,16 @@
+        1120-WRITE-HEADERS.                                                      
+            MOVE REPORT-NAME-HEADER TO FD-REPTFILE-REC                           
+            PERFORM 1111-WRITE-REPORT-REC                                        
+-           ADD 1 TO WS-LINE-COUNTER                                             
+                                                                                 
+            MOVE WS-BLANK-LINE TO FD-REPTFILE-REC                                
+            PERFORM 1111-WRITE-REPORT-REC                                        
+-           ADD 1 TO WS-LINE-COUNTER                                             
+                                                                                 
+            MOVE TRANSACTION-HEADER-1 TO FD-REPTFILE-REC                         
+            PERFORM 1111-WRITE-REPORT-REC                                        
+-           ADD 1 TO WS-LINE-COUNTER                                             
+                                                                                 
+            MOVE TRANSACTION-HEADER-2 TO FD-REPTFILE-REC                         
+            PERFORM 1111-WRITE-REPORT-REC                                        
+-           ADD 1 TO WS-LINE-COUNTER                                             
++           ADD 4 TO WS-LINE-COUNTER
+                                                                                 
+            EXIT.                                                                
+       *---------------------------------------------------------------*         

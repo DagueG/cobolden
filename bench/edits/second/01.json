@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "CBTRN02C",
+ "kind": "state across records",
+ "what": "The cross-reference read is skipped when the card number is the same as on the previous daily transaction (lookup cache), but a failed lookup is cached as if it had succeeded.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "Three DALYTRAN records: T1 with DALYTRAN-CARD-NUM = card A (in XREF, XREF-ACCT-ID 00000000001, account present, not expired, limit large), then T2 and T3 both with card B, absent from XREF; amounts 10.00, transaction ids distinct. Original: T2 and T3 both rejected with reason 0100, 'TRANSACTIONS REJECTED  :000000002'. Modified: T2 rejected, T3 does not read XREF, keeps reason 0 and the XREF-ACCT-ID of T1, so it is posted to account 1 (extra TRANSACT record, TCATBAL and account balance changed) and the reject count is 1."
+}

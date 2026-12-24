@@ -1,0 +1,10 @@
+--- a/src/base/cobol_src/INQACC.cbl
++++ b/src/base/cobol_src/INQACC.cbl
+@@ -966,7 +966,6 @@
+                 ACCOUNT-LAST-STMT-MONTH OF OUTPUT-DATA
+              MOVE DB2-DATE-REF-YR TO
+                 ACCOUNT-LAST-STMT-YEAR OF OUTPUT-DATA
+-             MOVE HV-ACCOUNT-NEXT-STMT TO DB2-DATE-REFORMAT
+              MOVE DB2-DATE-REF-DAY TO
+                 ACCOUNT-NEXT-STMT-DAY OF OUTPUT-DATA
+              MOVE DB2-DATE-REF-MNTH TO

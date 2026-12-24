@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "COTRN02C",
+ "kind": "new business rule, two related fields",
+ "what": "A transaction whose processing date is earlier than its origin date is now refused.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Enter with a complete valid screen (ACTIDINI of an existing account, TTYPCDI '01', TCATCDI '0001', TRNSRCI, TDESCI, TRNAMTI '+00000010.00', MIDI '000000001', MNAMEI, MCITYI, MZIPI filled, CONFIRMI 'Y'), TORIGDTI '2024-05-10' and TPROCDTI '2024-05-09', CSUTLDTC returning severity 0000 for both dates. Original writes the TRANSACT record and sends 'Transaction added successfully.  Your Tran ID is ...'. Modified sends 'Proc Date can NOT be before Orig Date...' and writes nothing."
+}

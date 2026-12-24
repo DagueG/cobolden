@@ -1,0 +1,15 @@
+--- a/app/cbl/COUSR03C.cbl
++++ b/app/cbl/COUSR03C.cbl
+@@ -180,6 +180,12 @@
+                                    WS-MESSAGE
+                    MOVE -1       TO USRIDINL OF COUSR3AI
+                    PERFORM SEND-USRDEL-SCREEN
++               WHEN USRIDINI OF COUSR3AI = CDEMO-USER-ID
++                   MOVE 'Y'     TO WS-ERR-FLG
++                   MOVE 'You can NOT delete your own User ID...' TO
++                                   WS-MESSAGE
++                   MOVE -1       TO USRIDINL OF COUSR3AI
++                   PERFORM SEND-USRDEL-SCREEN
+                WHEN OTHER
+                    MOVE -1       TO USRIDINL OF COUSR3AI
+                    CONTINUE

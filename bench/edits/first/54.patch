@@ -1,0 +1,13 @@
+--- a/app/cbl/COCRDLIC.cbl
++++ b/app/cbl/COCRDLIC.cbl
+@@ -74,8 +74,8 @@
+          05 WS-EDIT-SELECT-ARRAY REDEFINES  WS-EDIT-SELECT-FLAGS.               
+             10 WS-EDIT-SELECT                      PIC X(1)                     
+                                                   OCCURS 7 TIMES.               
+-               88 SELECT-OK                        VALUES 'S', 'U'.             
+-               88 VIEW-REQUESTED-ON                VALUE 'S'.                   
++               88 SELECT-OK                        VALUES 'S', 'U', 's'.
++               88 VIEW-REQUESTED-ON                VALUES 'S', 's'.
+                88 UPDATE-REQUESTED-ON              VALUE 'U'.                   
+                88 SELECT-BLANK                     VALUES                       
+                                                    ' ',                         

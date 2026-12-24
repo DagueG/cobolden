@@ -5,23 +5,23 @@ from __future__ import annotations
 import gc
 import heapq
 import random
+import re
 import time
 from collections import OrderedDict, defaultdict, deque
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
-import z3
-
 from . import terms
 from . import values as V
-from .ast import FileEntry, Program, Ref, Stmt
+from .ast import FileEntry, ProcRef, Program, Ref, Stmt
 from .cases import Case, FileInput, Result
 from .concolic import Decision, Layer, traced
 from .files import Dataset, Disk, Handle
 from .layout import ALNUM, ALPHA, GROUP, IBM, NEDIT, NUM, Dialect, Item, Type
 from .machine import ENDLESS_TEXT, Fault, Machine, StepLimit, all_statements, default_bytes, temp
 from .online import labels
+from .samples import day, sample
 
 
 class Abend(Exception):
@@ -51,6 +51,7 @@ class Report:
     branches: set[tuple[int, Any]] = field(default_factory=set)
     all_statements: set[int] = field(default_factory=set)
     all_branches: set[tuple[int, Any]] = field(default_factory=set)
+    uses: set[tuple[int, str, int, int]] = field(default_factory=set)
     decided: set[Any] = field(default_factory=set)
     findings: dict[Any, tuple[str, Case]] = field(default_factory=dict)
     runs: int = 0
@@ -127,6 +128,11 @@ class Explorer:
         self.by_way: dict[tuple[int, Any], tuple[int, Case]] = {}  # the fullest run that took each branch
         self.depth: dict[str, int] = {}  # case -> statements it runs
         self.random = random.Random(1)
+        self.sources: dict[str, set[str]] = defaultdict(set)  # name -> those it is calculated from
+        self.answers: dict[Any, None] = {}  # codes given by an EXEC in a case that was kept
+        self.probed: dict[int, Stmt] = {}  # conditions to keep whole, by identity
+        self.aims: set[tuple[int, Any]] = set()  # branches that lead to the statements of interest, see aim_at
+        self.near: set[int] = set()
 
     # -- the program's files -----------------------------------------------
 
@@ -139,6 +145,7 @@ class Explorer:
             m._initialise(inst)
             opened: dict[str, set[str]] = defaultdict(set)
             into: dict[str, list[Item]] = defaultdict(list)
+            lines: dict[str, set[int]] = defaultdict(set)  # what is written to a file from storage
             records = {r.root.name: r for r in inst.layout.records if r.file}
             for s in program_statements([p]):
                 if s.verb == "OPEN":
@@ -148,6 +155,11 @@ class Explorer:
                     item = inst.layout.find(s.a["into"])
                     if item is not None:
                         into[s.a["file"]].append(item)
+                elif s.verb in ("WRITE", "REWRITE") and s.a["from"] is not None and s.a["record"].name in records:
+                    item = inst.layout.find(s.a["from"]) if isinstance(s.a["from"], Ref) else None
+                    if item is not None:
+                        into[records[s.a["record"].name].file].append(item)
+                        lines[records[s.a["record"].name].file].add(id(item))
                 elif s.verb == "MOVE" and isinstance(s.a["value"], Ref) and s.a["value"].name in records and not s.a["corr"]:
                     for ref in s.a["targets"]:
                         item = inst.layout.find(ref)
@@ -160,6 +172,8 @@ class Explorer:
                 path = handle.path(m)
                 low, high = handle.sizes(m)
                 roots = [r.root for r in inst.layout.records if r.file == f.name]
+                if len(lines[f.name]) > 1 and not opened[f.name] & {"INPUT", "I-O"}:
+                    into[f.name] = []  # a report: its lines do not have the same fields
                 best = max([*roots, *(x for x in into[f.name] if x.size <= high)], key=lambda x: _detail(x))
                 shape = Shape(path, f, _elementary(best, 0 if best.parent is None else -best.offset), low, high)
                 shape.fields = [x for x in shape.fields if x[0] + x[1] <= high]
@@ -231,9 +245,9 @@ class Explorer:
     def record(self, shape: Shape, n: int) -> bytes:
         """A plausible record: valid numbers, keys numbered from 1."""
         data = bytearray(b" " * shape.high)
-        for offset, size, t, _ in shape.fields:
+        for offset, size, t, name in shape.fields:
             is_key = any(offset < k + s and k < offset + size for k, s in shape.keys)
-            data[offset : offset + size] = plausible(t, size, n if is_key else 1, is_key)
+            data[offset : offset + size] = plausible(t, size, n if is_key else 1, is_key, name)
         for (source, offset, size), t in self.hints.items():
             if source[0] == "file" and source[1] == shape.path and offset + size <= len(data) and t.kind == NUM:
                 if not _readable(bytes(data[offset : offset + size]), t):
@@ -248,16 +262,17 @@ class Explorer:
         case = self.first_files(count)
         for item in self.linkage:
             data = bytearray(b" " * item.size)
-            for offset, size, t, _ in _elementary(item, -item.offset):
-                data[offset : offset + size] = plausible(t, size, 1, False)
+            for offset, size, t, name in _elementary(item, -item.offset):
+                data[offset : offset + size] = plausible(t, size, 1, False, name)
             case.args.append(bytes(data))
         return case
 
     def first_files(self, count: int) -> Case:
         case = Case()
+        first = 101 if self.cics else 1  # screens go back a page: leave room for smaller keys
         for path, shape in self.shapes.items():
             if shape.is_input:
-                f = FileInput(shape.entry.organization, [self.record(shape, n + 1) for n in range(count)], shape.keys, shape.duplicates,
+                f = FileInput(shape.entry.organization, [self.record(shape, first + n) for n in range(count)], shape.keys, shape.duplicates,
                               shape.low, shape.high)
                 f.tidy()
                 case.files[path] = f
@@ -273,6 +288,51 @@ class Explorer:
         hook = Online(m)
         m.exec_hook = hook
         return hook
+
+    def aim_at(self, wanted: set[int]) -> None:
+        """Look first for ways to reach these statements."""
+        inside: dict[int, tuple[Stmt, Any]] = {}  # statement -> the one it is nested in, and the way in
+        calls: dict[str, list[Stmt]] = defaultdict(list)  # paragraph or section -> statements that go there
+        homes: dict[int, tuple[str, str]] = {}
+
+        def walk(body: list[Stmt], above: tuple[Stmt, Any] | None, home: tuple[str, str]) -> None:
+            for s in body:
+                if above is not None:
+                    inside[s.id] = above
+                homes[s.id] = home
+                a = s.a
+                blocks: list[tuple[Any, Any]] = [(a.get("then"), True), (a.get("else"), False), (a.get("body"), (0, False)), (a.get("on"), "on"),
+                                                 (a.get("not_on"), "not"), (a.get("other"), "other")]
+                if s.verb in ("EVALUATE", "SEARCH"):
+                    blocks += [(b, k) for k, (_, _, b) in enumerate(a["whens"])]
+                for block, way in blocks:
+                    if isinstance(block, list):
+                        walk(block, (s, way), home)
+                if s.verb in ("PERFORM", "GO"):
+                    for ref in (a.get("first"), a.get("target"), a.get("last"), *(a.get("targets") or ())):
+                        if isinstance(ref, ProcRef):
+                            calls[ref.name].append(s)
+
+        for p in self.programs:
+            for q in p.paragraphs:
+                for sentence in q.sentences:
+                    walk(sentence.body, None, (q.name, q.section))
+        left, done = [self.statements[i] for i in wanted if i in self.statements], set(wanted)
+        self.near = set(wanted)
+        while left:
+            s = left.pop()
+            above = inside.get(s.id)
+            if above is not None:
+                self.aims.add((above[0].id, above[1]))
+                self.near.add(above[0].id)
+                nexts = [above[0]]
+            else:
+                nexts = [c for name in homes.get(s.id, ()) for c in calls.get(name, ())]
+            for x in nexts:
+                if x.id not in done:
+                    done.add(x.id)
+                    left.append(x)
+        self.aims &= self.report.all_branches
 
     # -- one run -----------------------------------------------------------
 
@@ -309,6 +369,16 @@ class Explorer:
         m.defaults = {}  # type: ignore[attr-defined]
         m.hooks = _Hooks(self.hooks, layer, case, calls)  # type: ignore[assignment]
         online = self.online(m)
+        if self.probed:
+            test = m.test
+
+            def probing(c: Any) -> bool:
+                s = self.probed.get(id(c))
+                if s is not None and len(layer.probes) < 200:
+                    layer.probe(s, c, test)
+                return test(c)
+
+            m.test = probing  # type: ignore[method-assign]
         ending, detail, code = "normal", "", 0
         try:
             code = m.run(self.main.name, args)
@@ -326,10 +396,10 @@ class Explorer:
         self.report.runs += 1
         if online is not None:
             detail = detail or online.ending
-        result = Result(ending, detail, code, m.stdout, disk.files, [a.raw() if a else b"" for a in args], m.covered, m.branches, path=layer.path,
+        result = Result(ending, detail, code, m.stdout, disk.files, [layer.snapshot(a) if a else b"" for a in args], m.covered, m.branches, path=layer.path,
                         events=layer.events, layer=layer, findings=layer.findings, calls=calls,
                         execs=online.log if online is not None else [], defaults=m.defaults)  # type: ignore[attr-defined]
-        result.undefined = m.undefined
+        result.undefined, result.uses = m.undefined, m.uses
         result.decided = {(d.site, d.way) for d in layer.path if d.kind != "pin"}
         for key, t in layer.hints.items():
             self.hints.setdefault((key[0][:2] if key[0][0] == "file" else key[0], key[1], key[2]), t)
@@ -364,9 +434,9 @@ class Explorer:
         rota: deque[tuple[int, Any]] = deque()
         rotb: deque[tuple[int, Any]] = deque()
         while time.time() < self.deadline and report.runs < self.max_runs:
-            if report.runs % 20 == 0:
-                gc.collect()  # formulas live in Z3, out of sight of the collector
-            if report.branches >= report.all_branches and report.statements >= report.all_statements:
+            if report.runs % 200 == 0:
+                gc.collect()  # results and formulas point at each other
+            if report.branches >= report.all_branches and report.statements >= report.all_statements and (not self.queue or quiet >= 15):
                 break
             if not self.queue:
                 if self._goals():
@@ -379,7 +449,7 @@ class Explorer:
                 self._again_from_the_pool(rounds)
                 rounds += 1
                 continue
-            if quiet >= 15 and spent < 0.4 * self._work():
+            if quiet >= 15 and spent < (0.7 if self.aims - report.branches else 0.4) * self._work():
                 # The easy flips no longer bring anything: chase the flags,
                 # one missing branch after the other, within a share of the
                 # work. Counting work and not seconds makes runs repeatable.
@@ -427,6 +497,8 @@ class Explorer:
         fresh_statements = result.covered - report.statements
         fresh_branches = result.branches - report.branches
         fresh_findings = {k for k in result.findings if k not in report.findings}
+        fresh_uses = result.uses - report.uses
+        report.uses |= result.uses
         report.statements |= result.covered
         report.branches |= result.branches
         for k in fresh_findings:
@@ -434,7 +506,7 @@ class Explorer:
         fresh_decisions = result.decided - report.decided
         report.decided |= result.decided
         self._remember_ways(case, result)
-        if fresh_statements or fresh_branches or fresh_findings:
+        if fresh_statements or fresh_branches or fresh_findings or fresh_uses:
             report.kept.append((case, slim(result)))
             self.log(f"run {report.runs:4}  statements {len(report.statements)}/{len(report.all_statements)}  "
                      f"branches {len(report.branches & report.all_branches)}/{len(report.all_branches)}  {case.reason}")
@@ -486,7 +558,8 @@ class Explorer:
             self.tried[target] += 1
             solved = self.solve(case, result, i)
             if solved is not None:
-                self.push(solved, 1 if d.kind == "branch" else 3)
+                early = 1 if self.aims and (d.stmt is None or d.stmt.id not in self.near) else 0
+                self.push(solved, (1 if d.kind == "branch" else 3) + early)
 
     def _goals(self) -> bool:
         """The easy work is done: aim at each branch still missing, from every
@@ -564,7 +637,8 @@ class Explorer:
     def _by_promise(self) -> list[tuple[int, Any]]:
         """Missing branches in program order, one of each statement at a time."""
         by_statement: dict[int, list[Any]] = defaultdict(list)
-        for sid, way in sorted(self.report.all_branches - self.report.branches, key=lambda x: (x[0], isinstance(x[1], str), str(x[1]).zfill(4))):
+        missing = self.aims - self.report.branches or self.report.all_branches - self.report.branches
+        for sid, way in sorted(missing, key=lambda x: (x[0], isinstance(x[1], str), str(x[1]).zfill(4))):
             by_statement[sid].append(way)
         order = sorted(by_statement)
         out = []
@@ -659,6 +733,25 @@ class Explorer:
 
     def _mutate(self, case: Case, result: Result, new: bool) -> None:
         priority = 2 if new else 6
+        if self.has_execs and new:
+            # The same answer to a later turn: the end of the data after some data.
+            for (command, family, n) in case.faults:
+                if family == "CICS":
+                    answer = tuple(sorted((f, v) for (c, f, k), v in case.faults.items() if (c, k) == (command, n)))
+                    self.answers.setdefault((command, answer), None)
+            turns: dict[str, int] = defaultdict(int)
+            for call in result.execs:
+                turns[call.command.partition(" ")[2].replace(" ", "-")] += 1
+            for command, answer in self.answers:
+                n = turns.get(command, 0)
+                mark = "later", command, answer, frozenset(result.branches)
+                if n < 2 or self.tried[mark] or any((command, family, n) in case.faults for family, _ in answer):
+                    continue
+                self.tried[mark] += 1
+                other = case.copy()
+                other.faults |= {(command, family, n): value for family, value in answer}
+                other.reason = f"{command} {n} answers {answer[0][1]}"
+                self.push(other, priority)
         for e in result.events:
             if e.kind == "accept":
                 if len(case.stdin) < 6 and self.tried["stdin", len(case.stdin), e.stmt.id] < 2:
@@ -667,8 +760,8 @@ class Explorer:
                     other = case.copy()
                     line = bytearray(b" " * e.data["size"])
                     if item is not None:
-                        for offset, size, t, _ in _elementary(item, -item.offset):
-                            line[offset : offset + size] = plausible(t, size, 1, False)
+                        for offset, size, t, name in _elementary(item, -item.offset):
+                            line[offset : offset + size] = plausible(t, size, 1, False, name)
                     other.stdin.append(bytes(line))
                     self.push(other, 0)
                 continue
@@ -747,7 +840,10 @@ class Explorer:
 
     def _grow(self, cases: list[Case] | None = None) -> None:
         """Long files, for page breaks, totals and tables that fill up."""
-        richest = cases or [c for c, _ in sorted(self.report.kept, key=lambda x: -len(x[1].covered))[:3]]
+        richest = list(cases or [c for c, _ in sorted(self.report.kept, key=lambda x: -len(x[1].covered))[:3]])
+        if self.aims - self.report.branches:
+            close = sorted((x for key, x in self.by_way.items() if key[0] in self.near), key=lambda x: -x[0])
+            richest += [c for c in {c.digest(): c for _, c in close}.values() if all(c is not x for x in richest)][:4]
         for case in richest:
             for path, f in case.files.items():
                 shape = self.shapes.get(path)
@@ -761,18 +857,26 @@ class Explorer:
                     other.files[path].tidy()
                     other.reason = f"{count} records in {path}"
                     self.push(other, 3)
+                if self.cics and shape.keys:
+                    other = case.copy()
+                    records = other.files[path].records
+                    for _ in range(25):
+                        records.insert(0, self._next_key(shape, records[0], len(records) + 1, -1))
+                    other.files[path].tidy()
+                    other.reason = f"25 records before in {path}"
+                    self.push(other, 1 if self.aims else 3)
 
     @staticmethod
-    def _next_key(shape: Shape, record: bytes, n: int) -> bytes:
+    def _next_key(shape: Shape, record: bytes, n: int, step: int = 1) -> bytes:
         """The same record again, with the next key when keys are unique."""
         if not shape.keys:
             return record
         offset, size = shape.keys[0]
         key = record[offset : offset + size]
         if key.isdigit():
-            key = b"%0*d" % (size, (int(key) + 1) % 10**size)
+            key = b"%0*d" % (size, (int(key) + step) % 10**size)
         else:
-            key = bytes((*key[:-1], min(key[-1] + 1, 126)))
+            key = bytes((*key[:-1], max(33, min(key[-1] + step, 126))))
         return record[:offset] + key + record[offset + size :]
 
     # -- solving -----------------------------------------------------------
@@ -829,62 +933,73 @@ class Explorer:
                 else:
                     rest.append((c, names))
             pool = rest
-        solver = z3.Solver()
-        solver.set("timeout", 1500)
-        memo = layer.memo
-        solver.add(terms.to_z3(target, memo))
+        script = layer.script
+        inside: set[int] = set()
+
+        def written(c: Any) -> str:
+            text, deeper = script.text(c)
+            inside.update(deeper)
+            return text
+
+        lines = [f"(assert {written(target)})"]
         marks: dict[str, Any] = {}
-        if core is None:
-            solver.add([terms.to_z3(c, memo) for c in chosen])
-        else:
-            mine = {id(c) for c in constraints}
-            for n, c in enumerate(chosen):
-                if id(c) in mine:
-                    marks[f"?{n}"] = c
-                    solver.assert_and_track(terms.to_z3(c, memo), f"?{n}")
-                else:
-                    solver.add(terms.to_z3(c, memo))
-        for name in sorted(needed):
+        mine = {id(c) for c in constraints} if core is not None else ()
+        for n, c in enumerate(chosen):
+            if id(c) in mine:
+                marks[f"c{n}"] = c
+                lines.append(f"(assert (! {written(c)} :named c{n}))")
+            else:
+                lines.append(f"(assert {written(c)})")
+        names = sorted(needed)
+        variables = {name: f"v{terms.Int(name).uid}" for name in names}
+        free, typed = [], []
+        for name, v in variables.items():
             if name.startswith("!"):
                 continue
             shape = layer.shapes.get(name)
             if shape is not None and not wide:
-                solver.add(terms.to_z3(shape, memo))
+                lines.append(f"(assert {written(shape)})")
+                if name in layer.typed_names:
+                    typed.append(v)
             elif shape is not None or wide:
-                v = z3.Int(name)
-                solver.add(v >= 0, v <= 255)
+                lines.append(f"(assert (<= 0 {v} 255))")
             elif not name.startswith(("status|", "answer|")):
-                v = z3.Int(name)
-                solver.add(v >= 32, v <= 126)
+                lines.append(f"(assert (<= 32 {v} 126))")
+                free.append(v)
         # Letters and digits when possible: people will read these tests.
-        free = [z3.Int(n) for n in sorted(needed) if n not in layer.shapes and not wide and not n.startswith(("!", "status|", "answer|"))]
-        typed = [z3.Int(n) for n in sorted(needed) if n in layer.typed_names and not wide]
         wishes = []
         if core is None and (free or typed):
-            solver.add(z3.Implies(_PLAIN, z3.And([z3.Or(z3.And(v >= 65, v <= 90), z3.And(v >= 48, v <= 57), v == 32) for v in (*free, *typed)])))
-            wishes = [[_PLAIN], []]
+            plain = " ".join(f"(or (<= 65 {v} 90) (<= 48 {v} 57) (= {v} 32))" for v in (*free, *typed))
+            lines.append(f"(declare-const plain Bool)(assert (=> plain (and {plain} true)))")
+            wishes.append("plain")
             if typed:
-                solver.add(z3.Implies(_KEYED, z3.And([v >= 32 for v in typed])))
-                wishes.insert(1, [_KEYED])
-        answer = solver.check(*wishes.pop(0)) if wishes else solver.check()
-        while wishes and answer == z3.unsat and solver.unsat_core():
-            answer = solver.check(*wishes.pop(0))
-        if answer != z3.sat:
-            if answer == z3.unsat:
+                lines.append(f"(declare-const keyed Bool)(assert (=> keyed (and {' '.join(f'(<= 32 {v})' for v in typed)} true)))")
+                wishes.append("keyed")
+        declared = sorted({*names, *(v for c in chosen for v in c.names()), *target.names(), *(
+            v for name in names if name in layer.shapes for v in layer.shapes[name].names())})
+        head = "(push)" + "".join(f"(declare-const v{terms.Int(name).uid} Int)" for name in declared)
+        wanted = [(name, v) for name, v in variables.items() if not name.startswith("!")]
+        values = f"(get-value ({' '.join(v for _, v in wanted)}))" if wanted else ""
+        text = head + "".join(script.definitions(inside)) + "".join(lines)
+        answer = ""
+        try:
+            for wish in (*wishes, ""):
+                answer = terms.ask(text + (f"(check-sat-assuming ({wish}))" if wish else "(check-sat)")).strip()
+                text = ""
+                if answer != "unsat" or wish and terms.ask("(get-unsat-core)").strip() == "()":
+                    break
+            if answer == "sat":
+                got = dict(_VALUE.findall(terms.ask(values))) if wanted else {}
+                return {name: int(got[v].replace("(- ", "-").rstrip(")")) for name, v in wanted if v in got}
+            if answer == "unsat":
                 self.report.unsat += 1
                 if core is not None:
-                    core += [id(marks[str(x)]) for x in solver.unsat_core()]
+                    core += [id(marks[x]) for x in terms.ask("(get-unsat-core)").strip().strip("()").split()]
             else:
                 self.report.unknown += 1
             return None
-        model = solver.model()
-        out = {}
-        for name in sorted(needed):
-            if not name.startswith("!"):
-                value = model[z3.Int(name)]
-                if value is not None:
-                    out[name] = value.as_long()
-        return out
+        finally:
+            terms.ask("(pop)")
 
     def _apply(self, case: Case, result: Result, model: dict[str, int], d: Decision) -> Case:
         other = case.copy()
@@ -898,14 +1013,14 @@ class Explorer:
             if source[0] == "answer":
                 if value == 0:
                     other.faults.pop(source[1:], None)
-                if value != result.layer.current_values[name]:
+                if value != result.layer.variables.value(name):
                     if value:
                         other.faults[source[1:]] = str(value)
                 continue
             if source[0] == "status":
-                old = result.layer.current_values
+                old = result.layer.variables.value
                 key = source[1:]
-                pair = statuses.setdefault(key, [old["|".join(map(str, (*source, k)))] for k in (0, 1)])
+                pair = statuses.setdefault(key, [old("|".join(map(str, (*source, k)))) for k in (0, 1)])
                 pair[offset] = value
             else:
                 edits[source][offset] = value
@@ -927,7 +1042,7 @@ class Explorer:
             holder[index] = bytes(data)
         for key, (a, b) in statuses.items():
             status = chr(a) + chr(b)
-            natural = "".join(chr(result.layer.current_values["|".join(map(str, ("status", *key, k)))]) for k in (0, 1))
+            natural = "".join(chr(result.layer.variables.value("|".join(map(str, ("status", *key, k))))) for k in (0, 1))
             if status == natural:
                 continue
             path, verb, n = key
@@ -971,8 +1086,32 @@ class Explorer:
                         out.append(solved)
         return out
 
-    def vary(self, case: Case) -> Iterator[Case]:
-        """The same case with other numbers in the fields that hold one."""
+    def feeding(self, names: frozenset[str]) -> dict[str, int]:
+        """These names and those they are calculated from, with the distance."""
+        from .align import names_in
+
+        if not self.sources:
+            for s in self.statements.values():
+                a = s.a
+                if s.verb == "MOVE":
+                    pairs = [(a["targets"], a["value"])]
+                elif s.verb in ("ADD", "SUBTRACT", "COMPUTE", "MULTIPLY", "DIVIDE"):
+                    pairs = [(a.get("giving") or a["to"], [a.get("from"), a.get("value"), a.get("left"), a.get("to")])]
+                else:
+                    continue
+                for targets, values in pairs:
+                    for target in names_in(targets):
+                        self.sources[target] |= set(names_in(values))
+        out = dict.fromkeys(names, 0)
+        for hop in (1, 2):
+            for name in [n for n, k in out.items() if k == hop - 1]:
+                for source in sorted(self.sources.get(name, ())):
+                    out.setdefault(source, hop)
+        return out
+
+    def vary(self, case: Case, named: frozenset[str] = frozenset()) -> Iterator[Case]:
+        """The same case with other numbers in the fields that hold one, those
+        that a statement names before the others."""
         places: list[tuple[str, Callable[[Case], list[bytes]], int, int, int, Type]] = []
         for path, f in case.files.items():
             shape = self.shapes.get(path)
@@ -985,6 +1124,21 @@ class Explorer:
         items = [i for i in self.linkage] if not self.cics else []
         for n, item in enumerate(items):
             places += [(name, lambda c: c.args, first + n, o, s, t) for o, s, t, name in _elementary(item, -item.offset) if t.kind == NUM]
+        near = self.feeding(named) if named else {}
+        places.sort(key=lambda x: near.get(x[0], 9))
+        together = [x for x in places if x[0] in near]
+        for digits_ in ("2857143", "61803399", "31415927") if len(together) > 1 else ():  # rounding shows when several are not round
+            other = case.copy()
+            for name, holder, n, offset, size, t in together:
+                k = max(1, (t.digits + 1) // 2 + (t.digits > 2))
+                data = V.write_number((int((digits_ * 3)[len(name) % 7 :][:k]), max(t.scale, 0)), size, t)
+                if data is not None:
+                    rows = holder(other)
+                    rows[n] = rows[n][:offset] + data + rows[n][offset + size :]
+            for f in other.files.values():
+                f.tidy()
+            other.reason = f"{case.reason}, other amounts" if case.reason else "other amounts"
+            yield other
         for name, holder, n, offset, size, t in places:
             digits = max(1, t.digits)
             for text in ("7" * (digits - digits // 3), "9" * digits, "1" * (digits // 2 + 1)):
@@ -1008,13 +1162,16 @@ class Explorer:
         left_branches = set(report.branches)
         left_statements = set(report.statements)
         left_findings = set(report.findings)
+        left_uses = set(report.uses)
         pool = list(report.kept)
         chosen = []
-        while pool and (left_branches or left_statements or left_findings):
+        while pool and (left_branches or left_statements or left_findings or left_uses):
             best = max(pool, key=lambda x: (
-                len(x[1].branches & left_branches) * 2 + len(x[1].covered & left_statements) + len(set(x[1].findings) & left_findings) * 3,
+                len(x[1].branches & left_branches) * 2 + len(x[1].covered & left_statements) + len(set(x[1].findings) & left_findings) * 3
+                + len(x[1].uses & left_uses),
                 -x[0].weight()))
-            gain = (best[1].branches & left_branches, best[1].covered & left_statements, set(best[1].findings) & left_findings)
+            gain = (best[1].branches & left_branches, best[1].covered & left_statements, set(best[1].findings) & left_findings,
+                    best[1].uses & left_uses)
             if not any(gain):
                 break
             chosen.append(best)
@@ -1022,6 +1179,7 @@ class Explorer:
             left_branches -= gain[0]
             left_statements -= gain[1]
             left_findings -= gain[2]
+            left_uses -= gain[3]
         chosen.sort(key=lambda x: x[0].weight())
         for n, (case, _) in enumerate(chosen, 1):
             case.name = f"case-{n:03}"
@@ -1031,7 +1189,7 @@ class Explorer:
 ENDLESS = 60  # calls of one missing program in a run
 
 
-_PLAIN, _KEYED = z3.Bool("?plain"), z3.Bool("?keyed")
+_VALUE = re.compile(r"\((v\d+) (\d+|\(- \d+\))\)")
 
 
 class _Hooks:
@@ -1049,15 +1207,20 @@ class _Hooks:
         if name in self.known:
             return self.known[name]
         if name in SYSTEM:
-            return SYSTEM[name]
+            return SYSTEM[name] or (lambda m, args: self._wait(name, m, args))
         return lambda m, args: self._stub(name, m, args)
+
+    def _wait(self, name: str, m: Machine, args: list[Any]) -> None:
+        self.counts[name] += 1
+        given = [m.snapshot(a) if a is not None else b"" for a in args]
+        self.calls.append((name, self.counts[name], given, given))
 
     def _stub(self, name: str, m: Machine, args: list[Any]) -> None:
         self.counts[name] += 1
         n = self.counts[name]
         if n > ENDLESS:
             raise StepLimit(name + ENDLESS_TEXT)
-        before = [a.raw() if a is not None else b"" for a in args]
+        before = [m.snapshot(a) if a is not None else b"" for a in args]
         after = []
         for k, a in enumerate(args):
             if a is None:
@@ -1074,11 +1237,7 @@ def _abend(m: Machine, args: list[Any]) -> None:
     raise Abend(m.field_number(args[0])[0] if args and args[0] is not None else 0)
 
 
-def _nothing(m: Machine, args: list[Any]) -> None:
-    return None
-
-
-SYSTEM = {"CEE3ABD": _abend, "ILBOABN0": _abend, "MVSWAIT": _nothing, "ILBOWAT0": _nothing}
+SYSTEM = {"CEE3ABD": _abend, "ILBOABN0": _abend, "MVSWAIT": None, "ILBOWAT0": None}
 
 
 # --------------------------------------------------------------------------
@@ -1186,10 +1345,15 @@ def _readable(raw: bytes, t: Type) -> bool:
     return True
 
 
-def plausible(t: Type, size: int, n: int, key: bool) -> bytes:
+def plausible(t: Type, size: int, n: int, key: bool, name: str = "") -> bytes:
+    if t.kind == NUM and t.scale == 0 and not key and (number := day(name, t.digits)) is not None:
+        return V.write_number((number, 0), size, t) or default_bytes(t, size)
     if t.kind == NUM:
         return V.write_number((n, 0) if t.scale <= 0 or n else (n, t.scale), size, t) or default_bytes(t, size)
     if t.kind in (ALNUM, ALPHA):
+        usual = sample(name, size, n)
+        if usual is not None and (t.kind == ALNUM or usual.strip().isalpha()) and (not key or usual != sample(name, size, n + 1)):
+            return usual
         if key:
             return b"%0*d" % (size, n % 10 ** min(size, 18)) if t.kind == ALNUM else b"A" * size
         return b"A".ljust(size)

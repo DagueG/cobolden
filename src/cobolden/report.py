@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .cics import NAMES
 from .suite import Project, get, number_text
 
 KEYS = {"'": "Enter", "_": "Clear", "%": "PA1", ">": "PA2", ",": "PA3", ":": "PF10", "#": "PF11", "@": "PF12",
@@ -61,7 +62,7 @@ def describe(row: dict[str, Any], suite: dict[str, Any]) -> dict[str, Any]:
         data = get(text) or b""
         if online and n == 1:
             at = suite["aid"]
-            given.append([f"Key pressed: {KEYS.get(chr(data[at]), 'unknown')}", []])
+            given.append([f"Key pressed: {KEYS.get(chr(data[at]), 'any other')}", []])
         elif online:
             given.append(["Communication area" if data else "No communication area (first screen)",
                           fields(data, layouts["COMMAREA"], important, "COMMAREA", True) if data else []])
@@ -75,10 +76,15 @@ def describe(row: dict[str, Any], suite: dict[str, Any]) -> dict[str, Any]:
             typed = fields(data, layouts.get("SCREEN", []), important, f"SCREEN {n}", True)
             given.append([f"Screen {n} as typed", typed or [["all fields", "empty", True]]])
         else:
-            given.append([f"{name} call {n} returns, area {k + 1}", [["value", readable(data), True]]])
+            text = " ".join(readable(data).split())
+            given.append([f"{name} call {n} returns, area {k + 1}", [["value", text if len(text) <= 60 else text[:57] + "...", True]]])
     for name, verb, n, status in row.get("faults", []):
-        given.append([f"{verb.capitalize()} {n} of {name} answers {status}" if verb not in ("CICS", "SQL")
-                      else f"{verb} {name.replace('-', ' ')} {n} answers {status}", []])
+        command = name.replace("-", " ")
+        given.append([f"CICS {command} {n} answers {NAMES.get(int(status), status)}" if verb == "CICS" else
+                      f"SQL {command} {n} answers {status}" if verb == "SQL" else
+                      f"CICS {command} {n} gives RESP2 = {status}" if verb == "RESP2" else
+                      f"SQL {command} {n} gives SQLERRD(3) = {status}" if verb == "SQLERRD" else
+                      f"{verb.capitalize()} {n} of {name} answers {status}", []])
     e = row["expected"]
     ending = {"normal": f"Ends with return code {e['code']}", "abend": f"Abends with code {e['code']}", "loop": "Never ends",
               "fault": "Crashes"}.get(e["ending"], e["ending"])
@@ -104,7 +110,7 @@ def describe(row: dict[str, Any], suite: dict[str, Any]) -> dict[str, Any]:
                 previous = fields(was, layouts.get(name, []), set(), name)
                 shown = [[a[0], f"{b[1]} becomes {a[1]}", True] for a, b in zip(shown, previous) if a[1] != b[1]]
             then.append([f"{name} record {records.index(r) + 1}", shown])
-    for (command, _, names, sizes, _), seen in zip(row.get("execs", []), e.get("seen", [])):
+    for (command, _, names, sizes, *_), seen in zip(row.get("execs", []), e.get("seen", [])):
         data, at, shown = get(seen) or b"", 0, []
         for name, size in zip(names, sizes):
             area = data[at : at + size]
@@ -113,8 +119,8 @@ def describe(row: dict[str, Any], suite: dict[str, Any]) -> dict[str, Any]:
                 layout = [x for x in suite["areas"].get(f"{command} {name}", []) if not (command == "CICS SEND MAP" and x[1] < 3)]
                 messages = {f"{name}.{x[2]}" for x in layout if "MSG" in x[2] or "MESSAGE" in x[2]}
                 shown += fields(area, layout, messages, name, True) if layout else [[name, readable(area), False]]
-            elif name in ("DATASET", "FILE", "PROGRAM", "TRANSID", "RIDFLD", "in"):
-                shown.append(["host variable" if name == "in" else name.lower(), readable(area), True])
+            elif name in ("DATASET", "FILE", "PROGRAM", "TRANSID", "RIDFLD") or name.startswith(":"):
+                shown.append([name[1:] if name.startswith(":") else name.lower(), readable(area), True])
         then.append([command, shown])
     return {"name": row["name"], "reason": row["reason"] or "a first ordinary run", "lines": row.get("lines", []), "given": given, "then": then}
 

@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "CRECUST",
+ "kind": "wrong field, average over several replies",
+ "what": "The average credit score is divided by the number of credit agencies asked instead of the number that replied.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "Valid name and date of birth; the 5 child transactions are started; FETCH ANY succeeds four times with WS-CHILD-DATA-CREDIT-SCORE 700 each, then returns NOTFINISHED with RESP2 52. Original: 2800 / 4 = 700. Modified: 2800 / 5 = 560. COMM-CREDIT-SCORE and the CUSTOMER record written differ. When all five agencies reply there is no difference."
+}

@@ -1,0 +1,8 @@
+{
+ "program": "COCRDSLC",
+ "kind": "missing cross-check added",
+ "what": "The card read by its number is only shown when it belongs to the account entered; otherwise it is reported as not found.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "COMMAREA with CDEMO-PGM-CONTEXT=1, Enter key, ACCTSIDI='00000000002', CARDSIDI='4111111111111111', CARDDAT record for that card with CARD-ACCT-ID=00000000001. Original: card details displayed. Modified: 'Did not find cards for this search condition', both fields in red, no details. If the account matches: no difference."
+}

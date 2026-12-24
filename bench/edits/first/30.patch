@@ -1,0 +1,15 @@
+--- a/app/cbl/CBEXPORT.cbl
++++ b/app/cbl/CBEXPORT.cbl
+@@ -316,7 +316,11 @@
+            PERFORM 3100-READ-ACCOUNT-RECORD
+            
+            PERFORM UNTIL WS-ACCOUNT-EOF
+-               PERFORM 3200-CREATE-ACCOUNT-EXP-REC                      
++               IF ACCT-ACTIVE-STATUS = 'N' AND ACCT-CURR-BAL = ZERO
++                   CONTINUE
++               ELSE
++                   PERFORM 3200-CREATE-ACCOUNT-EXP-REC
++               END-IF
+                PERFORM 3100-READ-ACCOUNT-RECORD
+            END-PERFORM
+            

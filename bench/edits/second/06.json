@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "CBACT04C",
+ "kind": "computation split in steps",
+ "what": "The monthly interest is computed in two steps through a monthly rate field with four decimals, which truncates the rate.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "One category balance record TRAN-CAT-BAL = 100000.00 whose disclosure group has DIS-INT-RATE = 10.00. Original: 100000.00 * 10.00 / 1200 = 833.33. Modified: 10.00 / 12 = 0.8333, then 100000.00 * 0.8333 / 100 = 833.30. TRAN-AMT of the interest record written to TRANSACT is 833.33 against 833.30. Rates such as 12.00 or 15.00 (exact twelfth) give no difference."
+}

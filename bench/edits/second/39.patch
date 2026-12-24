@@ -1,0 +1,11 @@
+--- a/src/base/cobol_src/BNK1CCS.cbl
++++ b/src/base/cobol_src/BNK1CCS.cbl
+@@ -953,7 +953,7 @@
+ 
+            STRING CUSTTITI DELIMITED BY SPACE,
+                   ' ' DELIMITED BY SIZE,
+-                  CHRISTNI DELIMITED BY SPACE,
++                  CHRISTNI DELIMITED BY '  ',
+                   ' ' DELIMITED BY SIZE,
+                   CUSTINSI  DELIMITED BY SPACE,
+                   ' ' DELIMITED BY SIZE,

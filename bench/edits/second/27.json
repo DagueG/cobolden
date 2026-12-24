@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "DELACC",
+ "kind": "new business rule, three conditions",
+ "what": "An account with a negative actual balance can no longer be deleted, except LOAN and MORTGAGE accounts.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "DELACC-ACCNO 00000001, SELECT returns ACCOUNT_TYPE 'CURRENT ' and ACCOUNT_ACTUAL_BALANCE -25.00. Original deletes the row, inserts the PROCTRAN row and returns DELACC-DEL-SUCCESS 'Y'. Modified executes neither DELETE nor INSERT and returns DELACC-DEL-SUCCESS 'N', DELACC-DEL-FAIL-CD '4'."
+}

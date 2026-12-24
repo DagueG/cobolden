@@ -1,0 +1,8 @@
+{
+ "program": "COMEN01C",
+ "kind": "refactoring (IF to EVALUATE)",
+ "what": "The validity test of the option (three conditions with OR) becomes an EVALUATE TRUE with three WHEN, and a duplicated MOVE before the XCTL is removed.",
+ "equivalent": true,
+ "difficulty": "medium",
+ "witness": "The three stacked WHEN are the same OR; the branch does the same MOVEs and the same send; the removed statement repeated the one just before it."
+}

@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "BNK1CCS",
+ "kind": "string handling",
+ "what": "The first name is copied up to two consecutive spaces instead of up to the first space, so that double first names are kept.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Enter with a valid form (CUSTNO2L 0): CUSTTITI 'Mr', CHRISTNI 'Mary Ann' (length 20 with trailing spaces or underscores), CUSTINSI 'B', CUSTSNI 'Smith', address and date of birth valid. SUBPGM-NAME in the LINK to CRECUST is 'Mr Mary B Smith' in the original and 'Mr Mary Ann B Smith' in the modified version. A single first name shorter than 19 characters gives no difference."
+}

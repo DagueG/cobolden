@@ -1,0 +1,10 @@
+--- a/app/cbl/CSUTLDTC.cbl
++++ b/app/cbl/CSUTLDTC.cbl
+@@ -136,6 +136,7 @@
+                  MOVE 'Invalid Era    '    TO WS-RESULT              
+               WHEN FC-UNSUPP-RANGE                                   
+                  MOVE 'Unsupp. Range  '    TO WS-RESULT              
++                 MOVE 0                    TO WS-SEVERITY-N
+               WHEN FC-INVALID-MONTH                                  
+                  MOVE 'Invalid month  '    TO WS-RESULT              
+               WHEN FC-BAD-PIC-STRING                                 

@@ -1,0 +1,8 @@
+{
+ "program": "CBCUS01C",
+ "kind": "new business rule (3 conditions)",
+ "what": "US customers who are primary card holders and have a FICO score under 580 get an extra 'LOW FICO CUSTOMER' line.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "One customer: CUST-ID=000000007, CUST-FICO-CREDIT-SCORE=579, CUST-PRI-CARD-HOLDER-IND='Y', CUST-ADDR-COUNTRY-CD='USA'. Modified displays 'LOW FICO CUSTOMER: 000000007' after the record, original does not. Any of the three conditions false: no difference."
+}

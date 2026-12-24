@@ -226,7 +226,7 @@ def f_numval(m: Any, args: list[Any]) -> V.Number:
     value = scale = 0
     seen = False
     for c in text:
-        if c.isdigit():
+        if "0" <= c <= "9":
             value = value * 10 + int(c)
             scale += seen
         elif c == ".":

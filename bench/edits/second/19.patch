@@ -1,0 +1,26 @@
+--- a/app/cbl/COUSR02C.cbl
++++ b/app/cbl/COUSR02C.cbl
+@@ -216,19 +216,13 @@
+                MOVE USRIDINI  OF COUSR2AI TO SEC-USR-ID
+                PERFORM READ-USER-SEC-FILE
+ 
+-               IF FNAMEI  OF COUSR2AI NOT = SEC-USR-FNAME
++               IF FNAMEI   OF COUSR2AI NOT = SEC-USR-FNAME OR
++                  LNAMEI   OF COUSR2AI NOT = SEC-USR-LNAME OR
++                  PASSWDI  OF COUSR2AI NOT = SEC-USR-PWD   OR
++                  USRTYPEI OF COUSR2AI NOT = SEC-USR-TYPE
+                    MOVE FNAMEI   OF COUSR2AI TO SEC-USR-FNAME
+-                   SET USR-MODIFIED-YES TO TRUE
+-               END-IF
+-               IF LNAMEI  OF COUSR2AI NOT = SEC-USR-LNAME
+                    MOVE LNAMEI   OF COUSR2AI TO SEC-USR-LNAME
+-                   SET USR-MODIFIED-YES TO TRUE
+-               END-IF
+-               IF PASSWDI  OF COUSR2AI NOT = SEC-USR-PWD
+                    MOVE PASSWDI  OF COUSR2AI TO SEC-USR-PWD
+-                   SET USR-MODIFIED-YES TO TRUE
+-               END-IF
+-               IF USRTYPEI  OF COUSR2AI NOT = SEC-USR-TYPE
+                    MOVE USRTYPEI OF COUSR2AI TO SEC-USR-TYPE
+                    SET USR-MODIFIED-YES TO TRUE
+                END-IF

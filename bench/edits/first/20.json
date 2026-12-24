@@ -1,0 +1,8 @@
+{
+ "program": "CBACT01C",
+ "kind": "missing ELSE added",
+ "what": "A non-zero cycle debit is now copied to OUT-ACCT-CURR-CYC-DEBIT (the original only fills the field when the debit is zero).",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Two accounts: first ACCT-CURR-CYC-DEBIT=0, second ACCT-CURR-CYC-DEBIT=100.00. Second OUTFILE record: original does not set the field (stale content, 2525.00 left by the first record), modified writes 100.00."
+}

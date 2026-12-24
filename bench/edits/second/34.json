@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "BNK1CCA",
+ "kind": "moved initialisation, table loop",
+ "what": "The default '+' sign of the balances is set once before the loop over the accounts instead of for each account, so a '-' sticks for the following lines.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "CUSTNOI '0000000001', INQACCCU returns CUSTOMER-FOUND 'Y', COMM-SUCCESS 'Y', NUMBER-OF-ACCOUNTS 2, first account COMM-AVAIL-BAL -50.00 and COMM-ACTUAL-BAL -50.00, second account 100.00 and 100.00. In ACCOUNTO(2) the original shows '+0000000100.00' twice, the modified version '-0000000100.00' twice. One account, or a negative balance only on the last one, shows no difference."
+}

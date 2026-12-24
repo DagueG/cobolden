@@ -1,0 +1,8 @@
+{
+ "program": "CSUTLDTC",
+ "kind": "error handling (severity)",
+ "what": "A date outside the supported Lilian range is downgraded to severity 0 (result text unchanged).",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "LS-DATE='1400-01-01', LS-DATE-FORMAT='YYYY-MM-DD': CEEDAYS returns severity 3, message 2513 (feedback X'000309D159C3C5C5'). Original: LS-RESULT starts with '0003', RETURN-CODE 3. Modified: '0000', RETURN-CODE 0, still 'Unsupp. Range' and 2513."
+}

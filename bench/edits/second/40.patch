@@ -1,0 +1,11 @@
+--- a/src/base/cobol_src/BNK1DCS.cbl
++++ b/src/base/cobol_src/BNK1DCS.cbl
+@@ -903,7 +903,7 @@
+       *    Check to see if there was any data returned,
+       *    if not output an error message
+       *
+-           IF INQCUST-NAME = SPACES AND INQCUST-ADDR = SPACES
++           IF INQCUST-INQ-SUCCESS NOT = 'Y'
+               MOVE SPACES TO MESSAGEO
+               MOVE 'Sorry, but that customer number was not found.' TO
+                  MESSAGEO

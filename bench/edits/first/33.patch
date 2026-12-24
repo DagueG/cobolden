@@ -1,0 +1,11 @@
+--- a/app/cbl/CBSTM03B.CBL
++++ b/app/cbl/CBSTM03B.CBL
+@@ -186,7 +186,7 @@
+            END-IF.
+ 
+            IF M03B-READ-K
+-               MOVE LK-M03B-KEY (1:LK-M03B-KEY-LN) TO FD-CUST-ID
++               MOVE LK-M03B-KEY TO FD-CUST-ID
+                READ CUST-FILE INTO LK-M03B-FLDT
+                END-READ
+                GO TO 3900-EXIT

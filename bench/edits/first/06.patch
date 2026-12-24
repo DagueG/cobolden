@@ -1,0 +1,32 @@
+--- a/app/cbl/CBTRN02C.cbl
++++ b/app/cbl/CBTRN02C.cbl
+@@ -188,6 +188,11 @@
+                                                                                 
+         01 WS-FLAGS.                                                            
+            05 WS-CREATE-TRANCAT-REC         PIC X(01) VALUE 'N'.                
++
++        01 WS-PREVIOUS-TRAN.
++           05 WS-PREV-CARD-NUM              PIC X(16) VALUE SPACES.
++           05 WS-PREV-AMT                   PIC S9(09)V99 VALUE 0.
++           05 WS-PREV-MERCHANT-ID           PIC 9(09) VALUE 0.
+                                                                                 
+       *****************************************************************         
+        PROCEDURE DIVISION.                                                      
+@@ -374,6 +379,17 @@
+            ELSE                                                                 
+               CONTINUE                                                          
+            END-IF                                                               
++           IF WS-VALIDATION-FAIL-REASON = 0
++              AND DALYTRAN-CARD-NUM = WS-PREV-CARD-NUM
++              AND DALYTRAN-AMT = WS-PREV-AMT
++              AND DALYTRAN-MERCHANT-ID = WS-PREV-MERCHANT-ID
++              MOVE 104 TO WS-VALIDATION-FAIL-REASON
++              MOVE 'DUPLICATE TRANSACTION'
++                TO WS-VALIDATION-FAIL-REASON-DESC
++           END-IF
++           MOVE DALYTRAN-CARD-NUM    TO WS-PREV-CARD-NUM
++           MOVE DALYTRAN-AMT         TO WS-PREV-AMT
++           MOVE DALYTRAN-MERCHANT-ID TO WS-PREV-MERCHANT-ID
+       * ADD MORE VALIDATIONS HERE                                               
+            EXIT.                                                                
+                                                                                 

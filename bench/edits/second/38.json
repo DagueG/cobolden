@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "BNK1UAC",
+ "kind": "duplicate code removed",
+ "what": "The second of two identical checks of the next statement date is removed.",
+ "equivalent": true,
+ "difficulty": "easy",
+ "witness": "Nothing can differ: the two IF statements test the same five conditions on the same fields, with nothing in between, and do the same two moves, so when the first one is true the second only repeated its effect."
+}

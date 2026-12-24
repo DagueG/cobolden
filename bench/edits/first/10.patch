@@ -1,0 +1,11 @@
+--- a/app/cbl/CBTRN03C.cbl
++++ b/app/cbl/CBTRN03C.cbl
+@@ -171,7 +171,7 @@
+              IF END-OF-FILE = 'N'                                               
+                 PERFORM 1000-TRANFILE-GET-NEXT                                  
+                 IF TRAN-PROC-TS (1:10) >= WS-START-DATE                         
+-                   AND TRAN-PROC-TS (1:10) <= WS-END-DATE                       
++                   AND TRAN-PROC-TS (1:10) < WS-END-DATE
+                    CONTINUE                                                     
+                 ELSE                                                            
+                    NEXT SENTENCE                                                

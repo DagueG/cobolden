@@ -1,0 +1,757 @@
+[
+ {
+  "id": "01",
+  "program": "CBTRN02C",
+  "equivalent": false,
+  "what": "The cross-reference read is skipped when the card number is the same as on the previous daily transaction (lookup cache), but a failed lookup is cached as if it had succeeded.",
+  "difficulty": "hard",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1929,
+  "differences": [
+   [
+    "DALYREJS record 1, FD-VALIDATION-TRAILER: before '0100INVALID CARD NUMBER FOUND', after '0101ACCOUNT RECORD NOT FOUND'"
+   ]
+  ],
+  "open": [],
+  "seconds": 39.5
+ },
+ {
+  "id": "02",
+  "program": "CBTRN02C",
+  "equivalent": false,
+  "what": "A duplicate key (file status 22) when writing the transaction file is now reported and skipped instead of abending the job.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1718,
+  "differences": [
+   [
+    "ending: before abend 999, after normal 0",
+    "output line 3: before 'ERROR WRITING TO TRANSACTION FILE', after 'DUPLICATE TRANSACTION SKIPPED: 0000000000000001'"
+   ]
+  ],
+  "open": [],
+  "seconds": 44.3
+ },
+ {
+  "id": "03",
+  "program": "CBTRN02C",
+  "equivalent": false,
+  "what": "The two consecutive checks (credit limit, then expiration date) are merged into one EVALUATE TRUE, so the first failing check wins instead of the last one.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1747,
+  "differences": [
+   [
+    "DALYREJS record 1, FD-VALIDATION-TRAILER: before '0103TRANSACTION RECEIVED AFTER ACCT EXPIRATION', after '0102OVERLIMIT TRANSACTION'"
+   ]
+  ],
+  "open": [],
+  "seconds": 44.6
+ },
+ {
+  "id": "04",
+  "program": "CBTRN03C",
+  "equivalent": false,
+  "what": "The account total is written when the account changes instead of each time the card number changes.",
+  "difficulty": "hard",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1612,
+  "differences": [
+   [
+    "TRANREPT: before 7 records, after 5",
+    "TRANREPT record 6: before 'Account Total...............................................', after no such record",
+    "TRANREPT record 7: before '------------------------------------------------------------', after no such record"
+   ]
+  ],
+  "open": [],
+  "seconds": 43.2
+ },
+ {
+  "id": "05",
+  "program": "CBTRN03C",
+  "equivalent": false,
+  "what": "The page break test on MOD(line counter, page size) = 0 is replaced by a comparison with the next break line, so a page break is no longer missed when account total lines make the counter jump over a multiple of 20.",
+  "difficulty": "hard",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1187,
+  "differences": [
+   [
+    "output line 20: before 'WS-PAGE-TOTAL00000001600+', after 'WS-PAGE-TOTAL00000000100+'",
+    "TRANREPT: before 25 records, after 31",
+    "TRANREPT record 22, FD-REPTFILE-REC: before '0000000000000001 00000000001 01-REFUND          00', after 'Page Total .......................................'",
+    "TRANREPT record 23, FD-REPTFILE-REC: before 'Page Total .......................................', after '--------------------------------------------------'",
+    "TRANREPT record 24, FD-REPTFILE-REC: before '--------------------------------------------------', after 'DALYREPT                              Daily Transa'"
+   ]
+  ],
+  "open": [],
+  "seconds": 49.9
+ },
+ {
+  "id": "06",
+  "program": "CBACT04C",
+  "equivalent": false,
+  "what": "The monthly interest is computed in two steps through a monthly rate field with four decimals, which truncates the rate.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1395,
+  "differences": [
+   [
+    "TRANSACT record 1, TRAN-AMT: before 833333.33, after 832999.99"
+   ]
+  ],
+  "open": [],
+  "seconds": 31.6
+ },
+ {
+  "id": "07",
+  "program": "CBACT04C",
+  "equivalent": false,
+  "what": "The sequence number used as suffix of the generated transaction id restarts at 1 for each account instead of running over the whole file.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1727,
+  "differences": [
+   [
+    "TRANSACT record 2, TRAN-ID: before '2026-12-24000002', after '2026-12-24000001'"
+   ]
+  ],
+  "open": [],
+  "seconds": 25.4
+ },
+ {
+  "id": "08",
+  "program": "CBACT04C",
+  "equivalent": true,
+  "what": "In the main loop the test END-OF-FILE = 'N' and its ELSE branch (update of the last account) are removed because they are unreachable.",
+  "difficulty": "hard",
+  "status": "unsettled",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 1084,
+  "differences": [],
+  "open": [
+   "line 189: END-OF-FILE = 'N' was never false",
+   "line 220: PERFORM was never run"
+  ],
+  "seconds": 51.1
+ },
+ {
+  "id": "09",
+  "program": "CBACT01C",
+  "equivalent": false,
+  "what": "The current cycle debit is now copied to the output record when it is not zero; before, the output field was only set (to 2525.00) for a zero debit.",
+  "difficulty": "easy",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 931,
+  "differences": [
+   [
+    "OUTFILE record 1, OUT-ACCT-CURR-CYC-DEBIT: before X'00000000000000', after 1.00"
+   ]
+  ],
+  "open": [],
+  "seconds": 10.3
+ },
+ {
+  "id": "10",
+  "program": "CBTRN01C",
+  "equivalent": false,
+  "what": "The reset of the account read status is moved from inside the loop to before it, so once an account is missing the status stays bad for all later transactions.",
+  "difficulty": "medium",
+  "status": "none",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 1288,
+  "differences": [],
+  "open": [],
+  "seconds": 51.1
+ },
+ {
+  "id": "11",
+  "program": "CBACT03C",
+  "equivalent": true,
+  "what": "The two nested IF blocks after the READ (status to APPL-RESULT, then APPL-RESULT to action) become one EVALUATE on the file status.",
+  "difficulty": "easy",
+  "status": "none",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 376,
+  "differences": [],
+  "open": [],
+  "seconds": 6.3
+ },
+ {
+  "id": "12",
+  "program": "CBTRN03C",
+  "equivalent": false,
+  "what": "At end of file the amount of the last transaction is no longer added a second time to the page total, and the total of the last account is written before the page and grand totals.",
+  "difficulty": "easy",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 992,
+  "differences": [
+   [
+    "TRANREPT: before 8 records, after 10",
+    "TRANREPT record 6, FD-REPTFILE-REC: before 'Page Total .......................................', after 'Account Total.....................................'",
+    "TRANREPT record 8, FD-REPTFILE-REC: before 'Grand Total.......................................', after 'Page Total .......................................'"
+   ]
+  ],
+  "open": [],
+  "seconds": 42.7
+ },
+ {
+  "id": "13",
+  "program": "COBIL00C",
+  "equivalent": false,
+  "what": "After a full bill payment the balance is set to zero instead of being computed as balance minus transaction amount, although the amount field has one integer digit less than the balance.",
+  "difficulty": "hard",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 2098,
+  "differences": [
+   [
+    "CICS REWRITE, FROM record 1, ACCT-CURR-BAL: before 9000000000.00, after 0.00"
+   ]
+  ],
+  "open": [],
+  "seconds": 39.8
+ },
+ {
+  "id": "14",
+  "program": "COTRN00C",
+  "equivalent": false,
+  "what": "The last transaction id of the page is saved for every row filled instead of only for row 10; this helps an incomplete page but breaks backward paging, where rows are filled from 10 down to 1.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1963,
+  "differences": [
+   [
+    "CICS RETURN, COMMAREA record 1, CDEMO-CT00-TRNID-LAST: before 'KELLER', after '0000000000000101'"
+   ]
+  ],
+  "open": [],
+  "seconds": 61.4
+ },
+ {
+  "id": "15",
+  "program": "COTRN02C",
+  "equivalent": false,
+  "what": "A transaction whose processing date is earlier than its origin date is now refused.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1620,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, TPROCDTL: before 0, after -1",
+    "CICS SEND MAP, FROM record 1, CONFIRML: before -1, after 0",
+    "CICS SEND MAP, FROM record 1, ERRMSGO: before 'Confirm to add this transaction...', after 'Proc Date can NOT be before Orig Date...'"
+   ]
+  ],
+  "open": [],
+  "seconds": 40.2
+ },
+ {
+  "id": "16",
+  "program": "CORPT00C",
+  "equivalent": false,
+  "what": "The WRITEQ TD of a JCL line is moved into the ELSE branch of the end test, so the closing /*EOF line is no longer sent to the internal reader queue.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 2,
+  "extreme": false,
+  "inputs": 1476,
+  "differences": [
+   [
+    "CICS WRITEQ TD, FROM record 1, JCL-RECORD: before '// NOTIFY=&SYSUID', after \"//TRNRPT00 JOB 'TRAN REPORT',CLASS=A,MSGCLASS=0,\""
+   ],
+   [
+    "before CICS WRITEQ TD JOBS, after CICS SEND MAP CORPT0A 'Monthly report submitted for printing ...'"
+   ]
+  ],
+  "open": [],
+  "seconds": 40.4
+ },
+ {
+  "id": "17",
+  "program": "COSGN00C",
+  "equivalent": false,
+  "what": "After a correct password only user types 'A' and 'U' are let in; any other type, formerly sent to the user menu, now gets an error message.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 64,
+  "differences": [
+   [
+    "before CICS XCTL COMEN01C, after CICS SEND MAP COSGN0A 'Unknown user type. Contact Admin ...'"
+   ]
+  ],
+  "open": [],
+  "seconds": 11.1
+ },
+ {
+  "id": "18",
+  "program": "COACTVWC",
+  "equivalent": false,
+  "what": "The account details are shown only when both the account and the customer were found, instead of either one.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1334,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, ACSTTUSO: before ' ', after X'00'",
+    "CICS SEND MAP, FROM record 1, ADTOPENO: before ' ', after X'00000000000000000000'",
+    "CICS SEND MAP, FROM record 1, ACRDLIMO: before '+           .00', after X'000000000000000000000000000000'",
+    "CICS SEND MAP, FROM record 1, AEXPDTO: before ' ', after X'00000000000000000000'",
+    "CICS SEND MAP, FROM record 1, ACSHLIMO: before '+           .00', after X'000000000000000000000000000000'",
+    "CICS SEND MAP, FROM record 1, AREISDTO: before ' ', after X'00000000000000000000'"
+   ]
+  ],
+  "open": [],
+  "seconds": 37.8
+ },
+ {
+  "id": "19",
+  "program": "COUSR02C",
+  "equivalent": true,
+  "what": "The four compare-and-move blocks of the user update are merged into one IF with OR that moves the four fields together.",
+  "difficulty": "medium",
+  "status": "none",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 1618,
+  "differences": [],
+  "open": [],
+  "seconds": 52.5
+ },
+ {
+  "id": "20",
+  "program": "COUSR00C",
+  "equivalent": true,
+  "what": "In forward paging the page number increment and the next-page flag, duplicated in both branches, are factored out of the IF.",
+  "difficulty": "hard",
+  "status": "none",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 1249,
+  "differences": [],
+  "open": [],
+  "seconds": 65.7
+ },
+ {
+  "id": "21",
+  "program": "DBCRFUN",
+  "equivalent": false,
+  "what": "The MORTGAGE/LOAN check for payments inside the debit block is removed because the same check is repeated further down; the balance check now comes first.",
+  "difficulty": "hard",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 760,
+  "differences": [
+   [
+    "the area given back to the caller, COMM-FAIL-CODE: before '4', after '3'"
+   ]
+  ],
+  "open": [],
+  "seconds": 25.2
+ },
+ {
+  "id": "22",
+  "program": "XFRFUN",
+  "equivalent": false,
+  "what": "When the update of the TO account fails with -911, the timeout report now tests the timeout reason code (13172894, as in the SELECT path) instead of the deadlock one.",
+  "difficulty": "hard",
+  "status": "differs",
+  "confirmed": 2,
+  "extreme": false,
+  "inputs": 778,
+  "differences": [
+   [
+    "output line 2: before nothing, after 'TIMEOUT DETECTED!'"
+   ],
+   [
+    "CICS LINK, COMMAREA record 1, ABND-FREEFORM: before ' ', after 'UAD010-TO(5) - timeout detected  EIBRESP=+00000000'"
+   ]
+  ],
+  "open": [],
+  "seconds": 42.4
+ },
+ {
+  "id": "23",
+  "program": "CREACC",
+  "equivalent": false,
+  "what": "The account type check by leading characters is rewritten with a level 88 list, which compares the full eight characters.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 927,
+  "differences": [
+   [
+    "before CICS ENQ, after CICS RETURN",
+    "the area given back to the caller, COMM-EYECATCHER: before 'ACCT', after 'A'",
+    "the area given back to the caller, COMM-SORTCODE: before 987654, after 1",
+    "the area given back to the caller, COMM-NUMBER: before 2, after 1",
+    "the area given back to the caller, COMM-OPENED: before 24122026, after 1"
+   ]
+  ],
+  "open": [],
+  "seconds": 36.5
+ },
+ {
+  "id": "24",
+  "program": "CREACC",
+  "equivalent": true,
+  "what": "The computation of the next statement date with its leap year handling is removed from CALCULATE-DATES, because WRITE-ACCOUNT-DB2 computes the stored date again.",
+  "difficulty": "hard",
+  "status": "unsettled",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 901,
+  "differences": [],
+  "open": [
+   "line 1156: LEAP-YEAR = ZERO was never tested",
+   "line 1160: LEAP-YEAR > 0 was never tested",
+   "line 1165: LEAP-YEAR = ZERO was never tested",
+   "line 1146: this WHEN was never chosen",
+   "line 1151: this WHEN was never chosen",
+   "line 1150: COMPUTE was never run",
+   "line 1152: COMPUTE was never run",
+   "line 1153: DIVIDE was never run",
+   "line 1156: IF was never run",
+   "line 1157: DIVIDE was never run",
+   "line 1160: IF was never run",
+   "line 1161: ADD was never run",
+   "line 1163: DIVIDE was never run",
+   "line 1165: IF was never run",
+   "line 1166: ADD was never run"
+  ],
+  "seconds": 48.8
+ },
+ {
+  "id": "25",
+  "program": "CRECUST",
+  "equivalent": false,
+  "what": "The average credit score is divided by the number of credit agencies asked instead of the number that replied.",
+  "difficulty": "hard",
+  "status": "differs",
+  "confirmed": 2,
+  "extreme": false,
+  "inputs": 1625,
+  "differences": [
+   [
+    "the area given back to the caller, COMM-CREDIT-SCORE: before 1, after 0"
+   ],
+   [
+    "the area given back to the caller, COMM-CREDIT-SCORE: before 1, after 0"
+   ]
+  ],
+  "open": [],
+  "seconds": 61.2
+ },
+ {
+  "id": "26",
+  "program": "CRECUST",
+  "equivalent": false,
+  "what": "The age used for the limit of 150 years now takes into account whether the birthday has been reached this year.",
+  "difficulty": "hard",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1535,
+  "differences": [
+   [
+    "before CICS RETURN, after CICS ENQ",
+    "the area given back to the caller, COMM-FAIL-CODE: before 'O', after '4'"
+   ]
+  ],
+  "open": [],
+  "seconds": 42.7
+ },
+ {
+  "id": "27",
+  "program": "DELACC",
+  "equivalent": false,
+  "what": "An account with a negative actual balance can no longer be deleted, except LOAN and MORTGAGE accounts.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 340,
+  "differences": [
+   [
+    "before SQL DELETE, after nothing more",
+    "the area given back to the caller, DELACC-DEL-SUCCESS: before 'Y', after 'N'",
+    "the area given back to the caller, DELACC-DEL-FAIL-CD: before ' ', after '4'"
+   ]
+  ],
+  "open": [],
+  "seconds": 11.0
+ },
+ {
+  "id": "28",
+  "program": "DELCUS",
+  "equivalent": false,
+  "what": "If DELACC reports that the deletion of one account failed (code 3), the customer is kept and the error is returned; before, the result of DELACC was ignored.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 663,
+  "differences": [
+   [
+    "the area given back to the caller, COMM-DEL-SUCCESS: before 'Y', after 'N'",
+    "the area given back to the caller, COMM-DEL-FAIL-CD: before ' ', after '3'"
+   ]
+  ],
+  "open": [],
+  "seconds": 25.6
+ },
+ {
+  "id": "29",
+  "program": "INQCUST",
+  "equivalent": false,
+  "what": "The compound condition of the record not found case is simplified with an OR where an AND is needed, so it is true for every customer number.",
+  "difficulty": "hard",
+  "status": "none",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 1402,
+  "differences": [],
+  "open": [],
+  "seconds": 51.8
+ },
+ {
+  "id": "30",
+  "program": "UPDACC",
+  "equivalent": false,
+  "what": "The host variable of the interest rate is shortened to match the DECIMAL(4,2) column, so the two high digits of the requested rate are lost.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 66,
+  "differences": [
+   [
+    "SQL UPDATE, :HV-ACCOUNT-INT-RATE: before X'000010', after 1.00",
+    "SQL UPDATE, :HV-ACCOUNT-INT-RATE, byte 4: before X'0C', after ''"
+   ]
+  ],
+  "open": [],
+  "seconds": 3.7
+ },
+ {
+  "id": "31",
+  "program": "INQACC",
+  "equivalent": false,
+  "what": "In the path that returns the last account, the move of the next statement date to the reformat area is lost, so the last statement date is returned as next statement date.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 350,
+  "differences": [
+   [
+    "the area given back to the caller, INQACC-NEXT-STMT-DT: before 'AAAAAAAA', after X'0000000000000000'"
+   ]
+  ],
+  "open": [],
+  "seconds": 20.1
+ },
+ {
+  "id": "32",
+  "program": "INQACCCU",
+  "equivalent": true,
+  "what": "The setting of COMM-SUCCESS to 'Y' at the end of the cursor is removed in FETCH-DATA.",
+  "difficulty": "medium",
+  "status": "none",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 321,
+  "differences": [],
+  "open": [],
+  "seconds": 45.9
+ },
+ {
+  "id": "33",
+  "program": "UPDCUST",
+  "equivalent": true,
+  "what": "The three overlapping IF blocks that copy the new name and address are replaced by one simple test per field.",
+  "difficulty": "medium",
+  "status": "unsettled",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 2339,
+  "differences": [],
+  "open": [
+   "line 272: COMM-ADDR <> SPACE was never false",
+   "line 272: COMM-ADDR <> ' ' was never tested"
+  ],
+  "seconds": 51.1
+ },
+ {
+  "id": "34",
+  "program": "BNK1CCA",
+  "equivalent": false,
+  "what": "The default '+' sign of the balances is set once before the loop over the accounts instead of for each account, so a '-' sticks for the following lines.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 2,
+  "extreme": false,
+  "inputs": 387,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, ACCOUNTO from byte 37: before '1       +1111111111.11  +1111111111.11', after '1        1111111111.11  +1111111111.11'",
+    "CICS SEND MAP, FROM record 1, ACCOUNTO from byte 37: before '1       +1111111111.11  +1111111111.11', after '1        1111111111.11  +1111111111.11'",
+    "CICS SEND MAP, FROM record 1, ACCOUNTO from byte 37: before '1       +1111111111.11  +1111111111.11', after '1        1111111111.11  +1111111111.11'",
+    "CICS SEND MAP, FROM record 1, ACCOUNTO from byte 37: before '1       +1111111111.11  +1111111111.11', after '1        1111111111.11  +1111111111.11'",
+    "CICS SEND MAP, FROM record 1, ACCOUNTO from byte 37: before '1       +1111111111.11  +1111111111.11', after '1        1111111111.11  +1111111111.11'",
+    "CICS SEND MAP, FROM record 1, ACCOUNTO from byte 37: before '1       +1111111111.11  +1111111111.11', after '1        1111111111.11  +1111111111.11'"
+   ],
+   [
+    "CICS SEND MAP, FROM record 1, ACCOUNTO from byte 53: before '111.11  +1111111111.11', after '111.11   1111111111.11'",
+    "CICS SEND MAP, FROM record 1, ACCOUNTO from byte 53: before '111.11  +1111111111.11', after '111.11   1111111111.11'",
+    "CICS SEND MAP, FROM record 1, ACCOUNTO from byte 53: before '111.11  +1111111111.11', after '111.11   1111111111.11'",
+    "CICS SEND MAP, FROM record 1, ACCOUNTO from byte 53: before '111.11  +1111111111.11', after '111.11   1111111111.11'",
+    "CICS SEND MAP, FROM record 1, ACCOUNTO from byte 53: before '111.11  +1111111111.11', after '111.11   1111111111.11'",
+    "CICS SEND MAP, FROM record 1, ACCOUNTO from byte 53: before '111.11  +1111111111.11', after '111.11   1111111111.11'"
+   ]
+  ],
+  "open": [],
+  "seconds": 55.8
+ },
+ {
+  "id": "35",
+  "program": "BNK1CAC",
+  "equivalent": false,
+  "what": "An overdraft limit other than zero is refused for LOAN and MORTGAGE accounts.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1309,
+  "differences": [
+   [
+    "before CICS LINK CREACC, after CICS SEND MAP BNK1CA 'No overdraft allowed with this account type.'"
+   ]
+  ],
+  "open": [],
+  "seconds": 36.2
+ },
+ {
+  "id": "36",
+  "program": "BNK1CRA",
+  "equivalent": false,
+  "what": "An amount of zero typed with digits only is now refused, as was already the case for an amount with a decimal point.",
+  "difficulty": "easy",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 597,
+  "differences": [
+   [
+    "before CICS LINK DBCRFUN, after CICS SEND MAP BNK1CD 'Please supply a non-zero amount.'"
+   ]
+  ],
+  "open": [],
+  "seconds": 31.3
+ },
+ {
+  "id": "37",
+  "program": "BNK1TFN",
+  "equivalent": false,
+  "what": "The check for account number zero is made before the check that both accounts are different.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1338,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, MESSAGEO: before 'The FROM & TO account should be different', after 'Account no 00000000 is not valid'"
+   ]
+  ],
+  "open": [],
+  "seconds": 53.3
+ },
+ {
+  "id": "38",
+  "program": "BNK1UAC",
+  "equivalent": true,
+  "what": "The second of two identical checks of the next statement date is removed.",
+  "difficulty": "easy",
+  "status": "none",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 1680,
+  "differences": [],
+  "open": [],
+  "seconds": 46.5
+ },
+ {
+  "id": "39",
+  "program": "BNK1CCS",
+  "equivalent": false,
+  "what": "The first name is copied up to two consecutive spaces instead of up to the first space, so that double first names are kept.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1406,
+  "differences": [
+   [
+    "CICS LINK, COMMAREA record 1, ABND-DATE: before X'4D4152592000002000', after X'4D41525920414E4E2000'",
+    "CICS LINK, COMMAREA record 1, ABND-TIME: before ' ', after X'002000'"
+   ]
+  ],
+  "open": [],
+  "seconds": 42.3
+ },
+ {
+  "id": "40",
+  "program": "BNK1DCS",
+  "equivalent": false,
+  "what": "Whether the customer was found is now decided by the success flag of INQCUST instead of a blank name and a blank address.",
+  "difficulty": "medium",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 709,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, SORTCO: before X'000000000000', after ' '",
+    "CICS SEND MAP, FROM record 1, CUSTNO2O: before X'00000000000000000000', after ' '",
+    "CICS SEND MAP, FROM record 1, CUSTNAMO: before X'000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000', after ' '",
+    "CICS SEND MAP, FROM record 1, CUSTAD1O: before X'000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000', after ' '",
+    "CICS SEND MAP, FROM record 1, CUSTAD2O: before X'000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000', after ' '",
+    "CICS SEND MAP, FROM record 1, CUSTAD3O: before X'00000000000000000000000000000000000000000000000000000000000000000000000000000000', after ' '"
+   ]
+  ],
+  "open": [],
+  "seconds": 25.7
+ }
+]

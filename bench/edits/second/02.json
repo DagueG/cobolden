@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "CBTRN02C",
+ "kind": "error handling, file status",
+ "what": "A duplicate key (file status 22) when writing the transaction file is now reported and skipped instead of abending the job.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Two valid DALYTRAN records with the same DALYTRAN-ID = '0000000000000001' (known card, account within limit and not expired). The second WRITE gives TRANFILE-STATUS 22. Original: displays 'ERROR WRITING TO TRANSACTION FILE', the file status line, 'ABENDING PROGRAM' and calls CEE3ABD with 999. Modified: displays 'DUPLICATE TRANSACTION SKIPPED: 0000000000000001' and ends normally with 2 processed, 0 rejected."
+}

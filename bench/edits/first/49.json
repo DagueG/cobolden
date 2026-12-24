@@ -1,0 +1,8 @@
+{
+ "program": "COUSR00C",
+ "kind": "dropped condition",
+ "what": "At the end of a forward page the page number is always increased, even when no user was read.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Enter key, no selection, USRIDINI='ZZZZZZZZ' and no user id at or after it (STARTBR NOTFND). Original: page number stays 0 (PAGENUM 00000000 and COMMAREA). Modified: page number 1. As soon as one user is listed: no difference."
+}

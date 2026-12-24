@@ -197,6 +197,7 @@ class Stmt:
     file: str
     a: dict[str, Any] = field(default_factory=dict)
     id: int = -1
+    span: tuple[int, int] = (0, 0)  # its tokens, first and last + 1
 
     def __getattr__(self, name: str) -> Any:  # only called when not a slot
         try:
@@ -255,5 +256,6 @@ class Program:
     returning: str = ""
     sections: list[Section] = field(default_factory=list)
     paragraphs: list[Paragraph] = field(default_factory=list)
+    tokens: list[Any] = field(default_factory=list, repr=False)  # of the whole source, copybooks included
     sql: list[tuple[int, list[Any]]] = field(default_factory=list)  # EXEC SQL in the data division
     layouts: dict[str, Any] = field(default_factory=dict, repr=False)  # dialect -> Layout, references point into it

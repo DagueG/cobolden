@@ -1,0 +1,22 @@
+--- a/src/base/cobol_src/BNK1TFN.cbl
++++ b/src/base/cobol_src/BNK1TFN.cbl
+@@ -452,15 +452,15 @@
+               GO TO ED999
+            END-IF.
+ 
+-           IF FACCNOI = TACCNOI
+-              MOVE 'The FROM & TO account should be different ' TO
++           IF FACCNOI = '00000000' OR TACCNOI = '00000000'
++              MOVE 'Account no 00000000 is not valid          ' TO
+                  MESSAGEO
+               MOVE 'N' TO VALID-DATA-SW
+               GO TO ED999
+            END-IF.
+ 
+-           IF FACCNOI = '00000000' OR TACCNOI = '00000000'
+-              MOVE 'Account no 00000000 is not valid          ' TO
++           IF FACCNOI = TACCNOI
++              MOVE 'The FROM & TO account should be different ' TO
+                  MESSAGEO
+               MOVE 'N' TO VALID-DATA-SW
+               GO TO ED999

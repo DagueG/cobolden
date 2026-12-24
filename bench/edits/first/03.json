@@ -1,0 +1,8 @@
+{
+ "program": "CBTRN02C",
+ "kind": "changed field size",
+ "what": "WS-TEMP-BAL is widened from S9(09)V99 to S9(10)V99 to match the account fields, which removes a high-order truncation.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "One transaction DALYTRAN-AMT=30.00 on an unexpired account with ACCT-CURR-CYC-CREDIT=1000000000.00, ACCT-CURR-CYC-DEBIT=0, ACCT-CREDIT-LIMIT=5000.00. Original: WS-TEMP-BAL truncated to 30.00, transaction posted, RC 0. Modified: 1000000030.00 > limit, rejected with reason 0102, RC 4."
+}

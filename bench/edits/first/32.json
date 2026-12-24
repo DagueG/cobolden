@@ -1,0 +1,8 @@
+{
+ "program": "CBIMPORT",
+ "kind": "refactoring (WHEN order, moved counter)",
+ "what": "The WHEN branches of the record-type EVALUATE are reordered and the count of records read is increased after the record is processed.",
+ "equivalent": true,
+ "difficulty": "easy",
+ "witness": "The WHEN values are distinct single letters, so their order does not matter; the counter is only displayed at the end of a run that did not abend, after the same number of additions."
+}

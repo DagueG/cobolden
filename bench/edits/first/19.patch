@@ -1,0 +1,12 @@
+--- a/app/cbl/CBACT04C.cbl
++++ b/app/cbl/CBACT04C.cbl
+@@ -464,8 +464,8 @@
+            COMPUTE WS-MONTHLY-INT                                               
+             = ( TRAN-CAT-BAL * DIS-INT-RATE) / 1200                             
+                                                                                 
+-           ADD WS-MONTHLY-INT  TO WS-TOTAL-INT                                  
+            PERFORM 1300-B-WRITE-TX.                                             
++           ADD WS-MONTHLY-INT  TO WS-TOTAL-INT.
+                                                                                 
+            EXIT.                                                                
+                                                                                 

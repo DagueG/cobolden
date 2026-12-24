@@ -1,0 +1,8 @@
+{
+ "program": "COBSWAIT",
+ "kind": "new threshold",
+ "what": "The wait time is capped at 6000 centiseconds (one minute).",
+ "equivalent": false,
+ "difficulty": "easy",
+ "witness": "SYSIN PARM-VALUE='00012000'. Original: MVSWAIT called with 12000. Modified: called with 6000. Values up to 00006000: same call."
+}

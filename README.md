@@ -1,21 +1,113 @@
 # cobolden
 
-Regression tests for COBOL programs, written by the machine.
+Tells you what a change to a COBOL program really changes, and whether a rewrite still does the
+same thing. No mainframe, no test data and no knowledge of the program are needed.
 
-Give it a COBOL source. It searches for inputs that take every branch, runs them under
-GnuCOBOL and records what the program does. From then on you can change the program, or
-rewrite it in another language, and see which of the recorded results no longer hold.
+**[See it on real programs](https://dagueg.github.io/cobolden/)**, nothing to install.
 
-No mainframe, no test data and no knowledge of the program are needed.
+## What does this change change?
+
+A maintainer adds three lines: nothing to pay after 365 days. The tests recorded before the
+change all pass, because none of them has a payment that late.
+
+`cobolden diff` takes both versions and searches for an input on which they part:
+
+```console
+$ cobolden diff examples/loan/LATEFEE.cbl examples/loan/waiver/LATEFEE.cbl
+LATEFEE: 1 change, 1 difference in what the program does
+
+Line 121
+  +  121  IF PM-DAYS-LATE > 365
+  +  122      MOVE 0 TO WS-FEE
+  +  123  END-IF
+  With
+    PAYMENTS record 1, PM-LOAN-ID = '000001'
+    PAYMENTS record 1, PM-AMOUNT = 1.00   (0.01 or more)
+    PAYMENTS record 1, PM-DAYS-LATE = 390   (366 or more)
+    PAYMENTS record 1, PM-CHANNEL = 'A'
+    LOANS record 1, LN-ID = 000001
+    LOANS record 1, LN-BALANCE = 1.00
+    LOANS record 1, LN-FEES = 1.00
+  Result
+    LOANS record 1, LN-BALANCE: before 5.00, after 0.00
+    LOANS record 1, LN-FEES: before 6.00, after 1.00
+    LOANS record 1, LN-LATE-COUNT: before 2, after 1
+    NOTICES: before 1 record, after 0
+  Limits hold with the rest of the input as shown.
+  Confirmed: both versions were run in GnuCOBOL.
+```
+
+- Each change gets its own input. When several only matter together, it says so.
+- "366 or more" is measured: it is where the difference stops when everything else stays as shown.
+- Rules that depend on what was read before, such as "after 20 records" or "once the total passes
+  25,000", are reached by adding records.
+- Comments, layout and names are compared first. When nothing else changed, it says so without a search.
+- When it finds nothing, it says what it tried. A new condition that was never true is reported as
+  "not settled", never as harmless.
+
+`cobolden diff --git main -I copybooks` looks at every program that your branch changed, by itself or
+through a copybook, against the commit where the branch left `main`. Moved programs are followed; new
+and deleted ones are listed. As a check on pull requests, it writes the result as a comment:
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: write
+steps:
+  - uses: actions/checkout@v4
+    with:
+      fetch-depth: 0
+  - uses: DagueG/cobolden/diff@v0.1.0
+    with:
+      copy: src/copybooks
+```
+
+The check passes when a difference is shown, since most changes are meant to change something. It fails
+when a change is not settled or a program could not be compared. `fail-on` changes that.
+
+### How often it finds the difference
+
+An AI agent that knew nothing of how the tool works wrote two sets of edits to real programs: rules
+added, limits moved, resets dropped, refactorings that change nothing. For each it gave an input that
+shows the difference. The tool was given one minute for each edit.
+
+| | Changes shown | Confirmed in GnuCOBOL | False alarms |
+|---|---|---|---|
+| First set, first run | 43 of 48 | 43 | 5 of 12 |
+| First set, now | 47 of 48 | 45 | 0 of 12 |
+| Second set, first run | 23 of 32 | 21 | 0 of 8 |
+| Second set, now | 30 of 32 | 30 | 0 of 8 |
+
+The first run on each set was made with the code as it stood before anyone looked at the edits. Four
+of those runs crashed, one of them after 20 minutes. The five false alarms were refactorings in
+several places, of which the tool judged one part without the others; it now looks at the whole. The
+misses were then used to improve the search, so **expect the first-run numbers on your programs**,
+not the later ones. On 4 of the 20 edits that change nothing, it now answers "not settled". The
+edits, the answers and both runs are in [bench/edits](bench/edits).
+
+Of 538 changes that people made in 15 public repositories, it could compare 449, from 13 of them,
+with 25 seconds for each. It found a difference in 200, 129 of them confirmed in GnuCOBOL. Of the 71
+others, 27 are not run because they copy files or use absolute paths, GnuCOBOL refuses 23, on 19 it
+does not agree with our interpreter, and 2 change a query. In 13 changes only names were new, in 145
+no difference was found, and 91 are not settled. Nobody had written the right answers down for
+these, and two repositories, openjensen and Cobol-Projects, make up 47 % of them. Some examples,
+with what their author wrote, are on [the page](https://dagueg.github.io/cobolden/), and all of them
+in [bench/history](bench/history/results.json).
+
+## Tests for a program that has none
 
 ```console
 $ cobolden generate examples/loan/LATEFEE.cbl
 LATEFEE: 25 tests
   lines     57/57  (100.0 %, from GnuCOBOL's trace)
   branches  26/26  (100.0 %)
-  mistakes  105/118 small changes to the program make a test fail  (89 %)
+  mistakes  106/119 small changes to the program make a test fail  (89 %)
   written to LATEFEE.tests.json and LATEFEE.tests.html
 ```
+
+It searches for inputs that take every branch, runs them under GnuCOBOL and records what the
+program does. From then on you can change the program, or rewrite it in another language, and see
+which of the recorded results no longer hold.
 
 The page it writes is the listing of the program. Pick a line to see which tests reach it, or
 a test to see its inputs, its results and the lines it runs.
@@ -31,26 +123,23 @@ in three places. We put two of them there. The third was ours, and the tests fou
 
 ```console
 $ cobolden verify LATEFEE.tests.json java LateFee.java
-case-015 differs (line 98: PM-DAYS-LATE equal to 0)
-    LOANS record 3, LN-BALANCE: expected X'00000000000C', got X'00000000000D'
-case-016 differs (line 98: PM-DAYS-LATE just above 0)
-    LOANS record 3, LN-BALANCE: expected 5.00, got -999999995.00
-case-017 differs (line 118: WS-FEE >= 5)
-    LOANS record 1, LN-BALANCE: expected -98750.97, got -98750.98
-    LOANS record 1, LN-FEES: expected 1251.03, got 1251.02
-    NOTICES record 1, NT-FEE: expected ' 1,250.03', got ' 1,250.02'
-case-022 differs (line 107: PM-DAYS-LATE equal to 30, other PM-AMOUNT)
-    LOANS record 2, LN-BALANCE: expected -7679.55, got -7504.55
-    LOANS record 2, LN-FEES: expected 98.22, got 273.22
+case-015 differs (made for line 118: WS-FEE >= 5)
+    LOANS record 1, LN-BALANCE: expected -996.37, got -996.38
+    LOANS record 1, LN-FEES: expected 13.63, got 13.62
+    NOTICES record 1, NT-FEE: expected '    12.63', got '    12.62'
+case-018 differs (made for line 83: the key matches record 2 of LOANS, other LN-BALANCE)
+    LOANS record 1, LN-BALANCE: expected 4.01, got -999999995.99
+case-022 differs (made for line 107: PM-DAYS-LATE equal to 30, other PM-AMOUNT)
+    LOANS record 1, LN-BALANCE: expected -7679.55, got -7504.55
+    LOANS record 1, LN-FEES: expected 98.22, got 273.22
     NOTICES record 1, NT-FEE: expected '    97.22', got '   272.22'
-20 of 24 tests give the COBOL result; 1 need a system failure and were skipped
+21 of 24 tests give the COBOL result; 1 need a system failure and were skipped
 ```
 
 - `case-022`: `days < 30` where the COBOL says `<= 30`.
-- `case-017`: `HALF_EVEN` rounds 2.5 to 2, COBOL's `ROUNDED` gives 3.
-- `case-016`: a COBOL field drops the digits that do not fit after every statement.
-  `BigDecimal` keeps them until the record is written. `case-015` is the same mistake: the sign of
-  a zero gives it away.
+- `case-015`: `HALF_EVEN` rounds 2.5 to 2, COBOL's `ROUNDED` gives 3.
+- `case-018`: a COBOL field drops the digits that do not fit after every statement.
+  `BigDecimal` keeps them until the record is written.
 
 These are the usual ways a rewrite goes wrong, so cobolden looks for them on purpose. It puts
 small mistakes into the program one at a time: a limit off by one, a rounding left out, a
@@ -58,21 +147,25 @@ result cut too late, a statement missing. When no test notices, it searches for 
 
 The rewrite can be in any language. It runs as a command in a folder that holds the input
 files as plain fixed-length records, and its files, output and exit code are compared field by
-field with the originals. [docs/translation.md](docs/translation.md) has the details.
+field with the originals. When all of them pass, `verify` lists what the tests do not cover, so that a
+pass is not taken for more than it is. [docs/translation.md](docs/translation.md) has the details.
 
 ## Install
 
-You need Python 3.11, GnuCOBOL 3 and a C compiler.
+You need Python 3.11 or later, GnuCOBOL 3 and a C compiler. Nothing is sent anywhere: programs and
+data stay on your machine.
 
 ```console
-$ sudo apt install gnucobol3 gcc
-$ pip install git+https://github.com/DagueG/cobolden
+$ sudo apt install gnucobol3 gcc pipx
+$ pipx install git+https://github.com/DagueG/cobolden
 ```
 
 ## Commands
 
 | | |
 |---|---|
+| `cobolden diff OLD.cbl NEW.cbl -I copybooks` | find an input on which two versions differ |
+| `cobolden diff --git REF` | the same for every program changed since a commit or a branch |
 | `cobolden generate PROG.cbl -I copybooks` | find tests and record the results |
 | `cobolden check PROG.cbl PROG.tests.json -I copybooks` | replay them on a changed program |
 | `cobolden verify PROG.tests.json COMMAND` | replay them on a rewrite |
@@ -81,7 +174,7 @@ $ pip install git+https://github.com/DagueG/cobolden
 The suite is a JSON file made to be committed. The same program always gives the same suite,
 unless the search runs out of time.
 
-In GitHub Actions:
+To replay a suite in GitHub Actions:
 
 ```yaml
 - uses: DagueG/cobolden@main
@@ -101,51 +194,66 @@ DB2 and IMS. Two minutes of search for each program, without any help or setting
 
 | | Programs | Statement lines run | Branches taken | Small mistakes noticed |
 |---|---|---|---|---|
-| Batch | 16 | 99.5 % (2,046 of 2,057) | 97.5 % (656 of 673) | 80 % (2,198 of 2,760) |
-| Online | 22 | 90.4 % (5,879 of 6,503) | 85.8 % (2,179 of 2,540) | 85 % (6,079 of 7,179) |
+| Batch | 16 | 99.5 % (2,046 of 2,057) | 97.9 % (659 of 673) | 80 % (2,201 of 2,765) |
+| Online | 22 | 91.3 % (5,934 of 6,503) | 86.3 % (2,191 of 2,540) | 85 % (6,211 of 7,299) |
 
-- Lines come from GnuCOBOL's trace, over the tests that both sides agree on: 1,033 of 1,036.
+- Lines come from GnuCOBOL's trace, over the tests that both sides agree on: 1,080 of 1,088.
 - Large screens are the weak point. `COACTUPC`, 4,000 lines and some thirty checked fields, stays at
-  75 % of its lines. A longer search helps.
+  81 % of its lines. A longer search helps.
 - The other 6 programs do not run: 3 need IBM's MQ copybooks, which CardDemo does not include, 2 are
   refused by GnuCOBOL and 1 walks through z/OS control blocks.
-- Mistakes are counted in code that the tests reach. For `COACTUPC` they are a random sample of 246
+- Mistakes are counted in code that the tests reach. For `COACTUPC` they are a random sample of 328
   out of 1,615. Many that go unnoticed change nothing you could see, such as a value that is
   overwritten before anyone reads it.
 - It found a real defect along the way: `COMEN01C` reads entry 0 of a table that starts at 1 when
   the option is left empty (line 136).
 
 The interpreter was checked against the NIST COBOL-85 suite. Of its individual tests, 8,276 pass and
-343 fail. Under the GnuCOBOL 3.1.2 of Ubuntu, which cannot compile some of the programs, 8,152 pass
-and 319 fail. Of the 390 main programs, 349 end with the same totals on both sides.
+343 fail. Under the GnuCOBOL 3.1.2 of Ubuntu, which cannot compile some of the programs, 8,150 pass
+and 321 fail. Of the 390 main programs, 327 end with the same totals on both sides, and 21 print none on either.
 
-`bench/` has the scripts that produce these numbers.
+`bench/` has the scripts that produce these numbers, and the results.
 
 ## What it understands
 
 - COBOL-85 with the usual IBM additions, fixed or free format, `COPY REPLACING`.
 - Sequential, line sequential, relative and indexed files, `SORT` and `MERGE`. A file can be
   missing, empty, or fail at any operation.
-- `EXEC CICS` (maps, files, `COMMAREA`, `HANDLE`, `LINK`, `XCTL`), `EXEC SQL` and `EXEC DLI`.
+- `EXEC CICS` (maps, files, `COMMAREA`, containers, `HANDLE`, `LINK`, `XCTL`, asynchronous tasks),
+  `EXEC SQL` and `EXEC DLI`. Maps are read from their BMS source when the copybook is missing.
   Nothing has to be running: what the screen, the database or the called program answers is an
   input of the test.
 - Programs called with `CALL`. If their source is not there, what they return is an input too.
 
-It refuses Report Writer, the Communication Section and `SET ADDRESS OF` a pointer, and says so.
+It refuses Report Writer, the Communication Section and most uses of pointers, and says so.
 
 ## What it does not tell you
 
-**A green check does not prove that a change is harmless.** `check` replays the recorded inputs. It
-notices when an existing limit moves, but a rule you add, such as "nothing to pay after 365 days",
-passes when no recorded input meets it. Run `generate` again on the new version and compare.
+**Finding nothing is not a proof.** `diff` searches for a limited time. It prints how many inputs it
+tried, and which new conditions it never saw true or false. `check` only replays recorded inputs: a
+rule you add passes when none of them meets it, which is what `diff` is for.
+
+**A subprogram is called once for each input.** What it remembers from one call to the next, such as a
+file left open, is not tried.
 
 **The tests record what the program does, not what it should do.** If the program has a bug,
 the bug is in the expected results. That is what you want before a change or a rewrite, and it
 does not replace someone who knows the business.
 
-**GnuCOBOL is not Enterprise COBOL.** Results come from GnuCOBOL in its IBM mode, in ASCII. The
-order of letters and digits differs from EBCDIC, and so may anything the standard leaves
-open. When a field that should hold a number holds something else, compilers part ways. Runs that
+**The database is not simulated.** Queries get whatever answer the search chooses. When the text of a
+statement changes, `diff` shows it as a difference and leaves its effect for you to judge.
+
+**Input files must keep their format.** When a record that a program reads, a key or a parameter
+changes length, the two versions cannot be given the same input, and `diff` says so. Output files may
+change.
+
+**It runs the programs.** They are compiled and run on your machine, in a temporary folder. A program
+that opens a file by its absolute path or calls a system routine such as `SYSTEM` or `CBL_DELETE_FILE`
+is refused. For code you do not trust, use a container all the same.
+
+**GnuCOBOL is not Enterprise COBOL.** Results come from GnuCOBOL in its IBM mode, in ASCII, with
+`-fno-arithmetic-osvs`: that mode otherwise cuts intermediate results as the old OS/VS compiler did.
+The order of letters and digits differs from EBCDIC, and so may anything the standard leaves open. When a field that should hold a number holds something else, compilers part ways. Runs that
 calculate with such a field are left out. Lines that only compare or copy one are listed.
 
 **Some inputs cannot happen in production.** Each screen and each answer is chosen freely, so a
@@ -181,8 +289,20 @@ GnuCOBOL disagree is dropped and reported, never published.
 - [COBOL Check](https://github.com/openmainframeproject/cobol-check) and
   [Cobalto](https://github.com/abstracta/cobalto) run the tests that you write.
 
+## Author
+
+[Daniel Guedj](https://github.com/DagueG), freelance AI and automation engineer in France.
+Questions and programs it gets wrong are welcome in the [issues](https://github.com/DagueG/cobolden/issues).
+
 ## License
 
-Apache 2.0. The numbers above come from [AWS CardDemo](https://github.com/aws-samples/aws-mainframe-modernization-carddemo)
-(Apache 2.0) and from the NIST COBOL-85 suite. Neither is included here, apart from one CardDemo
-program shown in the sample report.
+Apache 2.0, with two exceptions for lines quoted from other projects:
+
+- Patches of `bench/edits` and the sample report quote [AWS CardDemo](https://github.com/aws-samples/aws-mainframe-modernization-carddemo),
+  Apache 2.0.
+- Patches of `bench/edits/second` marked `"application": "cbsa"` quote the
+  [CICS bank sample](https://github.com/cicsdev/cics-banking-sample-application-cbsa) of IBM, and stay under its
+  license, the Eclipse Public License 2.0. The program sources were removed from that repository in 2026; they are
+  in its history.
+
+The NIST COBOL-85 suite is not included.

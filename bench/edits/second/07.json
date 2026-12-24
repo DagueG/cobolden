@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "CBACT04C",
+ "kind": "counter reset at control break",
+ "what": "The sequence number used as suffix of the generated transaction id restarts at 1 for each account instead of running over the whole file.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "PARM-DATE '2024-01-31'; two category balance records for two different accounts (00000000001 and 00000000002), each with a non zero interest rate. The second interest record has TRAN-ID '2024-01-31000002' in the original and '2024-01-31000001' in the modified version. With a single account there is no difference."
+}

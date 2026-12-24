@@ -1,0 +1,19 @@
+--- a/app/cbl/CBCUS01C.cbl
++++ b/app/cbl/CBCUS01C.cbl
+@@ -71,13 +71,10 @@
+            DISPLAY 'START OF EXECUTION OF PROGRAM CBCUS01C'.
+            PERFORM 0000-CUSTFILE-OPEN.
+ 
++           PERFORM 1000-CUSTFILE-GET-NEXT.
+            PERFORM UNTIL END-OF-FILE = 'Y'
+-               IF  END-OF-FILE = 'N'
+-                   PERFORM 1000-CUSTFILE-GET-NEXT
+-                   IF  END-OF-FILE = 'N'
+-                       DISPLAY CUSTOMER-RECORD 
+-                   END-IF
+-               END-IF
++               DISPLAY CUSTOMER-RECORD
++               PERFORM 1000-CUSTFILE-GET-NEXT
+            END-PERFORM.
+ 
+            PERFORM 9000-CUSTFILE-CLOSE.

@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from .runner import Outcome
-from .suite import Failure, case_from_json, outcome_from_json, record_differences, show
+from .suite import Failure, case_from_json, error_line, outcome_from_json, record_differences, show
 
 NOW = "2026-12-24T10:30:15"
 
@@ -47,11 +47,18 @@ def runnable(row: dict[str, Any]) -> bool:
     return not (row.get("faults") or row.get("replies") or row.get("execs")) and row["expected"]["ending"] in ("normal", "abend")
 
 
+def _from_here(word: str) -> str:
+    """Each test runs in a folder of its own: paths are made absolute, those
+    of a class path too."""
+    parts = word.split(os.pathsep)
+    return os.pathsep.join(str(Path(x).resolve()) for x in parts) if word and all(x and Path(x).exists() for x in parts) else word
+
+
 def verify(suite: dict[str, Any], command: list[str], work: Path, timeout: float = 20) -> tuple[list[Failure], int, int]:
     """(failures, skipped, ran)"""
     failures: list[Failure] = []
     skipped = ran = 0
-    command = [str(Path(x).resolve()) if Path(x).is_file() else x for x in command]
+    command = [_from_here(x) for x in command]
     for row in suite["cases"]:
         if not runnable(row):
             skipped += 1
@@ -84,8 +91,8 @@ def _compare(expected: Outcome, done: subprocess.CompletedProcess[bytes], folder
         if done.returncode == 0:
             out.append(f"ends normally, the original abends with code {expected.code}")
     elif done.returncode != expected.code:
-        error = done.stderr.decode("utf-8", "replace").strip().splitlines()
-        out.append(f"exit code {done.returncode}, expected {expected.code}" + (f" ({error[-1][:200]})" if error else ""))
+        error = error_line(done.stderr.decode("utf-8", "replace"))
+        out.append(f"exit code {done.returncode}, expected {expected.code}" + (f" ({error})" if error else ""))
     lines = [x.rstrip() for x in done.stdout.split(b"\n")]
     while lines and not lines[-1]:
         lines.pop()

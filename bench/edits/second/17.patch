@@ -1,0 +1,20 @@
+--- a/app/cbl/COSGN00C.cbl
++++ b/app/cbl/COSGN00C.cbl
+@@ -233,10 +233,17 @@
+                               COMMAREA(CARDDEMO-COMMAREA)
+                             END-EXEC
+                        ELSE
++                         IF CDEMO-USRTYP-USER
+                             EXEC CICS XCTL
+                               PROGRAM ('COMEN01C')
+                               COMMAREA(CARDDEMO-COMMAREA)
+                             END-EXEC
++                         ELSE
++                            MOVE 'Unknown user type. Contact Admin ...'
++                              TO WS-MESSAGE
++                            MOVE -1       TO USERIDL OF COSGN0AI
++                            PERFORM SEND-SIGNON-SCREEN
++                         END-IF
+                        END-IF
+                    ELSE
+                        MOVE 'Wrong Password. Try again ...' TO

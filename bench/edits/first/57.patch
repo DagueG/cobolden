@@ -1,0 +1,11 @@
+--- a/app/cbl/COCRDUPC.cbl
++++ b/app/cbl/COCRDUPC.cbl
+@@ -96,7 +96,7 @@
+          05  CARD-YEAR-CHECK                      PIC X(4).                     
+          05  CARD-YEAR-CHECK-N REDEFINES                                        
+              CARD-YEAR-CHECK                      PIC 9(4).                     
+-             88 VALID-YEAR                        VALUES 1950 THRU 2099.        
++             88 VALID-YEAR                        VALUES 1950 THRU 2050.
+       ******************************************************************        
+       * Output edits                                                            
+       ******************************************************************        

@@ -1,0 +1,23 @@
+--- a/src/base/cobol_src/UPDCUST.cbl
++++ b/src/base/cobol_src/UPDCUST.cbl
+@@ -269,18 +269,11 @@
+ 
+            END-IF.
+ 
+-           IF (COMM-NAME = SPACES OR COMM-NAME(1:1) = ' ') AND
+-           (COMM-ADDR NOT = SPACES OR COMM-ADDR(1:1) NOT = ' ')
++           IF COMM-ADDR(1:1) NOT = ' '
+               MOVE COMM-ADDR TO CUSTOMER-ADDRESS OF WS-CUST-DATA
+            END-IF.
+ 
+-           IF (COMM-ADDR = SPACES OR COMM-ADDR(1:1) = ' ') AND
+-           (COMM-NAME NOT = SPACES OR COMM-NAME(1:1) NOT = ' ')
+-              MOVE COMM-NAME TO CUSTOMER-NAME OF WS-CUST-DATA
+-           END-IF.
+-
+-           IF COMM-ADDR(1:1) NOT = ' ' AND COMM-NAME(1:1) NOT = ' '
+-              MOVE COMM-ADDR TO CUSTOMER-ADDRESS OF WS-CUST-DATA
++           IF COMM-NAME(1:1) NOT = ' '
+               MOVE COMM-NAME TO CUSTOMER-NAME OF WS-CUST-DATA
+            END-IF.
+ 

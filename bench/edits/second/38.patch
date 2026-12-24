@@ -1,0 +1,18 @@
+--- a/src/base/cobol_src/BNK1UAC.cbl
++++ b/src/base/cobol_src/BNK1UAC.cbl
+@@ -740,15 +740,6 @@
+               MOVE 'N' TO VALID-DATA-SW
+            END-IF.
+ 
+-           IF (WS-NSTMTDDI = 31 AND WS-NSTMTMMI = 9) OR
+-           (WS-NSTMTDDI = 31 AND WS-NSTMTMMI = 4) OR
+-           (WS-NSTMTDDI = 31 AND WS-NSTMTMMI = 6) OR
+-           (WS-NSTMTDDI = 31 AND WS-NSTMTMMI = 11) OR
+-           (WS-NSTMTDDI > 29 AND WS-NSTMTMMI = 2)
+-               MOVE 'Incorrect date for NEXT STATEMENT.      '
+-                  TO MESSAGEO
+-              MOVE 'N' TO VALID-DATA-SW
+-           END-IF.
+ 
+        VD999.
+            EXIT.

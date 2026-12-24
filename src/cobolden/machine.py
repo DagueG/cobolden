@@ -58,6 +58,7 @@ from .layout import (
 )
 
 FIG_BYTE = {"ZERO": 0x30, "SPACE": 0x20, "HIGH-VALUE": 0xFF, "LOW-VALUE": 0x00, "QUOTE": 0x22, "NULL": 0x00}
+SMALL = 24  # entries of a table that are worth a visit each
 NUMERIC_KINDS = frozenset((NUM, FLOAT, INDEX, POINTER))
 INTEGER = Type(NUM, "COMP-5", digits=9, signed=True, truncate=False)
 
@@ -166,6 +167,7 @@ class Machine:
         self.undefined = False
         self.comparing = False
         self.uncut: dict[tuple[int, int], tuple[bytes, V.Number]] | None = None  # see mutants.py
+        self.addresses: dict[int, tuple[Block, int]] = {}  # pointers in use
         self.instances: dict[int, Instance] = {}
         self.external: dict[str, Block] = {}
         self.registers = {
@@ -179,6 +181,9 @@ class Machine:
         self.clock: dict[str, str] = {}
         self.covered: set[int] = set()
         self.branches: set[tuple[int, Any]] = set()
+        self.uses: set[tuple[int, str, int, int]] = set()  # entries of small tables: statement, name, which one, out of how many
+        self.received: dict[tuple[str, int, int], Any] = {}  # where each answer of an EXEC went
+        self.turn = 0  # entry a SEARCH is at
         self.stmt: Stmt | None = None
         self.inst: Instance = None  # type: ignore[assignment]
         self.stack: list[Instance] = []
@@ -275,6 +280,7 @@ class Machine:
     def _initial_values(self, storage: Storage, block: Block, inst: Instance) -> None:
         previous = getattr(self, "inst", None)
         self.inst = inst
+        self._short = storage.section.startswith("LOCAL")
         try:
             for k, record in enumerate(storage.records):
                 if k == 0:
@@ -283,8 +289,13 @@ class Machine:
         finally:
             self.inst = previous  # type: ignore[assignment]
 
+    def _times(self, item: Item) -> int:
+        """GnuCOBOL prepares only the first entry of a table of variable
+        length that is in LOCAL-STORAGE."""
+        return 1 if self._short and item.entry.depending is not None else item.entry.occurs or 1
+
     def _default(self, item: Item, block: Block, base: int) -> None:
-        for k in range(item.entry.occurs or 1):
+        for k in range(self._times(item)):
             at = base + k * item.size
             if item.type.kind == GROUP:
                 block.data[at + item.offset : at + item.offset + item.size] = bytes(item.size)
@@ -296,7 +307,7 @@ class Machine:
 
     def _values(self, item: Item, block: Block, base: int) -> None:
         value = item.entry.value
-        for k in range(item.entry.occurs or 1):
+        for k in range(self._times(item)):
             at = base + k * item.size
             if value is not None:
                 target = Field(block, at + item.offset, item.size, item.type, item)
@@ -517,6 +528,8 @@ class Machine:
                     number = self.number(sub)
                     k = V.rescale(number, 0)
                     self.symbolic.index(ref.name, number, k, dim.maximum)
+                if type(sub) is not Num and dim.maximum <= SMALL and self.stmt is not None:
+                    self.uses.add((self.stmt.id, ref.name, k, dim.maximum))
                 if k < 1 or k > dim.maximum:
                     at = off + (k - 1) * dim.stride
                     if at < 0 or at + size > len(block.data):
@@ -1033,7 +1046,7 @@ class Machine:
             results = compute()
         except V.DivideByZero:
             if self.symbolic is not None:
-                self.symbolic.finding("divide", "division by zero", s)
+                self.symbolic.finding("divide" if s.a.get("on") is None else "handled", "division by zero", s)
             return self._apply(s, [], True)
         return self._apply(s, results)
 
@@ -1126,6 +1139,11 @@ class Machine:
 
     def x_compute(self, s: Stmt) -> Any:
         a = s.a
+        if self.symbolic is not None and self.dialect.name == "ibm":
+            if "quotient" not in a:
+                a["quotient"] = _uses_quotient(a["value"], False)
+            if a["quotient"]:
+                self.symbolic.finding("quotient", "a quotient goes into a further calculation; IBM compilers cut its decimals first, GnuCOBOL does not", s)
 
         def compute() -> list[tuple[Field, bool, V.Number]]:
             value = self.number(a["value"])
@@ -1196,6 +1214,16 @@ class Machine:
             if isinstance(t, Ref) and isinstance(value, Fig):
                 f = self.field(t)
                 self.put(f, bytes(f.size))
+            elif isinstance(t, Ref) and isinstance(value, AddressOf):
+                f, source = self.field(t), self.field(value.value)
+                known = next((k for k, x in self.addresses.items() if x == (source.block, source.off)), None)
+                if known is None:
+                    known = 0x100000 * (len(self.addresses) + 1)
+                    self.addresses[known] = source.block, source.off
+                self.put(f, known.to_bytes(f.size, "little"))
+            elif isinstance(t, AddressOf) and isinstance(value, Ref) and int.from_bytes(self.field(value).raw(), "little") in self.addresses:
+                item = t.value.item or self.resolve(t.value)
+                self.inst.places[id(item.record.storage)] = self.addresses[int.from_bytes(self.field(value).raw(), "little")]
             elif isinstance(t, AddressOf) and isinstance(value, (AddressOf, Ref)):
                 item = t.value.item or self.resolve(t.value)
                 if isinstance(value, Ref):
@@ -1516,6 +1544,8 @@ class Machine:
         for e in s.a["items"]:
             v = self.value(e)
             if type(v) is Field:
+                if self.symbolic is not None:
+                    self.symbolic.printed.append(self.snapshot(v))
                 out.append(V.shown(v.raw(), v.type, self.dialect.pretty))
             elif type(v) is Num:
                 out.append((v.text if self.dialect.pretty else v.text.replace(".", "")).lstrip("+").encode())
@@ -1800,10 +1830,15 @@ class Machine:
                 raise StepLimit(f"{s.file}:{s.line}")
             k = self.field_number(index)[0]
             if k < 1 or k > size:
+                self.turn = 0
                 self.branch(s, "end")
                 return self.block(a["on"]) if a["on"] else None
+            self.turn = min(k, SMALL)
             for n, (_, condition, body) in enumerate(a["whens"]):
                 if self.test(condition):
+                    self.turn = 0
+                    if size <= SMALL:
+                        self.uses.add((s.id, ref.name, k, size))
                     self.branch(s, n)
                     return self.block(body) if body else None
             self.store((k + 1, 0), index, False, False)
@@ -1830,6 +1865,7 @@ class Machine:
         while low + 1 < high:
             middle = (low + high) // 2
             self.store((middle, 0), index, False, False)
+            self.turn = min(middle, SMALL)
             order = 0
             for term in terms:
                 if isinstance(term, CondName):
@@ -1851,7 +1887,10 @@ class Machine:
                     if not keys.get(name, True):
                         order = -order
                     break
+            self.turn = 0
             if order == 0:
+                if size <= SMALL:
+                    self.uses.add((s.id, a["table"].name, middle, size))
                 self.branch(s, 0)
                 return self.block(body) if body else None
             if order < 0:
@@ -2033,6 +2072,12 @@ class Machine:
 # --------------------------------------------------------------------------
 # Helpers
 # --------------------------------------------------------------------------
+
+
+def _uses_quotient(e: Any, inside: bool) -> bool:
+    if isinstance(e, Bin):
+        return e.op == "/" and inside or _uses_quotient(e.left, True) or _uses_quotient(e.right, True)
+    return isinstance(e, Neg) and _uses_quotient(e.value, inside)
 
 
 def all_statements(body: list[Stmt]) -> Any:

@@ -1,0 +1,8 @@
+{
+ "program": "CBTRN02C",
+ "kind": "return code rule / counter",
+ "what": "Return code becomes 8 instead of 4 when more than 3 transactions are rejected in the run.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Four DALYTRAN records whose card number is not in XREF. Original: RETURN-CODE 4. Modified: RETURN-CODE 8 (with 1 to 3 rejects both give 4)."
+}

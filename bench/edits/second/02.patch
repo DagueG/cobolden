@@ -1,0 +1,16 @@
+--- a/app/cbl/CBTRN02C.cbl
++++ b/app/cbl/CBTRN02C.cbl
+@@ -566,7 +566,12 @@
+            IF  TRANFILE-STATUS = '00'                                           
+                MOVE 0 TO  APPL-RESULT                                           
+            ELSE                                                                 
+-               MOVE 12 TO APPL-RESULT                                           
++               IF  TRANFILE-STATUS = '22'                                       
++                   DISPLAY 'DUPLICATE TRANSACTION SKIPPED: ' TRAN-ID            
++                   MOVE 0 TO APPL-RESULT                                        
++               ELSE                                                             
++                   MOVE 12 TO APPL-RESULT                                       
++               END-IF                                                           
+            END-IF                                                               
+            IF  APPL-AOK                                                         
+                CONTINUE                                                         

@@ -1,0 +1,8 @@
+{
+ "program": "COBIL00C",
+ "kind": "simplification hiding a truncation",
+ "what": "After a full payment the balance is set with MOVE ZEROS instead of being computed as balance minus TRAN-AMT (TRAN-AMT has one integer digit less than the balance).",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "Enter key, ACTIDINI of an existing account with ACCT-CURR-BAL=1234567890.12, CONFIRMI='Y'. TRAN-AMT is truncated to 234567890.12. Original: account rewritten with 1000000000.00. Modified: rewritten with 0. Any balance under 1000000000.00: no difference."
+}

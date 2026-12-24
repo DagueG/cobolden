@@ -1,0 +1,8 @@
+{
+ "program": "COADM01C",
+ "kind": "new business rule (2 conditions)",
+ "what": "The two Db2 transaction-type options (above 4) are reserved to user ADMIN001.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "COMMAREA with CDEMO-PGM-CONTEXT=1, CDEMO-USER-ID='ADMIN002', Enter key, OPTIONI='05'. Original: XCTL to COTRTLIC. Modified: menu sent again with 'No access - restricted option...'. With ADMIN001, or options 1 to 4: no difference."
+}

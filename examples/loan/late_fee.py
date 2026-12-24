@@ -42,7 +42,7 @@ def fee_for(amount: Decimal, days: int, preferred: bool, branch: bool) -> Decima
     if days == 0:
         return Decimal(0)
     rate = rate_for(days, preferred)
-    fee = (amount * rate).quantize(CENT, ROUND_HALF_UP)
+    fee = cut((amount * rate).quantize(CENT, ROUND_HALF_UP), 5)
     if fee < 5 and rate > 0:
         fee = Decimal(5)
     if branch:

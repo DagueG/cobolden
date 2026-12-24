@@ -1,0 +1,8 @@
+{
+ "program": "COACTVWC",
+ "kind": "dropped check",
+ "what": "The test for an account number of all zeros is removed from the validation of the account filter.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "COMMAREA with CDEMO-PGM-CONTEXT=1, Enter key, ACCTSIDI='00000000000'. Original: 'Account Filter must  be a non-zero 11 digit number', no file read. Modified: CXACAIX is read with key 00000000000 and, not found, the message is 'Account:00000000000 not found in Cross ref file.  Resp:...'."
+}

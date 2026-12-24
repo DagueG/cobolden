@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "COACTVWC",
+ "kind": "compound condition, error path",
+ "what": "The account details are shown only when both the account and the customer were found, instead of either one.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Re-entry (CDEMO-PGM-CONTEXT 1) with Enter and ACCTSIDI '00000000001'; reads of the cross reference and of the account normal (ACCT-ACTIVE-STATUS 'Y', ACCT-CURR-BAL 194.00), read of the customer file NOTFND. Both versions send the 'CustId:... not found in customer master' message, but the original map also carries the account fields (ACSTTUSO 'Y', ACURBALO, limits, dates), which stay LOW-VALUES in the modified version."
+}

@@ -8,6 +8,7 @@ names follow Z3's so that the rest of the code reads the same.
 
 from __future__ import annotations
 
+from hashlib import blake2b
 from itertools import count
 from typing import Any
 from weakref import WeakValueDictionary
@@ -19,11 +20,12 @@ _interned: WeakValueDictionary[str, Term] = WeakValueDictionary()
 
 
 class Term:
-    __slots__ = ("__weakref__", "_names", "args", "op", "uid")
+    __slots__ = ("__weakref__", "_digest", "_names", "args", "op", "uid")
 
     def __init__(self, op: str, args: tuple[Any, ...]):
         self.op, self.args, self.uid = op, args, next(_serial)
         self._names: frozenset[str] | None = None
+        self._digest = ""
 
     # -- building ------------------------------------------------------
 
@@ -97,6 +99,13 @@ class Term:
             return False
         return all(a.eq(b) if isinstance(a, Term) else not isinstance(b, Term) and a == b for a, b in zip(self.args, other.args))
 
+    def digest(self) -> str:
+        """The same for two formulas written the same way."""
+        if not self._digest:
+            parts = (a.digest() if isinstance(a, Term) else str(a) for a in self.args)
+            self._digest = blake2b(f"{self.op} {' '.join(parts)}".encode(), digest_size=10).hexdigest()
+        return self._digest
+
     def names(self) -> frozenset[str]:
         """Variables of the formula."""
         if self._names is None:
@@ -164,47 +173,80 @@ def Sum(*items: Any) -> Any:
     return terms[0] if len(terms) == 1 else Term("sum", terms)
 
 
-def to_z3(term: Any, memo: dict[int, Any]) -> Any:
-    """The Z3 formula of a term; ``memo`` is shared by the formulas of a run."""
-    if not isinstance(term, Term):
-        return z3.IntVal(term)
-    got = memo.get(term.uid)
-    if got is not None:
-        return got
-    op = term.op
-    if op == "var":
-        out = z3.Int(term.args[0])
-    elif op == "const":
-        out = z3.BoolVal(term.args[0])
-    else:
-        a = [to_z3(x, memo) for x in term.args]
-        if op == "+":
-            out = a[0] + a[1]
-        elif op == "-":
-            out = a[0] - a[1]
-        elif op == "*":
-            out = a[0] * a[1]
-        elif op == "==":
-            out = a[0] == a[1]
-        elif op == "!=":
-            out = a[0] != a[1]
-        elif op == "<":
-            out = a[0] < a[1]
-        elif op == "<=":
-            out = a[0] <= a[1]
-        elif op == ">":
-            out = a[0] > a[1]
-        elif op == ">=":
-            out = a[0] >= a[1]
-        elif op == "and":
-            out = z3.And(a)
-        elif op == "or":
-            out = z3.Or(a)
-        elif op == "not":
-            out = z3.Not(a[0])
-        elif op == "if":
-            out = z3.If(a[0], a[1], a[2])
+OPERATORS = {"==": "=", "!=": "distinct", "sum": "+", "if": "ite"}
+TRUE_OR_FALSE = frozenset(("==", "!=", "<", "<=", ">", ">=", "and", "or", "not", "const"))
+LONG = 300  # characters; a longer formula gets a name, so that it is written once
+
+
+def digest(x: Any) -> str:
+    return x.digest() if isinstance(x, Term) else str(x)
+
+
+class Script:
+    """Formulas as SMT-LIB text. Z3 reads text far faster than Python can
+    build its objects one call at a time."""
+
+    def __init__(self) -> None:
+        self.memo: dict[int, tuple[str, tuple[int, ...]]] = {}  # term -> text, named formulas inside
+        self.named: dict[int, tuple[str, str, tuple[int, ...]]] = {}  # term -> sort, text, named formulas inside
+
+    def text(self, term: Any) -> tuple[str, tuple[int, ...]]:
+        if not isinstance(term, Term):
+            return (str(term) if term >= 0 else f"(- {-term})"), ()
+        got = self.memo.get(term.uid)
+        if got is not None:
+            return got
+        op = term.op
+        if op == "var":
+            out: tuple[str, tuple[int, ...]] = f"v{term.uid}", ()
+        elif op == "const":
+            out = "true" if term.args[0] else "false", ()
+        elif not term.args:
+            out = "true" if op == "and" else "false" if op == "or" else "0", ()
         else:
-            out = z3.Sum(a)
-    memo[term.uid] = out
-    return out
+            parts, inside = [], ()
+            for a in term.args:
+                piece, deeper = self.text(a)
+                parts.append(piece)
+                if deeper:
+                    inside = tuple({*inside, *deeper}) if inside else deeper
+            body = f"({OPERATORS.get(op, op)} {' '.join(parts)})"
+            if len(body) > LONG:
+                self.named[term.uid] = "Bool" if op in TRUE_OR_FALSE else "Int", body, inside
+                body, inside = f"t{term.uid}", (term.uid,)
+            out = body, inside
+        self.memo[term.uid] = out
+        return out
+
+    def definitions(self, roots: set[int]) -> list[str]:
+        """The named formulas these ones need, in order."""
+        needed, pending = set(roots), list(roots)
+        while pending:
+            for uid in self.named[pending.pop()][2]:
+                if uid not in needed:
+                    needed.add(uid)
+                    pending.append(uid)
+        return [f"(define-fun t{uid} () {self.named[uid][0]} {self.named[uid][1]})" for uid in sorted(needed)]
+
+
+_ready = False
+
+
+def patience(milliseconds: int) -> None:
+    """How long the solver may think about one question."""
+    ask(f"(set-option :timeout {milliseconds})")
+
+
+def ask(script: str) -> str:
+    """Run SMT-LIB commands and return what Z3 prints."""
+    global _ready
+    context = z3.main_ctx().ref()
+    if not _ready:
+        z3.Z3_eval_smtlib2_string(context, "(set-option :timeout 1500)(set-option :produce-unsat-cores true)")
+        _ready = True
+    try:
+        return z3.Z3_eval_smtlib2_string(context, script)
+    except z3.Z3Exception as x:
+        _ready = False
+        z3.Z3_eval_smtlib2_string(context, "(reset)")
+        raise RuntimeError(f"Z3 refuses the question: {x}") from None

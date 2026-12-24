@@ -1,0 +1,8 @@
+{
+ "program": "CBSTM03B",
+ "kind": "refactoring (GO TO to EVALUATE)",
+ "what": "The IF / GO TO chain of 1000-TRNXFILE-PROC is replaced by an EVALUATE TRUE on the operation.",
+ "equivalent": true,
+ "difficulty": "easy",
+ "witness": "The three operations are exclusive values of one byte; each branch does the same I/O and then falls into 1900-EXIT, which returns the file status; other operations do nothing in both versions."
+}

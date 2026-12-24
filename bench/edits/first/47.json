@@ -1,0 +1,8 @@
+{
+ "program": "COBIL00C",
+ "kind": "error handling",
+ "what": "The account balance is only reduced and rewritten when no error was raised while adding the payment transaction.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Enter key, CONFIRMI='Y', account 00000000001 in ACCTDAT with ACCT-CURR-BAL=100.00 but no record for it in CXACAIX (NOTFND sets WS-ERR-FLG='Y' and the program goes on). Original: account rewritten with balance 0.00. Modified: account not rewritten. A WRITE of TRANSACT answered with DUPREC gives the same difference."
+}

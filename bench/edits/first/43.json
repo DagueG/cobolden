@@ -1,0 +1,8 @@
+{
+ "program": "COTRN02C",
+ "kind": "two related fields",
+ "what": "New validation: the processing date must not be before the origin date.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "Enter key, all fields valid: ACTIDINI='00000000001' (in CXACAIX), TTYPCDI='01', TCATCDI='0001', TRNSRCI='POS TERM', TDESCI='TEST', TRNAMTI='+00000010.00', TORIGDTI='2022-06-10', TPROCDTI='2022-06-09', MIDI='000000001', MNAMEI, MCITYI and MZIPI filled, CONFIRMI='Y'; CSUTLDTC returns '0000' for both dates. Original: record written to TRANSACT, 'Transaction added successfully...'. Modified: 'Proc Date can NOT be before Orig Date...', nothing written."
+}

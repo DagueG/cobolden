@@ -1,0 +1,8 @@
+{
+ "program": "CBTRN02C",
+ "kind": "new business rule (3 conditions)",
+ "what": "Small point-of-sale purchases (source 'POS TERM', amount up to 50.00) may exceed the credit limit by at most 50.00 instead of being rejected with reason 102.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "DALYTRAN: one record, DALYTRAN-CARD-NUM present in XREF, DALYTRAN-SOURCE='POS TERM  ', DALYTRAN-AMT=30.00, ORIG-TS=2022-06-10...; account ACCT-CREDIT-LIMIT=1000.00, CURR-CYC-CREDIT=980.00, CURR-CYC-DEBIT=0, EXPIRAION-DATE=2025-12-31. Cycle total 1010.00. Original: reject record reason 0102, rejected count 1, return code 4. Modified: transaction posted to TRANFILE, account rewritten, return code 0."
+}

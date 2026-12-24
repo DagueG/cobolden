@@ -149,10 +149,15 @@ static int big_endian(const unsigned char *p)
     return (int)((unsigned)p[0] << 24 | (unsigned)p[1] << 16 | (unsigned)p[2] << 8 | p[3]);
 }
 
-int CEE3ABD(unsigned char *code, unsigned char *cleanup) { (void)cleanup; abend(code ? big_endian(code) : 0); return 0; }
-int ILBOABN0(unsigned char *code) { abend(code ? (code[0] << 8 | code[1]) : 0); return 0; }
-int MVSWAIT(unsigned char *t) { (void)t; return 0; }
-int ILBOWAT0(unsigned char *t) { (void)t; return 0; }
+/* A CALL without USING leaves these pointers undefined. */
+static int given(void) { return cob_get_global_ptr()->cob_call_params > 0; }
+
+int CEE3ABD(unsigned char *code, unsigned char *cleanup) { (void)cleanup; abend(given() && code ? big_endian(code) : 0); return 0; }
+int ILBOABN0(unsigned char *code) { abend(given() && code ? (code[0] << 8 | code[1]) : 0); return 0; }
+static int stub(const char *name, int count, unsigned char **p);
+
+int MVSWAIT(unsigned char *t) { return stub("MVSWAIT", given(), &t); }
+int ILBOWAT0(unsigned char *t) { return stub("ILBOWAT0", given(), &t); }
 
 /* EXEC CICS and EXEC SQL. CASEDIR/exec.N holds the answer to the N-th one:
  * its rank in the source (5 digits), then the code to return, the number of
@@ -210,6 +215,13 @@ static int stub(const char *name, int count, unsigned char **p)
     for (k = 0; k < count; k++) {
         size_t size;
         unsigned char *data;
+        /* pass.* says how many bytes to look at. */
+        snprintf(file, sizeof file, "pass.%s.%d.%d", name, n, k);
+        if (p[k] && (data = slurp(file, &size))) {
+            snprintf(file, sizeof file, "passed.%s.%d.%d", name, n, k);
+            save(file, (char *)p[k], size);
+            free(data);
+        }
         snprintf(file, sizeof file, "reply.%s.%d.%d", name, n, k);
         if (p[k] && (data = slurp(file, &size))) {
             memcpy(p[k], data, size);

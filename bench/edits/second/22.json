@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "XFRFUN",
+ "kind": "error handling, SQLCODE and reason code",
+ "what": "When the update of the TO account fails with -911, the timeout report now tests the timeout reason code (13172894, as in the SELECT path) instead of the deadlock one.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "COMM-FACCNO 00000001, COMM-TACCNO 00000002, COMM-AMT 10.00; FROM account select and update and TO select give SQLCODE 0, then UPDATE of the TO account gives SQLCODE -911 with SQLERRD(3) = 13172894. Original: no 'TIMEOUT DETECTED!' line and the ABNDPROC commarea has a blank ABND-FREEFORM. Modified: displays 'TIMEOUT DETECTED!' and ABND-FREEFORM starts with 'UAD010-TO(5) - timeout detected '. Both then abend RUF3."
+}

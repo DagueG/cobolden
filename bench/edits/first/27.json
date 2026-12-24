@@ -1,0 +1,8 @@
+{
+ "program": "CBCUS01C",
+ "kind": "refactoring (priming read)",
+ "what": "The main loop is rewritten with a priming read and a read at the end of the loop, without the inner end-of-file tests.",
+ "equivalent": true,
+ "difficulty": "medium",
+ "witness": "The sequence of READ and DISPLAY is the same for 0, 1 or n records (each record is displayed by the read paragraph and then by the loop); read errors abend at the same point."
+}

@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "CRECUST",
+ "kind": "new rule, date boundary",
+ "what": "The age used for the limit of 150 years now takes into account whether the birthday has been reached this year.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "Current date (CEELOCT) 24/12/2026, COMM-DATE-OF-BIRTH 25121875 (25/12/1875), name 'Mr John Smith', at least one credit agency reply, CEEDAYS feedback CEE000. Original: age 2026 - 1875 = 151 > 150, COMM-SUCCESS 'N', COMM-FAIL-CODE 'O', nothing written. Modified: age 150, the customer is created and COMM-SUCCESS is 'Y'. Only a birth year exactly 151 years back with a birthday later in the year shows it."
+}

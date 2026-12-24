@@ -1,0 +1,8 @@
+{
+ "program": "CBACT04C",
+ "kind": "new business rule (3 conditions, 2 related fields)",
+ "what": "The empty fee paragraph now adds a 25.00 over-limit fee to the account when its balance exceeds its credit limit, on the purchases category record (type 01, category 0001).",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "Account 1: ACCT-CURR-BAL=1500.00, ACCT-CREDIT-LIMIT=1000.00, TCATBALF record type '01' cat 0001 balance 1200.00, rate 12.00; then any TCATBALF record for account 2 (needed because an account is only rewritten when the next one starts). Original: account 1 rewritten with 1512.00. Modified: 1537.00."
+}

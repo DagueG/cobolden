@@ -23,6 +23,7 @@ from .layout import Dialect
 from .machine import Fault, Machine, StepLimit, temp
 
 SWAPS = {"<": ("<=", ">"), "<=": ("<",), ">": (">=", "<"), ">=": (">",), "=": ("<>",), "<>": ("=",)}
+NEUTRAL = {"+": 0, "-": 0, "*": 1, "/": 1}
 ARITHMETIC = {"+": "-", "-": "+", "*": "/", "/": "*"}
 LATE = "a result too long is cut too late"
 SKIPPABLE = frozenset(
@@ -146,6 +147,9 @@ def mutants_of(s: Stmt) -> Iterator[Mutant]:
         yield from _literal(s, a["value"])
     elif s.verb == "COMPUTE":
         for e in _expressions(a["value"]):
+            if isinstance(e, Bin) and e.op in NEUTRAL and not isinstance(e.right, Num):
+                neutral = Num(Decimal(NEUTRAL[e.op]), 1, 0, str(NEUTRAL[e.op]))
+                yield Mutant(s, f"what follows {e.op} left out", *_swap(e, "right", neutral))
             if isinstance(e, Bin) and e.op in ARITHMETIC:
                 yield Mutant(s, f"{e.op} becomes {ARITHMETIC[e.op]}", *_swap(e, "op", ARITHMETIC[e.op]))
             elif isinstance(e, Num):
@@ -157,6 +161,13 @@ def mutants_of(s: Stmt) -> Iterator[Mutant]:
             yield Mutant(s, "ADD becomes SUBTRACT", *_swap(s, "verb", "SUBTRACT"))
         elif s.verb == "SUBTRACT" and not a["giving"]:
             yield Mutant(s, "SUBTRACT becomes ADD", *_swap(s, "verb", "ADD"))
+    if s.verb in ("MULTIPLY", "DIVIDE"):
+        one = Num(Decimal(1), 1, 0, "1")
+        if not isinstance(a["left"], Num) and (s.verb == "MULTIPLY" or a["mode"] == "INTO"):
+            what = "divisor" if s.verb == "DIVIDE" else "first factor"
+            yield Mutant(s, f"{what} taken as 1", lambda: a.__setitem__("left", one), lambda x=a["left"]: a.__setitem__("left", x))
+        elif s.verb == "DIVIDE" and a.get("giving") and not isinstance(a["to"][0][0], Num):
+            yield Mutant(s, "divisor taken as 1", lambda x=(one, False): a["to"].__setitem__(0, x), lambda x=a["to"][0]: a["to"].__setitem__(0, x))
     if s.verb in ("ADD", "SUBTRACT", "COMPUTE", "MULTIPLY", "DIVIDE"):
         for name in ("giving",) if a.get("giving") else ("to",):
             for k, target in enumerate(a.get(name) or ()):
@@ -185,13 +196,22 @@ class Bench:
     def __init__(self, programs: list[Any], dialect: Dialect, hooks: dict[str, Any], online: Callable[[Machine], Any] | None = None):
         self.programs, self.dialect, self.hooks, self.online = programs, dialect, hooks, online or (lambda m: None)
         self.branches: set[Any] = set()
+        self.uses: set[Any] = set()
+        self.received: dict[Any, Any] = {}
         self.undefined = False
+        self.endless = False  # stopped before its end
         self.late = False
+        self.prints = False  # count what an online program displays, which goes to a log
+        from .explorer import program_statements
+        from .online import is_called
+
+        self.called = is_called(program_statements(programs[:1]))
+        self.prepare: Callable[[Machine], None] = lambda m: None  # called before each run
 
     def outline(self, case: Case) -> set[Any]:
         """Branches taken by a case."""
         self.run(case)
-        return set() if self.undefined else self.branches
+        return set() if self.undefined else self.branches | self.uses
 
     def run(self, case: Case, max_steps: int = 200_000) -> tuple[Any, set[int], int]:
         from .explorer import Abend, _Hooks
@@ -210,6 +230,7 @@ class Bench:
         m.hooks = _Hooks(self.hooks, None, case, m.calls)  # type: ignore[assignment, arg-type, attr-defined]
         online = self.online(m)
         ending, code = "normal", 0
+        self.prepare(m)
         try:
             code = m.run(self.programs[0].name, args)
         except Abend as x:
@@ -222,13 +243,16 @@ class Bench:
             ending = "broken " + type(x).__name__
         if m._line:
             m.stdout.append(m._line)
-        self.branches = m.branches
+        self.branches, self.uses, self.received = m.branches, m.uses, m.received
+        self.endless = ending == "loop" and not m.undefined
         self.undefined = m.undefined or ending == "loop"  # neither makes a test
         calls = [(name, n, *before) for name, n, before, _ in m.calls]  # type: ignore[attr-defined]
         printed = fingerprint(ending, code, m.stdout, disk.files, [a.raw() if a else b"" for a in args])
         if online is not None:  # what an online program does is what it shows
-            shown = tuple((c.command, *c.before) for c in online.log)
-            result = (ending, online.ending) if any(c.command.startswith("CICS") for c in online.log) else printed
+            shown = tuple((c.command, c.written, *(b for _, b in c.shown())) for c in online.log)
+            result = (ending, online.ending, *([tuple(m.stdout)] if self.prints else [])) if any(c.command.startswith("CICS") for c in online.log) else printed
+            if self.called and ending == "normal":
+                shown += tuple(a.raw() if a else b"" for a in args[1:])
             return (result, shown, tuple(calls)), m.covered, m.steps
         return (printed, tuple(calls)), m.covered, m.steps
 
@@ -302,7 +326,7 @@ def strengthen(bench: Bench, survivors: list[Mutant], pool: list[Case], deadline
 DECIDES = frozenset(("IF", "EVALUATE", "PERFORM"))
 
 
-def unmask(bench: Bench, survivors: list[Mutant], pool: list[Case], vary: Callable[[Case], Iterator[Case]],
+def unmask(bench: Bench, survivors: list[Mutant], pool: list[Case], vary: Callable[..., Iterator[Case]],
            deadline: float) -> tuple[list[Case], list[Mutant]]:
     """Some mistakes send the program the wrong way without a visible effect:
     two rates give the same minimum fee. Other amounts tell them apart."""
@@ -317,12 +341,18 @@ def unmask(bench: Bench, survivors: list[Mutant], pool: list[Case], vary: Callab
             facts[key] = (None if bench.undefined else expected, covered, steps, bench.branches)
         return facts[key]
 
+    from .align import names_in
     from .explorer import place
 
     def attempts(mutant: Mutant) -> Iterator[Case]:
         at = place(mutant.stmt) + ": "
+        named = frozenset(names_in(mutant.stmt.a))
         near = 0
-        for case in sorted(pool, key=lambda c: (not c.reason.startswith(at), c.weight())):
+        simple = sorted(pool, key=lambda c: (not c.reason.startswith(at), c.weight()))
+        # The simplest cases may all stop short of where a wrong value shows,
+        # so every other one is among those that run the most statements.
+        full = sorted(pool, key=lambda c: (-len(original(c)[1]), c.weight()))
+        for case in {id(c): c for both in zip(simple, full) for c in both}.values():
             expected, covered, steps, branches = original(case)
             if expected is None or mutant.stmt.id not in covered:
                 continue
@@ -334,9 +364,9 @@ def unmask(bench: Bench, survivors: list[Mutant], pool: list[Case], vary: Callab
                     mutant.undo()
                 if bench.branches == branches:
                     continue
-            yield from vary(case)
+            yield from vary(case, named)
             near += 1
-            if near >= 4:
+            if near >= 6:
                 return
 
     for n, mutant in enumerate(survivors):

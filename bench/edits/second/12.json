@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "CBTRN03C",
+ "kind": "end of file processing, running totals",
+ "what": "At end of file the amount of the last transaction is no longer added a second time to the page total, and the total of the last account is written before the page and grand totals.",
+ "equivalent": false,
+ "difficulty": "easy",
+ "witness": "DATEPARM '2024-01-01 2024-12-31' and one transaction of 10.00 dated inside the range. Original: 'Page Total' +20.00 and 'Grand Total' +20.00 and no account total. Modified: an 'Account Total' line +10.00 with its dash line, then 'Page Total' +10.00 and 'Grand Total' +10.00."
+}

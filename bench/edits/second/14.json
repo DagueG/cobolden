@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "COTRN00C",
+ "kind": "paging, moved statement",
+ "what": "The last transaction id of the page is saved for every row filled instead of only for row 10; this helps an incomplete page but breaks backward paging, where rows are filled from 10 down to 1.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Re-entry (CDEMO-PGM-CONTEXT 1) with PF7, CDEMO-CT00-PAGE-NUM 2, CDEMO-CT00-TRNID-FIRST '0000000000000011', transactions 1 to 20 on file. Rows 10 to 1 are filled with ids 10 to 1. In the COMMAREA of the final RETURN, CDEMO-CT00-TRNID-LAST is '0000000000000010' in the original and '0000000000000001' in the modified version (the next PF8 would start from the wrong place). Also differs on Enter with fewer than 10 transactions on file."
+}

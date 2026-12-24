@@ -1,0 +1,11 @@
+--- a/app/cbl/CBACT01C.cbl
++++ b/app/cbl/CBACT01C.cbl
+@@ -235,6 +235,8 @@
+            MOVE   ACCT-CURR-CYC-CREDIT    TO   OUT-ACCT-CURR-CYC-CREDIT.
+            IF  ACCT-CURR-CYC-DEBIT EQUAL TO ZERO
+                MOVE 2525.00         TO   OUT-ACCT-CURR-CYC-DEBIT
++           ELSE
++               MOVE ACCT-CURR-CYC-DEBIT TO OUT-ACCT-CURR-CYC-DEBIT
+            END-IF.
+            MOVE   ACCT-GROUP-ID           TO   OUT-ACCT-GROUP-ID.
+            EXIT.

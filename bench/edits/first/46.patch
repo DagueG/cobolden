@@ -1,0 +1,11 @@
+--- a/app/cbl/COBIL00C.cbl
++++ b/app/cbl/COBIL00C.cbl
+@@ -195,7 +195,7 @@
+            END-IF
+ 
+            IF NOT ERR-FLG-ON
+-               IF ACCT-CURR-BAL <= ZEROS AND
++               IF ACCT-CURR-BAL < ZEROS AND
+                   ACTIDINI OF COBIL0AI NOT = SPACES AND LOW-VALUES
+                    MOVE 'Y'     TO WS-ERR-FLG
+                    MOVE 'You have nothing to pay...' TO

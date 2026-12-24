@@ -1,0 +1,15 @@
+--- a/app/cbl/CBTRN01C.cbl
++++ b/app/cbl/CBTRN01C.cbl
+@@ -176,6 +176,12 @@
+                      PERFORM 3000-READ-ACCOUNT
+                      IF WS-ACCT-READ-STATUS NOT = 0
+                          DISPLAY 'ACCOUNT ' ACCT-ID ' NOT FOUND'
++                     ELSE
++                         IF ACCT-EXPIRAION-DATE
++                            < DALYTRAN-ORIG-TS (1:10)
++                             DISPLAY 'ACCOUNT ' ACCT-ID ' EXPIRED ON '
++                                     ACCT-EXPIRAION-DATE
++                         END-IF
+                      END-IF
+                    ELSE
+                      DISPLAY 'CARD NUMBER ' DALYTRAN-CARD-NUM

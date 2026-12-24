@@ -1,0 +1,99 @@
+--- a/src/base/cobol_src/CREACC.cbl
++++ b/src/base/cobol_src/CREACC.cbl
+@@ -206,9 +206,6 @@
+           03 FILLER                         PIC X.
+           03 WS-ORIG-DATE-YYYY              PIC 9999.
+ 
+-       01 DONT-CARE                         PIC 9(8) BINARY.
+-       01 LEAP-YEAR                         PIC 9(8) BINARY.
+-
+        01 WS-ORIG-DATE-GRP-X.
+           03 WS-ORIG-DATE-DD-X              PIC XX.
+           03 FILLER                         PIC X VALUE '.'.
+@@ -1098,9 +1095,9 @@
+        CALCULATE-DATES SECTION.
+        CD010.
+       *
+-      *    Store today's date as the ACCOUNT-OPENED date and calculate
+-      *    the LAST-STMT-DATE (which should be today) and the
+-      *    NEXT-STMT-DATE (which should be today + 30 days).
++      *    Store today's date as the ACCOUNT-OPENED date and as
++      *    the LAST-STMT-DATE. The NEXT-STMT-DATE (today + 30 days)
++      *    is worked out in WRITE-ACCOUNT-DB2.
+       *
+ 
+       *
+@@ -1117,73 +1114,6 @@
+                      DATESEP
+            END-EXEC.
+ 
+-      *
+-      *    Convert gregorian date (YYYYMMDD) to an integer
+-      *
+-
+-           STRING WS-ORIG-DATE-YYYY DELIMITED BY SIZE,
+-                  WS-ORIG-DATE-MM   DELIMITED BY SIZE,
+-                  WS-ORIG-DATE-DD   DELIMITED BY SIZE
+-              INTO WS-STDT-X.
+-
+-           MOVE WS-STDT-9-NUM TO WS-STDT-9-NUMERIC.
+-
+-           COMPUTE WS-INTEGER =
+-              FUNCTION INTEGER-OF-DATE(WS-STDT-9-NUMERIC).
+-
+-      *
+-      *    Add 30 days to the date
+-      *
+-           EVALUATE WS-ORIG-DATE-MM
+-              WHEN 1
+-              WHEN 3
+-              WHEN 5
+-              WHEN 7
+-              WHEN 8
+-              WHEN 10
+-              WHEN 12
+-                 COMPUTE WS-INTEGER = WS-INTEGER + 30
+-              WHEN 9
+-              WHEN 4
+-              WHEN 6
+-              WHEN 11
+-                 COMPUTE WS-INTEGER = WS-INTEGER + 30
+-              WHEN 2
+-                 COMPUTE WS-INTEGER = WS-INTEGER + 28
+-                 DIVIDE WS-ORIG-DATE-YYYY BY 4 GIVING DONT-CARE
+-                 REMAINDER LEAP-YEAR
+-
+-                 IF LEAP-YEAR = ZERO
+-                    DIVIDE WS-ORIG-DATE-YYYY BY 100 GIVING DONT-CARE
+-                       REMAINDER LEAP-YEAR
+-
+-                    IF LEAP-YEAR > 0
+-                       ADD 1 TO WS-INTEGER GIVING WS-INTEGER
+-                    ELSE
+-                       DIVIDE WS-ORIG-DATE-YYYY BY 400 GIVING DONT-CARE
+-                          REMAINDER LEAP-YEAR
+-                       IF LEAP-YEAR = ZERO
+-                         ADD 1 TO WS-INTEGER GIVING WS-INTEGER
+-                       END-IF
+-                    END-IF
+-                 END-IF
+-
+-           END-EVALUATE.
+-
+-
+-      *
+-      *    Convert integer date back to a Gregorian date (YYYYMMDD)
+-      *
+-           COMPUTE WS-FUTURE-DATE =
+-              FUNCTION DATE-OF-INTEGER (WS-INTEGER).
+-
+-      *
+-      *    Store the answer back in the Next Statement Date
+-      *
+-
+-           MOVE WS-FUTURE-DATE(1:4) TO ACCOUNT-NEXT-STMT-DATE(5:4).
+-           MOVE WS-FUTURE-DATE(5:2) TO ACCOUNT-NEXT-STMT-DATE(3:2).
+-           MOVE WS-FUTURE-DATE(7:2) TO ACCOUNT-NEXT-STMT-DATE(1:2).
+ 
+            MOVE WS-ORIG-DATE-DD   TO ACCOUNT-OPENED(1:2).
+            MOVE WS-ORIG-DATE-MM   TO ACCOUNT-OPENED(3:2).

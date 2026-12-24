@@ -1,0 +1,8 @@
+{
+ "program": "COTRN01C",
+ "kind": "new business rule (masking)",
+ "what": "The first 12 digits of the card number are masked on the transaction view for users who are not administrators.",
+ "equivalent": false,
+ "difficulty": "easy",
+ "witness": "COMMAREA with CDEMO-USER-TYPE='U', CDEMO-PGM-CONTEXT=1, Enter key, TRNIDINI of an existing transaction with TRAN-CARD-NUM='4111111111111111'. Original: CARDNUMO='4111111111111111'. Modified: '************1111'. With CDEMO-USER-TYPE='A': no difference."
+}

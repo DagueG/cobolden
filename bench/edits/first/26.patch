@@ -1,0 +1,14 @@
+--- a/app/cbl/CBCUS01C.cbl
++++ b/app/cbl/CBCUS01C.cbl
+@@ -76,6 +76,11 @@
+                    PERFORM 1000-CUSTFILE-GET-NEXT
+                    IF  END-OF-FILE = 'N'
+                        DISPLAY CUSTOMER-RECORD 
++                       IF CUST-FICO-CREDIT-SCORE < 580
++                          AND CUST-PRI-CARD-HOLDER-IND = 'Y'
++                          AND CUST-ADDR-COUNTRY-CD = 'USA'
++                          DISPLAY 'LOW FICO CUSTOMER: ' CUST-ID
++                       END-IF
+                    END-IF
+                END-IF
+            END-PERFORM.

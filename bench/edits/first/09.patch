@@ -1,0 +1,11 @@
+--- a/app/cbl/CBTRN03C.cbl
++++ b/app/cbl/CBTRN03C.cbl
+@@ -197,8 +197,6 @@
+                 ELSE                                                            
+                  DISPLAY 'TRAN-AMT ' TRAN-AMT                                   
+                  DISPLAY 'WS-PAGE-TOTAL'  WS-PAGE-TOTAL                         
+-                 ADD TRAN-AMT TO WS-PAGE-TOTAL                                  
+-                                 WS-ACCOUNT-TOTAL                               
+                  PERFORM 1110-WRITE-PAGE-TOTALS                                 
+                  PERFORM 1110-WRITE-GRAND-TOTALS                                
+                 END-IF                                                          

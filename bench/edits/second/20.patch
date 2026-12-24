@@ -1,0 +1,27 @@
+--- a/app/cbl/COUSR00C.cbl
++++ b/app/cbl/COUSR00C.cbl
+@@ -305,20 +305,15 @@
+                    END-IF
+                END-PERFORM
+ 
+-               IF USER-SEC-NOT-EOF AND ERR-FLG-OFF
++               SET NEXT-PAGE-NO TO TRUE
++               IF WS-IDX > 1
+                    COMPUTE CDEMO-CU00-PAGE-NUM =
+                            CDEMO-CU00-PAGE-NUM + 1
++               END-IF
++               IF USER-SEC-NOT-EOF AND ERR-FLG-OFF
+                    PERFORM READNEXT-USER-SEC-FILE
+                    IF USER-SEC-NOT-EOF AND ERR-FLG-OFF
+                        SET NEXT-PAGE-YES TO TRUE
+-                   ELSE
+-                       SET NEXT-PAGE-NO TO TRUE
+-                   END-IF
+-               ELSE
+-                   SET NEXT-PAGE-NO TO TRUE
+-                   IF WS-IDX > 1
+-                       COMPUTE CDEMO-CU00-PAGE-NUM = CDEMO-CU00-PAGE-NUM
+-                        + 1
+                    END-IF
+                END-IF
+ 

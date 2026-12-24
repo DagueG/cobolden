@@ -1,0 +1,8 @@
+{
+ "program": "CBSTM03B",
+ "kind": "simplification of a reference modification",
+ "what": "The keyed read of CUSTFILE moves the whole LK-M03B-KEY to FD-CUST-ID and ignores the key length given by the caller.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "Call sequence: DD='CUSTFILE' OPER='O', then OPER='K' with LK-M03B-KEY='12345XXXX', LK-M03B-KEY-LN=5, CUSTFILE holding a record with key '12345    '. Original: key padded with spaces, record returned, RC '00'. Modified: reads key '12345XXXX', RC '23', no data. With the usual length of 9 both are identical."
+}

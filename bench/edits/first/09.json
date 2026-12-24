@@ -1,0 +1,8 @@
+{
+ "program": "CBTRN03C",
+ "kind": "running total fix at end of file",
+ "what": "At end of file the last transaction amount is no longer added a second time to the page and account totals.",
+ "equivalent": false,
+ "difficulty": "easy",
+ "witness": "One transaction in range, TRAN-AMT=10.00. Original: last 'Page Total' and 'Grand Total' lines show +20.00. Modified: +10.00."
+}

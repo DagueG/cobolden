@@ -1,0 +1,12 @@
+--- a/app/cbl/COTRN01C.cbl
++++ b/app/cbl/COTRN01C.cbl
+@@ -177,6 +177,9 @@
+                MOVE TRAN-AMT TO WS-TRAN-AMT
+                MOVE TRAN-ID      TO TRNIDI    OF COTRN1AI
+                MOVE TRAN-CARD-NUM      TO CARDNUMI    OF COTRN1AI
++               IF NOT CDEMO-USRTYP-ADMIN
++                   MOVE ALL '*' TO CARDNUMI OF COTRN1AI(1:12)
++               END-IF
+                MOVE TRAN-TYPE-CD        TO TTYPCDI   OF COTRN1AI
+                MOVE TRAN-CAT-CD        TO TCATCDI   OF COTRN1AI
+                MOVE TRAN-SOURCE       TO TRNSRCI  OF COTRN1AI

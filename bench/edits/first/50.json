@@ -1,0 +1,8 @@
+{
+ "program": "COUSR01C",
+ "kind": "error handling (response code)",
+ "what": "The DUPREC response is no longer handled with DUPKEY when adding a user and falls into the general error branch.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Enter key, all fields filled, USERIDI='USER0001' already in USRSEC, WRITE answers DUPREC. Original: 'User ID already exist...', cursor on the user id. Modified: 'Unable to Add User...', cursor on the first name."
+}

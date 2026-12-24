@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "BNK1DCS",
+ "kind": "condition based on another field",
+ "what": "Whether the customer was found is now decided by the success flag of INQCUST instead of a blank name and a blank address.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Enter with CUSTNOI '0000000007' and COMM-UPD not 'Y'; INQCUST returns INQCUST-INQ-SUCCESS 'Y', INQCUST-SCODE '987654', INQCUST-CUSTNO 0000000007, INQCUST-NAME and INQCUST-ADDR all spaces (CRECUST accepts a blank name). Original sends 'Sorry, but that customer number was not found.' and blank fields. Modified shows the customer and 'Customer lookup successful. <PF5> to Delete. <PF10> to Update.'."
+}

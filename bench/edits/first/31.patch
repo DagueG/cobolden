@@ -1,0 +1,27 @@
+--- a/app/cbl/CBIMPORT.cbl
++++ b/app/cbl/CBIMPORT.cbl
+@@ -134,6 +134,7 @@
+        01  WS-IMPORT-CONTROL.
+            05  WS-IMPORT-DATE                          PIC X(10).
+            05  WS-IMPORT-TIME                          PIC X(08).
++           05  WS-LAST-SEQUENCE                 PIC 9(09) VALUE 0.
+ 
+       * Statistics Counters
+        01  WS-IMPORT-STATISTICS.
+@@ -251,6 +252,16 @@
+            
+            PERFORM UNTIL WS-EXPORT-EOF
+                ADD 1 TO WS-TOTAL-RECORDS-READ
++               IF WS-LAST-SEQUENCE > 0
++                  AND EXPORT-SEQUENCE-NUM NOT = WS-LAST-SEQUENCE + 1
++                   MOVE FUNCTION CURRENT-DATE TO ERR-TIMESTAMP
++                   MOVE EXPORT-REC-TYPE TO ERR-RECORD-TYPE
++                   MOVE EXPORT-SEQUENCE-NUM TO ERR-SEQUENCE
++                   MOVE 'Gap in export sequence numbers'
++                     TO ERR-MESSAGE
++                   PERFORM 2750-WRITE-ERROR
++               END-IF
++               MOVE EXPORT-SEQUENCE-NUM TO WS-LAST-SEQUENCE
+                PERFORM 2200-PROCESS-RECORD-BY-TYPE
+                PERFORM 2100-READ-EXPORT-RECORD
+            END-PERFORM.

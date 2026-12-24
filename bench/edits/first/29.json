@@ -1,0 +1,8 @@
+{
+ "program": "CBTRN01C",
+ "kind": "two related fields",
+ "what": "When the account is found, an extra line is displayed if it expired before the origin date of the transaction.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "One DALYTRAN record, card in XREF, account found with ACCT-EXPIRAION-DATE=2022-05-31 and DALYTRAN-ORIG-TS=2022-06-10.... Modified displays 'ACCOUNT ... EXPIRED ON 2022-05-31' (also once more at end of file, where the program processes the last record again); original does not."
+}

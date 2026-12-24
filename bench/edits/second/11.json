@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "CBACT03C",
+ "kind": "refactoring, IF turned into EVALUATE",
+ "what": "The two nested IF blocks after the READ (status to APPL-RESULT, then APPL-RESULT to action) become one EVALUATE on the file status.",
+ "equivalent": true,
+ "difficulty": "easy",
+ "witness": "Nothing can differ: status 00 displays the record, 10 sets END-OF-FILE, anything else displays the same error lines and abends, in the same order as before. APPL-RESULT is no longer set here, but it is never displayed and 9000-XREFFILE-CLOSE sets it again before testing it."
+}

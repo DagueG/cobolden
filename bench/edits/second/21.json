@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "DBCRFUN",
+ "kind": "check removed as redundant",
+ "what": "The MORTGAGE/LOAN check for payments inside the debit block is removed because the same check is repeated further down; the balance check now comes first.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "COMM-ACCNO of an existing account with HV-ACCOUNT-ACC-TYPE 'MORTGAGE' and ACCOUNT_AVAILABLE_BALANCE 50.00, COMM-AMT -100.00, COMM-FACILTYPE 496. Original returns COMM-SUCCESS 'N', COMM-FAIL-CODE '4'. Modified returns COMM-FAIL-CODE '3' (insufficient funds). With enough funds, a positive amount or another facility type both versions agree."
+}

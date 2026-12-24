@@ -1,0 +1,8 @@
+{
+ "program": "COCRDUPC",
+ "kind": "refactoring (redundant SET removed)",
+ "what": "In the edits of status, expiry month and expiry year, the SET ...-NOT-OK of the ELSE branches is removed because the flag was already set at the start of the paragraph.",
+ "equivalent": true,
+ "difficulty": "medium",
+ "witness": "Each flag is set to NOT-OK before the test and nothing between that SET and the ELSE changes it (only another check field and INPUT-ERROR are written), so the removed statements stored the value already present."
+}

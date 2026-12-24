@@ -1,0 +1,21 @@
+--- a/app/cbl/CBACT04C.cbl
++++ b/app/cbl/CBACT04C.cbl
+@@ -165,6 +165,7 @@
+            06 DB2-REST                  PIC X(04).                              
+        01 WS-MISC-VARS.                                                         
+            05 WS-LAST-ACCT-NUM          PIC X(11) VALUE SPACES.                 
++           05 WS-MONTHLY-RATE           PIC S9(04)V9(04).
+            05 WS-MONTHLY-INT            PIC S9(09)V99.                          
+            05 WS-TOTAL-INT              PIC S9(09)V99.                          
+            05 WS-FIRST-TIME             PIC X(01) VALUE 'Y'.                    
+@@ -461,8 +462,9 @@
+       *---------------------------------------------------------------*         
+        1300-COMPUTE-INTEREST.                                                   
+                                                                                 
++           COMPUTE WS-MONTHLY-RATE = DIS-INT-RATE / 12
+            COMPUTE WS-MONTHLY-INT                                               
+-            = ( TRAN-CAT-BAL * DIS-INT-RATE) / 1200                             
++            = ( TRAN-CAT-BAL * WS-MONTHLY-RATE) / 100
+                                                                                 
+            ADD WS-MONTHLY-INT  TO WS-TOTAL-INT                                  
+            PERFORM 1300-B-WRITE-TX.                                             

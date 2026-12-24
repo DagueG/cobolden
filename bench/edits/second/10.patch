@@ -1,0 +1,18 @@
+--- a/app/cbl/CBTRN01C.cbl
++++ b/app/cbl/CBTRN01C.cbl
+@@ -160,6 +160,7 @@
+            PERFORM 0300-CARDFILE-OPEN.
+            PERFORM 0400-ACCTFILE-OPEN.
+            PERFORM 0500-TRANFILE-OPEN.
++           MOVE 0 TO WS-ACCT-READ-STATUS.
+ 
+            PERFORM UNTIL END-OF-DAILY-TRANS-FILE = 'Y'
+                IF  END-OF-DAILY-TRANS-FILE = 'N'
+@@ -171,7 +172,6 @@
+                    MOVE DALYTRAN-CARD-NUM TO XREF-CARD-NUM
+                    PERFORM 2000-LOOKUP-XREF
+                    IF WS-XREF-READ-STATUS = 0
+-                     MOVE 0            TO WS-ACCT-READ-STATUS
+                      MOVE XREF-ACCT-ID TO ACCT-ID
+                      PERFORM 3000-READ-ACCOUNT
+                      IF WS-ACCT-READ-STATUS NOT = 0

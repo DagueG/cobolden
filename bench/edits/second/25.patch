@@ -1,0 +1,20 @@
+--- a/src/base/cobol_src/CRECUST.cbl
++++ b/src/base/cobol_src/CRECUST.cbl
+@@ -755,7 +755,7 @@
+       *                credit agencies that responded
+       *
+                        COMPUTE WS-ACTUAL-CS-SCR = WS-TOTAL-CS-SCR /
+-                          WS-RETRIEVED-CNT
++                          WS-CHILD-ISSUED-CNT
+                        MOVE WS-ACTUAL-CS-SCR TO COMM-CREDIT-SCORE
+ 
+       *
+@@ -860,7 +860,7 @@
+       *                credit agencies that responded
+       *
+                        COMPUTE WS-ACTUAL-CS-SCR = WS-TOTAL-CS-SCR /
+-                          WS-RETRIEVED-CNT
++                          WS-CHILD-ISSUED-CNT
+                        MOVE WS-ACTUAL-CS-SCR TO COMM-CREDIT-SCORE
+ 
+       *

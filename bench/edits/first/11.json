@@ -1,0 +1,8 @@
+{
+ "program": "CBTRN03C",
+ "kind": "control flow (NEXT SENTENCE)",
+ "what": "NEXT SENTENCE, which left the whole read loop at the first out-of-range transaction, is replaced by EXIT PERFORM CYCLE so that only that transaction is skipped.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "DATEPARM '2022-06-01 2022-06-30'; two transactions: first TRAN-PROC-TS=2022-05-31..., second 2022-06-15.... Original: stops at the first record, no detail line and no totals. Modified: skips it and reports the second one with totals."
+}

@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "CBACT04C",
+ "kind": "dead code removal",
+ "what": "In the main loop the test END-OF-FILE = 'N' and its ELSE branch (update of the last account) are removed because they are unreachable.",
+ "equivalent": true,
+ "difficulty": "hard",
+ "witness": "Nothing can differ: the loop is PERFORM UNTIL END-OF-FILE = 'Y' (tested before each turn) and END-OF-FILE only ever holds 'N' (VALUE) or 'Y' (set in 1000-TCATBALF-GET-NEXT), so at the top of the body it is always 'N' and the ELSE branch, PERFORM 1050-UPDATE-ACCOUNT, never ran in the original either (the last account is not rewritten in both versions)."
+}

@@ -1,0 +1,8 @@
+{
+ "program": "COTRN02C",
+ "kind": "refactoring (redundant computation removed)",
+ "what": "The second NUMVAL-C of the amount, just before it is moved to TRAN-AMT in ADD-TRANSACTION, is removed because WS-TRAN-AMT-N already holds it.",
+ "equivalent": true,
+ "difficulty": "hard",
+ "witness": "ADD-TRANSACTION only runs after VALIDATE-INPUT-DATA-FIELDS, which computes WS-TRAN-AMT-N from TRNAMTI (sign, 8 digits, point, 2 digits), then rewrites TRNAMTI with the same value in the +99999999.99 picture. Nothing changes either field afterwards, so the second computation gives the value already there."
+}

@@ -1,0 +1,8 @@
+{
+ "program": "CBACT03C",
+ "kind": "rule over consecutive records",
+ "what": "A line is displayed when a cross-reference record has the same account as the previous record.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "XREFFILE with two consecutive cards 0000000000000001 and 0000000000000002 both with XREF-ACCT-ID=00000000005: the modified version displays 'MULTIPLE CARDS FOR ACCOUNT: 00000000005' before the second record, the original does not."
+}

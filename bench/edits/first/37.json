@@ -1,0 +1,8 @@
+{
+ "program": "COSGN00C",
+ "kind": "dropped conversion",
+ "what": "The password is no longer converted to upper case before the comparison with USRSEC.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Enter key, USERIDI='USER0001', PASSWDI='password', USRSEC record USER0001 with SEC-USR-PWD='PASSWORD', type 'U'. Original: XCTL to COMEN01C. Modified: screen with 'Wrong Password. Try again ...'. Password typed in upper case: no difference."
+}

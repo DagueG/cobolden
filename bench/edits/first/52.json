@@ -1,0 +1,8 @@
+{
+ "program": "COUSR02C",
+ "kind": "refactoring (unconditional MOVE)",
+ "what": "In UPDATE-USER-INFO each field is always moved to the user record; the comparison only sets the 'modified' flag.",
+ "equivalent": true,
+ "difficulty": "medium",
+ "witness": "Each screen field has exactly the length of its record field (20, 20, 8, 1), so when the comparison finds them equal the MOVE copies identical bytes; when they differ both versions move and set the flag."
+}

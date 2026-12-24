@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "COUSR00C",
+ "kind": "refactoring of page logic",
+ "what": "In forward paging the page number increment and the next-page flag, duplicated in both branches, are factored out of the IF.",
+ "equivalent": true,
+ "difficulty": "hard",
+ "witness": "Nothing can differ: if neither end of file nor error happened the loop can only have ended with WS-IDX = 11, so WS-IDX > 1 holds and the page number is incremented as before; in the other case the test on WS-IDX is the original one. NEXT-PAGE is YES only when the extra READNEXT succeeds, as before. The screen sent inside READNEXT at end of file does not use the page number of the commarea (PAGENUMI is only set later) nor the flag."
+}

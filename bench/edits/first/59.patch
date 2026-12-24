@@ -1,0 +1,26 @@
+--- a/app/cbl/COCRDUPC.cbl
++++ b/app/cbl/COCRDUPC.cbl
+@@ -864,7 +864,6 @@
+               SET FLG-CARDSTATUS-ISVALID  TO TRUE                               
+            ELSE                                                                 
+               SET INPUT-ERROR             TO TRUE                               
+-              SET FLG-CARDSTATUS-NOT-OK   TO TRUE                               
+               IF WS-RETURN-MSG-OFF                                              
+                  SET CARD-STATUS-MUST-BE-YES-NO  TO TRUE                        
+               END-IF                                                            
+@@ -899,7 +898,6 @@
+               SET FLG-CARDEXPMON-ISVALID  TO TRUE                               
+            ELSE                                                                 
+               SET INPUT-ERROR             TO TRUE                               
+-              SET FLG-CARDEXPMON-NOT-OK   TO TRUE                               
+               IF WS-RETURN-MSG-OFF                                              
+                  SET CARD-EXPIRY-MONTH-NOT-VALID  TO TRUE                       
+               END-IF                                                            
+@@ -935,7 +933,6 @@
+               SET FLG-CARDEXPYEAR-ISVALID  TO TRUE                              
+            ELSE                                                                 
+               SET INPUT-ERROR              TO TRUE                              
+-              SET FLG-CARDEXPYEAR-NOT-OK   TO TRUE                              
+               IF WS-RETURN-MSG-OFF                                              
+                  SET CARD-EXPIRY-YEAR-NOT-VALID  TO TRUE                        
+               END-IF                                                            

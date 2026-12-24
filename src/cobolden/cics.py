@@ -13,10 +13,11 @@ import time
 from bisect import bisect_left
 from collections import defaultdict
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Any
 
 from . import values as V
-from .ast import Ref, Stmt
+from .ast import Num, Ref, Stmt, Str
 from .files import Dataset
 from .layout import ALNUM, ALPHA, GROUP, NEDIT, NUM, Item
 from .machine import ENDLESS_TEXT, STOP, Field, Machine, NotModelled, StepLimit
@@ -31,6 +32,7 @@ SURPRISES = {
     "READ": (17,), "READNEXT": (17,), "READPREV": (17,), "STARTBR": (17,), "WRITE": (17,), "REWRITE": (17,), "DELETE": (17,),
     "RECEIVE MAP": (36,), "SEND MAP": (16,), "SEND TEXT": (16,), "SEND": (16,), "XCTL": (27,), "LINK": (27,), "INQUIRE PROGRAM": (27,),
     "WRITEQ TD": (44,), "WRITEQ TS": (18,), "READQ TS": (44, 26), "READQ TD": (23, 44), "RETRIEVE": (29,),
+    "FETCH ANY": (113,), "FETCH CHILD": (113,), "ENQ": (55,), "RUN TRANSID": (28,), "PUT CONTAINER": (16,), "GET CONTAINER": (110,),
 }
 SQL_CODES = {
     "SELECT": (100, -911, -811), "FETCH": (100, -911), "INSERT": (-803, -911), "UPDATE": (100, -911), "DELETE": (100, -532, -911),
@@ -40,6 +42,9 @@ SQL_CODES = {
 DLI_CODES = {"GU": ("GE", "AI"), "GN": ("GB", "GE", "AI"), "GNP": ("GE", "GB", "AI"), "ISRT": ("II", "AI"), "REPL": ("DA", "AI"),
              "DLET": ("DA", "AI"), "CHKP": ("AI",), "SCHD": ("TC", "TE"), "TERM": ("TG",)}
 ENDLESS = 60  # the same EXEC of a run
+MOST = 250_000  # bytes given to one run
+AIDS = {"ENTER": b"'", "CLEAR": b"_", "PA1": b"%", "PA2": b">", "PA3": b",", **{f"PF{n}": c.encode() for n, c in enumerate("123456789:#@ABCDEFGHI[.<", 1)}}
+NAMED = ("PROGRAM", "TRANSID", "MAP", "DATASET", "FILE", "QUEUE")
 
 
 @dataclass(slots=True)
@@ -52,6 +57,13 @@ class Call:
     after: list[bytes | None]  # None for an area that is only shown
     code: int = 0
     names: list[str] = field(default_factory=list)
+    said: str = ""  # the program, map or file, when written in the statement
+    written: str = ""  # every option that is not a variable
+
+    def shown(self) -> list[tuple[str, bytes]]:
+        """What the statement passes on. What was in an area that is about to
+        be filled does not count."""
+        return [(n, b) for n, b, a in zip(self.names, self.before, self.after) if a is None or n in ("RIDFLD", "COMMAREA", "LENGTH", "FLENGTH")]
 
 
 @dataclass(slots=True)
@@ -72,6 +84,48 @@ class _View:
         return self.name
 
 
+_LENGTHS: dict[int, tuple[Item, dict[int, int]]] = {}  # with the item, so that its number is not given to another one
+_TYPED: dict[int, tuple[Item, list[tuple[int, int, int]]]] = {}
+
+
+def _padded(f: Field, data: bytes) -> bytes:
+    """A field that was typed comes with blanks after its text."""
+    if f.item is None:
+        return data
+    if id(f.item) not in _TYPED:
+        from .explorer import _elementary
+
+        rows = _elementary(f.item, -f.item.offset)
+        found = [(offset, *next(((o, z) for o, z, _, n in rows[k + 1 : k + 6] if n == name[:-1] + "I"), (0, 0)))
+                 for k, (offset, size, t, name) in enumerate(rows) if t.kind == NUM and size == 2 and name.endswith("L")]
+        _TYPED[id(f.item)] = f.item, [x for x in found if x[2]]
+    out = bytearray(data)
+    for at, offset, size in _TYPED[id(f.item)][1]:
+        typed = int.from_bytes(data[at : at + 2], "big")
+        if 0 < typed < size:
+            text = out[offset + typed : offset + size]
+            out[offset + typed : offset + size] = text.replace(b"\0", b" ")
+    return bytes(out)
+
+
+def _lengths(f: Field) -> dict[int, int]:
+    """Bytes of the length of each screen field, with the largest value."""
+    from .explorer import _elementary
+
+    if f.item is None:
+        return {}
+    known = _LENGTHS.get(id(f.item))
+    if known is None:
+        known = _LENGTHS[id(f.item)] = f.item, {}
+        rows = _elementary(f.item, -f.item.offset)
+        for k, (offset, size, t, name) in enumerate(rows):
+            if t.kind == NUM and size == 2 and name.endswith("L"):
+                most = next((z for _, z, _, n in rows[k + 1 : k + 6] if n == name[:-1] + "I"), 0)
+                if 0 < most < 256:
+                    known[1].update({offset: 0, offset + 1: most})
+    return known[1]
+
+
 class Online:
     """Hook for ``Machine.exec_hook``; one instance serves one run."""
 
@@ -83,7 +137,9 @@ class Online:
         self.held: dict[str, bytes] = {}  # file -> key read for update
         self.abend_label: Any = None
         self.conditions: dict[str, Any] = {}
+        self.aids: dict[str, Any] = {}
         self.ending = ""
+        self.received = 0  # bytes
 
     # -- one statement -----------------------------------------------------
 
@@ -93,7 +149,7 @@ class Online:
             return None
         shown = areas(s)
         fields = [m.field(ref) for _, ref, _ in shown]
-        before = [f.raw() for f in fields]
+        before = [m.snapshot(f) for f in fields]
         self.counts[command] += 1
         if self.counts[command] > ENDLESS and kind != "CICS":
             raise StepLimit(f"EXEC {kind} {command}{ENDLESS_TEXT}")
@@ -103,8 +159,11 @@ class Online:
             code, signal = signal[1], signal[2]
         elif signal == STOP:
             code = LEAVE_CODE
-        call = Call(mark(f"{kind} {command}"), f"{kind} {command}", before, [f.raw() if r else None for f, (_, _, r) in zip(fields, shown)], code,
-                    [name for name, _, _ in shown])
+        call = Call(mark(f"{kind} {command}", s.a.get("text", "")), f"{kind} {command}", before, [f.raw() if r else None for f, (_, _, r) in zip(fields, shown)], code,
+                    [name for name, _, _ in shown],
+                    " ".join(v.value for k, v in (s.a.get("options") or {}).items() if k in NAMED and isinstance(v, Str)),
+                    " ".join(k if v is None else f"{k}({v.value if isinstance(v, Str) else v.text})" for k, v in (s.a.get("options") or {}).items()
+                             if v is None or isinstance(v, (Str, Num))) or s.a.get("text", ""))
         self.log.append(call)
         return signal
 
@@ -134,10 +193,13 @@ class Online:
     def finish(self, s: Stmt, code: int, number: V.Number) -> Any:
         """Set RESP and EIBRESP, then decide where control goes."""
         m = self.m
-        for name in ("RESP", "RESP2"):
+        why: V.Number = (0, 0)
+        if code and s.a.get("details"):
+            _, why = self.answer(s, "RESP2", 0, s.a["details"])
+        for name, value in (("RESP", number), ("RESP2", why)):
             ref = s.a["options"].get(name)
             if ref is not None:
-                m.store(number if name == "RESP" else (0, 0), m.field(ref), False, False)
+                m.store(value, m.field(ref), False, False)
         m.store(number, m.field(Ref("EIBRESP")), False, False)
         if code == 0 or "RESP" in s.a["options"] or "NOHANDLE" in s.a["options"]:
             return None
@@ -160,9 +222,13 @@ class Online:
 
     def cics(self, s: Stmt, command: str) -> Any:
         method = getattr(self, "c_" + command.lower().replace(" ", "_"), None)
+        if method is None and (command in ("GET CONTAINER", "GET COUNTER", "RUN TRANSID", "FETCH CHILD", "FETCH ANY", "RECEIVE") or command.startswith(("INQUIRE", "READQ"))):
+            method = self.told
+        if method is None and command.split()[0] == "SET" and "POINTER" not in command:
+            method = self.c_xctl  # the state of a terminal or a file, out of the program
         if method is None:
             raise NotModelled(f"EXEC CICS {command}")
-        surprises = SURPRISES.get(command, ())
+        surprises = (*SURPRISES.get(command, ()), *s.a.get("codes", ()))
         if command in ("XCTL", "LINK", "INQUIRE PROGRAM", "SEND MAP", "SEND TEXT", "SEND") and not (
                 "RESP" in s.a["options"] or "NOHANDLE" in s.a["options"] or self.conditions):
             surprises = ()  # nobody is listening
@@ -188,7 +254,44 @@ class Online:
     def c_xctl(self, s: Stmt) -> int:
         return 0
 
-    c_inquire_program = c_send_map = c_send_text = c_send = c_syncpoint = c_writeq_td = c_writeq_ts = c_send_control = c_xctl
+    c_deleteq_ts = c_deleteq_td = c_enq = c_deq = c_delay = c_put_container = c_define_channel = c_inquire_program = c_send_map = c_send_text = c_send = c_syncpoint = c_writeq_td = c_writeq_ts = c_send_control = c_xctl
+
+    def told(self, s: Stmt) -> int:
+        """Whatever the command gives back is an input."""
+        command = s.a["command"]
+        if self.counts[command] > ENDLESS:
+            raise StepLimit(f"EXEC CICS {command}{ENDLESS_TEXT}")
+        for k, (name, ref, receives) in enumerate(areas(s)):
+            if receives and name not in ("RESP", "RESP2", "EIBRESP"):
+                f = self.m.field(ref)
+                filled = sample(f) if name == "INTO" and f.type.kind == GROUP and command != "RECEIVE" else None
+                self.receive(command, self.counts[command], k, f, filled, text=f.type.kind in (GROUP, ALNUM, ALPHA))
+        return 0
+
+    def c_fetch_any(self, s: Stmt) -> int:
+        """There are as many children to hear from as were started."""
+        if self.counts["FETCH ANY"] > self.counts["RUN TRANSID"]:
+            return 16
+        return self.told(s)
+
+    def c_bif_deedit(self, s: Stmt) -> int:
+        """Keep the digits of a field, on the right, with zeros before."""
+        f = self.m.field(self.option(s, "FIELD"))
+        raw = f.raw()
+        if self.m.symbolic is not None and self.m.symbolic.all_digits(f):
+            return 0
+        text = raw.rstrip(b" \0")
+        digits = bytes(c for c in raw if 48 <= c <= 57)
+        minus = text.endswith((b"-", b"CR"))
+        data = digits[-f.size :].rjust(f.size, b"0")
+        if minus and data:
+            data = data[:-1] + bytes((data[-1] + 0x40,))
+        self.m.put(f, data, None)
+        return 0
+
+    def c_handle_aid(self, s: Stmt) -> int:
+        self.aids.update(s.a["options"])
+        return 0
 
     def c_link(self, s: Stmt) -> int:
         """What the other program leaves in the area is an input."""
@@ -217,7 +320,9 @@ class Online:
         if target is None:
             raise NotModelled("RECEIVE MAP without INTO")
         self.receive("SCREEN", self.counts["RECEIVE MAP"], 0, self.m.field(target), None, text=True)
-        return 0
+        key = self.m.field(Ref("EIBAID")).raw()
+        label = next((x for name, x in self.aids.items() if AIDS.get(name) == key), self.aids.get("ANYKEY") if key != b"'" else None)
+        return 0 if label is None else self.jump(label)
 
     def c_retrieve(self, s: Stmt) -> int:
         self.receive("RETRIEVE", self.counts["RETRIEVE"], 0, self.m.field(self.option(s, "INTO")), None, text=True)
@@ -226,17 +331,28 @@ class Online:
     def receive(self, name: str, n: int, k: int, f: Field, default: bytes | None, text: bool = False) -> None:
         """Storage filled from outside the program."""
         m = self.m
+        self.received += f.size
+        if self.received > MOST:
+            raise StepLimit(f"EXEC {name}{ENDLESS_TEXT}")
         key = (name, n, k)
         data = m.case.replies.get(key)  # type: ignore[attr-defined]
         if data is None:
             data = default if default is not None else bytes(f.size)
         data = data[: f.size].ljust(f.size, b"\0" if text else b" ")
+        if name == "SCREEN":
+            data = _padded(f, data)
+            if key in m.case.replies:  # type: ignore[attr-defined]
+                m.case.replies[key] = data  # type: ignore[attr-defined]
         m.defaults[key] = data  # type: ignore[attr-defined]
+        m.received[key] = f
         cells = None
         if m.symbolic is not None:
             cells = m.symbolic.input_cells(("reply", *key), data)
             if text:
-                m.symbolic.typed(cells)
+                lengths = _lengths(f) if name == "SCREEN" else {}
+                m.symbolic.typed({k: c for k, c in cells.items() if k not in lengths})
+                for at, most in lengths.items():
+                    m.symbolic.at_most(cells[at], most)
         m.put(f, data, cells)
 
     def c_assign(self, s: Stmt) -> int:
@@ -417,6 +533,9 @@ class Online:
                 f = m.field(ref)
                 self.receive("SQL " + command, self.counts[command], k, f, sample(f))
         m.store(number, m.field(Ref("SQLCODE")), False, False)
+        if s.a.get("details"):
+            why = self.answer(s, "SQLERRD", 0, s.a["details"])[1] if code < 0 else (0, 0)
+            m.store(why, m.field(Ref("SQLERRD", subs=(Num(Decimal(3), 1, 0, "3"),))), False, False)
         return None
 
 
@@ -444,15 +563,15 @@ def sample(f: Field) -> bytes:
 
     if f.type.kind == GROUP and f.item is not None:
         return group_sample(f.item)
-    return plausible(f.type, f.size, 1, False)
+    return plausible(f.type, f.size, 1, False, f.item.name if f.item is not None else "")
 
 
 def group_sample(item: Item) -> bytes:
     from .explorer import _elementary, plausible
 
     data = bytearray(b" " * item.size)
-    for offset, size, t, _ in _elementary(item, -item.offset):
-        data[offset : offset + size] = plausible(t, size, 1, False)
+    for offset, size, t, name in _elementary(item, -item.offset):
+        data[offset : offset + size] = plausible(t, size, 1, False, name)
     return bytes(data)
 
 

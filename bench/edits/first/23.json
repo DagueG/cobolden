@@ -1,0 +1,8 @@
+{
+ "program": "CBACT02C",
+ "kind": "nth record",
+ "what": "A progress line with the number of cards listed is displayed after every 5th card.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "CARDFILE with 5 records: the modified version displays 'CARDS LISTED SO FAR: 000000005' after the fifth card, the original does not. With 4 records or fewer the output is identical."
+}

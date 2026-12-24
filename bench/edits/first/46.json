@@ -1,0 +1,8 @@
+{
+ "program": "COBIL00C",
+ "kind": "boundary change",
+ "what": "The 'nothing to pay' test becomes < ZEROS instead of <= ZEROS.",
+ "equivalent": false,
+ "difficulty": "easy",
+ "witness": "Enter key, ACTIDINI of an existing account with ACCT-CURR-BAL=0.00, CONFIRMI blank. Original: 'You have nothing to pay...'. Modified: 'Confirm to make a bill payment...' (and with CONFIRMI='Y' a 0.00 transaction is written)."
+}

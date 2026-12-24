@@ -1,0 +1,20 @@
+--- a/src/base/cobol_src/DELACC.cbl
++++ b/src/base/cobol_src/DELACC.cbl
+@@ -424,6 +424,17 @@
+            MOVE ACCOUNT-ACTUAL-BALANCE    TO DELACC-ACTUAL-BAL.
+            MOVE ACCOUNT-ACTUAL-BALANCE    TO ACCOUNT-ACT-BAL-STORE.
+ 
++      *
++      *    An overdrawn account must not be deleted, unless it is
++      *    a LOAN or a MORTGAGE (always negative).
++      *
++           IF ACCOUNT-ACTUAL-BALANCE < 0 AND
++           ACCOUNT-TYPE NOT = 'LOAN    ' AND
++           ACCOUNT-TYPE NOT = 'MORTGAGE'
++              MOVE 'N' TO DELACC-DEL-SUCCESS
++              MOVE '4' TO DELACC-DEL-FAIL-CD
++           END-IF.
++
+        RAD999.
+            EXIT.
+ 

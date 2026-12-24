@@ -1,0 +1,10 @@
+--- a/app/cbl/CBTRN02C.cbl
++++ b/app/cbl/CBTRN02C.cbl
+@@ -470,7 +470,6 @@
+            MOVE DALYTRAN-TYPE-CD TO FD-TRANCAT-TYPE-CD                          
+            MOVE DALYTRAN-CAT-CD TO FD-TRANCAT-CD                                
+                                                                                 
+-           MOVE 'N' TO WS-CREATE-TRANCAT-REC                                    
+            READ TCATBAL-FILE INTO TRAN-CAT-BAL-RECORD                           
+               INVALID KEY                                                       
+                 DISPLAY 'TCATBAL record not found for key : '                   

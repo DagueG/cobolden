@@ -1,0 +1,14 @@
+--- a/app/cbl/CORPT00C.cbl
++++ b/app/cbl/CORPT00C.cbl
+@@ -502,9 +502,9 @@
+                    IF JCL-RECORD = '/*EOF' OR
+                       JCL-RECORD = SPACES OR LOW-VALUES
+                        SET END-LOOP-YES TO TRUE
++                   ELSE
++                       PERFORM WIRTE-JOBSUB-TDQ
+                    END-IF
+-
+-                   PERFORM WIRTE-JOBSUB-TDQ
+                END-PERFORM
+ 
+            END-IF.

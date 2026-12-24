@@ -1,0 +1,17 @@
+--- a/src/base/cobol_src/BNK1CRA.cbl
++++ b/src/base/cobol_src/BNK1CRA.cbl
+@@ -977,6 +977,14 @@
+               COMPUTE WS-AMOUNT-AS-FLOAT =
+                  FUNCTION NUMVAL(AMTI(1:AMTL))
+ 
++              IF WS-AMOUNT-AS-FLOAT = ZERO
++                 MOVE SPACES TO MESSAGEO
++                 MOVE 'Please supply a non-zero amount.' TO MESSAGEO
++                 MOVE 'N' TO VALID-DATA-SW
++                 MOVE -1 TO AMTL
++                 GO TO VA999
++              END-IF
++
+               MOVE 'Y' TO VALID-DATA-SW
+               GO TO VA999
+            END-IF.

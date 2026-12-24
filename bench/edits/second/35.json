@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "BNK1CAC",
+ "kind": "new business rule, two related fields",
+ "what": "An overdraft limit other than zero is refused for LOAN and MORTGAGE accounts.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Enter with CUSTNOI '0000000001', ACCTYPI 'LOAN    ' (length 4 or more), INTRTI '0005.00', OVERDRI '00000100' (length 8). Original LINKs to CREACC with SUBPGM-OVERDR-LIM 00000100. Modified does not LINK and sends the message 'No overdraft allowed with this account type.'. With OVERDRI zero or type CURRENT, SAVING or ISA there is no difference."
+}

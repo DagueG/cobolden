@@ -1,0 +1,11 @@
+--- a/app/cbl/COTRN00C.cbl
++++ b/app/cbl/COTRN00C.cbl
+@@ -294,7 +294,7 @@
+ 
+                MOVE 1             TO  WS-IDX
+ 
+-               PERFORM UNTIL WS-IDX >= 11 OR TRANSACT-EOF OR ERR-FLG-ON
++               PERFORM UNTIL WS-IDX > 11 OR TRANSACT-EOF OR ERR-FLG-ON
+                    PERFORM READNEXT-TRANSACT-FILE
+                    IF TRANSACT-NOT-EOF AND ERR-FLG-OFF
+                        PERFORM POPULATE-TRAN-DATA

@@ -1,0 +1,8 @@
+{
+ "program": "CBTRN01C",
+ "kind": "moved initialisation",
+ "what": "MOVE 0 TO WS-XREF-READ-STATUS is moved out of the loop, so one unknown card makes every following transaction look unverified.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Two DALYTRAN records: first card number not in XREF, second card number in XREF with an existing account. Original: second one shows 'SUCCESSFUL READ OF ACCOUNT FILE'. Modified: second one shows 'CARD NUMBER ... COULD NOT BE VERIFIED. SKIPPING TRANSACTION ID-...' and the account is not read."
+}

@@ -1,0 +1,8 @@
+{
+ "program": "CBACT01C",
+ "kind": "wrong field",
+ "what": "The reissue year of the second variable-length record is taken from the expiration date instead of the reissue date.",
+ "equivalent": false,
+ "difficulty": "easy",
+ "witness": "One account with ACCT-REISSUE-DATE=2024-05-20 and ACCT-EXPIRAION-DATE=2025-05-20. Original: VB2-ACCT-REISSUE-YYYY='2024' in VBRCFILE record 2 and in the 'VBRC-REC2:' line. Modified: '2025'. Same year in both dates: no difference."
+}

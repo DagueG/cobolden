@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "CBACT01C",
+ "kind": "missing branch added",
+ "what": "The current cycle debit is now copied to the output record when it is not zero; before, the output field was only set (to 2525.00) for a zero debit.",
+ "equivalent": false,
+ "difficulty": "easy",
+ "witness": "Two accounts: the first with ACCT-CURR-CYC-DEBIT 0.00, the second with ACCT-CURR-CYC-DEBIT 100.00. In the second OUTFILE record, OUT-ACCT-CURR-CYC-DEBIT (COMP-3) is 100.00 in the modified version; the original never moves the value, so the field holds whatever is left in the record area (2525.00 from the first record in practice)."
+}

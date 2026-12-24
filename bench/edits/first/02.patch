@@ -1,0 +1,27 @@
+--- a/app/cbl/CBTRN02C.cbl
++++ b/app/cbl/CBTRN02C.cbl
+@@ -404,18 +404,18 @@
+                                     - ACCT-CURR-CYC-DEBIT                       
+                                     + DALYTRAN-AMT                              
+                                                                                 
+-                IF ACCT-CREDIT-LIMIT >= WS-TEMP-BAL                             
++                IF ACCT-EXPIRAION-DATE >= DALYTRAN-ORIG-TS (1:10)               
+                   CONTINUE                                                      
+                 ELSE                                                            
+-                  MOVE 102 TO WS-VALIDATION-FAIL-REASON                         
+-                  MOVE 'OVERLIMIT TRANSACTION'                                  
++                  MOVE 103 TO WS-VALIDATION-FAIL-REASON                         
++                  MOVE 'TRANSACTION RECEIVED AFTER ACCT EXPIRATION'             
+                     TO WS-VALIDATION-FAIL-REASON-DESC                           
+                 END-IF                                                          
+-                IF ACCT-EXPIRAION-DATE >= DALYTRAN-ORIG-TS (1:10)               
++                IF ACCT-CREDIT-LIMIT >= WS-TEMP-BAL                             
+                   CONTINUE                                                      
+                 ELSE                                                            
+-                  MOVE 103 TO WS-VALIDATION-FAIL-REASON                         
+-                  MOVE 'TRANSACTION RECEIVED AFTER ACCT EXPIRATION'             
++                  MOVE 102 TO WS-VALIDATION-FAIL-REASON                         
++                  MOVE 'OVERLIMIT TRANSACTION'                                  
+                     TO WS-VALIDATION-FAIL-REASON-DESC                           
+                 END-IF                                                          
+            END-READ                                                             

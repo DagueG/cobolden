@@ -1,0 +1,8 @@
+{
+ "program": "CBACT04C",
+ "kind": "moved statement / control break",
+ "what": "MOVE 0 TO WS-TOTAL-INT is moved to the start of the account break, before the previous account is updated.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "TCATBALF with one record for account 1 (TRAN-CAT-BAL=1200.00, rate 12.00) followed by one record for account 2; ACCT-CURR-BAL of account 1 = 100.00. Original: account 1 rewritten with 112.00. Modified: rewritten with 100.00 (interest lost). With a single account nothing differs."
+}

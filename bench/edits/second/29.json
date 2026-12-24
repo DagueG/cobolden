@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "INQCUST",
+ "kind": "condition simplified wrongly",
+ "what": "The compound condition of the record not found case is simplified with an OR where an AND is needed, so it is true for every customer number.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "INQCUST-CUSTNO 9999999999 (last customer); STARTBR, READPREV and ENDBR normal and giving customer 0000000005, then READ of that customer NOTFND, second browse normal, second READ NOTFND again (WS-V-RETRIED is then 'Y'). Original falls through to LINK ABNDPROC with code CVR1 and EXEC CICS ABEND ABCODE('CVR1'). Modified returns normally with INQCUST-INQ-SUCCESS 'N' and INQCUST-INQ-FAIL-CD '1'. Ordinary numbers and 0000000000 behave the same in both."
+}

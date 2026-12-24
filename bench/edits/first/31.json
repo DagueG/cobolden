@@ -1,0 +1,8 @@
+{
+ "program": "CBIMPORT",
+ "kind": "rule over consecutive records",
+ "what": "A gap between the sequence numbers of two consecutive export records writes an error record.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "EXPFILE with two valid records (for instance type 'C') with EXPORT-SEQUENCE-NUM 1 and 3. Original: ERROUT empty, 'Errors Written: 000000000'. Modified: one ERROUT record 'Gap in export sequence numbers' with sequence 0000003, 'Errors Written: 000000001'. A single record or consecutive numbers: no difference."
+}

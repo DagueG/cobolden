@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "INQACCCU",
+ "kind": "redundant statement removed",
+ "what": "The setting of COMM-SUCCESS to 'Y' at the end of the cursor is removed in FETCH-DATA.",
+ "equivalent": true,
+ "difficulty": "medium",
+ "witness": "Nothing can differ: after FETCH-DATA with SQLCODE +100 the caller always closes the cursor and then sets COMM-SUCCESS itself, to 'N' if the CLOSE fails (code 4) or to 'Y' otherwise. The value set in FETCH-DATA is overwritten before any RETURN and is not displayed or passed to another program in between."
+}

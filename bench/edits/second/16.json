@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "CORPT00C",
+ "kind": "moved statement, table loop",
+ "what": "The WRITEQ TD of a JCL line is moved into the ELSE branch of the end test, so the closing /*EOF line is no longer sent to the internal reader queue.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Re-entry with Enter, MONTHLYI 'X' and CONFIRMI 'Y' (any confirmed report submission), WRITEQ TD responses normal. Original writes every line of JOB-DATA-1 to queue JOBS including the last one, '/*EOF'; modified writes one line less, the '/*EOF' line is missing. The screen message is the same."
+}

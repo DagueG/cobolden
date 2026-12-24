@@ -1,0 +1,8 @@
+{
+ "program": "COTRN00C",
+ "kind": "refactoring (grouped MOVE)",
+ "what": "In INITIALIZE-TRAN-DATA the four MOVE SPACES of each line are grouped into one MOVE with four receiving fields.",
+ "equivalent": true,
+ "difficulty": "easy",
+ "witness": "MOVE SPACES to four fields is the same as four MOVE SPACES; no field overlaps another."
+}

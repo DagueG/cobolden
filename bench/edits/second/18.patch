@@ -1,0 +1,11 @@
+--- a/app/cbl/COACTVWC.cbl
++++ b/app/cbl/COACTVWC.cbl
+@@ -469,7 +469,7 @@
+               END-IF                                                            
+                                                                                 
+               IF FOUND-ACCT-IN-MASTER                                           
+-              OR FOUND-CUST-IN-MASTER                                           
++              AND FOUND-CUST-IN-MASTER                                          
+                  MOVE ACCT-ACTIVE-STATUS  TO ACSTTUSO OF CACTVWAO               
+                                                                                 
+                  MOVE ACCT-CURR-BAL       TO ACURBALO OF CACTVWAO               

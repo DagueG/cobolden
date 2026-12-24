@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "COSGN00C",
+ "kind": "level 88, extra case",
+ "what": "After a correct password only user types 'A' and 'U' are let in; any other type, formerly sent to the user menu, now gets an error message.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Enter with EIBCALEN > 0, USERIDI 'USER0009', PASSWDI 'PASSWORD', USRSEC record found with SEC-USR-PWD 'PASSWORD' and SEC-USR-TYPE 'X' (or a space). Original: XCTL to COMEN01C. Modified: sends COSGN0A with 'Unknown user type. Contact Admin ...' and returns with transaction CC00. For types A and U nothing changes."
+}

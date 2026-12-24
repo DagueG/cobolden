@@ -13,13 +13,14 @@ input counts for what it does when it is run, not for what was predicted.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from math import gcd
 from typing import Any
 
 from . import terms as z3
 from . import values as V
-from .ast import Fig, IsClass, Num, Rel, Stmt, Str
+from .ast import And, Fig, IsClass, Not, Num, Or, Rel, Stmt, Str
 from .layout import AEDIT, ALNUM, ALPHA, FLOAT, GROUP, NEDIT, NUM, TEXT, Type
 from .machine import Block, Field, Machine
 
@@ -164,6 +165,49 @@ class Ops:
 # --------------------------------------------------------------------------
 
 
+class Inputs:
+    """Where each variable of a run comes from, and its value there."""
+
+    def __init__(self) -> None:
+        self.areas: dict[str, tuple[tuple[Any, ...], int, bytes]] = {}
+        self.single: dict[str, tuple[tuple[Any, ...], int]] = {}
+
+    def _area(self, name: str) -> tuple[tuple[Any, ...], int, int] | None:
+        prefix, _, at = name.rpartition("|")
+        area = self.areas.get(prefix)
+        if area is None:
+            return None
+        source, start, data = area
+        k = int(at)
+        return (source, k, data[k - start]) if start <= k < start + len(data) else None
+
+    def get(self, name: str, default: Any = None) -> Any:
+        if name in self.single:
+            return self.single[name][0], 0
+        got = self._area(name)
+        return default if got is None else got[:2]
+
+    def __contains__(self, name: str) -> bool:
+        return name in self.single or self._area(name) is not None
+
+    def __getitem__(self, name: str) -> tuple[tuple[Any, ...], int]:
+        got = self.get(name)
+        if got is None:
+            raise KeyError(name)
+        return got
+
+    def value(self, name: str) -> int:
+        if name in self.single:
+            return self.single[name][1]
+        got = self._area(name)
+        if got is None:
+            raise KeyError(name)
+        return got[2]
+
+
+_CELLS: dict[str, list[Any]] = {}  # source -> its variables, the same in every run
+
+
 class Layer:
     def __init__(self, machine: Machine):
         self.m = machine
@@ -176,11 +220,11 @@ class Layer:
         self.shapes: dict[str, Any] = {}  # variable -> what its bytes must look like
         self.hints: dict[tuple[Any, ...], Type] = {}  # (source, offset, size) read as this type
         self.findings: dict[tuple[str, int, str], str] = {}
-        self.fresh = 0
-        self.memo: dict[int, Any] = {}  # formulas already given to Z3
+        self.printed: list[bytes] = []  # operands of DISPLAY
+        self.probes: list[tuple[int, int, Any, bool]] = []  # statement, steps before it, its whole condition, the result
+        self.script = z3.Script()  # formulas already put in writing
         self.seen: dict[tuple[Any, ...], Any] = {}
-        self.variables: dict[str, tuple[Any, ...]] = {}
-        self.current_values: dict[str, int] = {}
+        self.variables = Inputs()
         self.statuses: dict[str, tuple[str, str, int]] = {}
         self.limit = 4000
         # Who wrote each byte last: (order, steps of the path so far, statement)
@@ -194,16 +238,15 @@ class Layer:
 
     # -- variables ---------------------------------------------------------
 
-    def byte(self, source: tuple[Any, ...], offset: int, value: int) -> Any:
-        """The variable of one input byte."""
-        name = "|".join(map(str, (*source, offset)))
-        if name not in self.variables:
-            self.variables[name] = (source, offset)
-            self.current_values[name] = value
-        return z3.Int(name)
-
     def input_cells(self, source: tuple[Any, ...], data: bytes, start: int = 0) -> dict[int, Any]:
-        return {k: self.byte(source, start + k, c) for k, c in enumerate(data)}
+        """One variable for each byte that comes from outside."""
+        prefix = "|".join(map(str, source))
+        self.variables.areas.setdefault(prefix, (source, start, data))
+        cells = _CELLS.setdefault(prefix, [])
+        end = start + len(data)
+        if len(cells) < end:
+            cells += [z3.Int(f"{prefix}|{k}") for k in range(len(cells), end)]
+        return dict(enumerate(cells[start:end]))
 
     def outside(self, source: tuple[Any, ...], value: int, allowed: set[int]) -> V.Number:
         """A whole number decided outside the program, such as RESP."""
@@ -212,8 +255,7 @@ class Layer:
         name = "|".join(map(str, source))
         variable = z3.Int(name)
         if name not in self.variables:
-            self.variables[name] = (source, 0)
-            self.current_values[name] = value
+            self.variables.single[name] = source, value
             self.definitions.append(z3.Or([variable == x for x in sorted(allowed)]))
         return Sym((value, 0), variable)
 
@@ -236,12 +278,51 @@ class Layer:
             else:
                 self._shape(cell, formula)
 
+    def at_most(self, cell: Any, limit: int) -> None:
+        self.shapes.setdefault(cell.name(), z3.And(cell >= 0, cell <= limit))
+
     def browsing(self, name: str, at: int, count: int, stmt: Stmt | None) -> None:
         self.events.append(Event("end" if at >= count else "next", stmt, {"file": name, "at": at, "count": count}))
 
-    def auxiliary(self, label: str) -> Any:
-        self.fresh += 1
-        return z3.Int(f"!{label}{self.fresh}")
+    def probe(self, s: Stmt, condition: Any, test: Callable[[Any], bool]) -> None:
+        """The whole condition of a statement as one formula. The program
+        itself stops at the first part that settles it."""
+        undefined, steps, findings = self.m.undefined, len(self.path), dict(self.findings)
+
+        def whole(c: Any) -> Any:
+            if isinstance(c, (And, Or)):
+                return (z3.And if isinstance(c, And) else z3.Or)(whole(c.left), whole(c.right))
+            if isinstance(c, Not):
+                return z3.Not(whole(c.value))
+            before = len(self.path)
+            result = test(c)
+            found = [d.formula for d in self.path[before:] if d.kind == "branch"]
+            del self.path[before:]
+            if not found:
+                return z3.BoolVal(result)
+            return z3.And(found) if result else z3.Not(z3.And(found))
+
+        try:
+            formula = whole(condition)
+            self.probes.append((s.id, steps, formula, test(condition)))
+        finally:
+            del self.path[steps:]
+            self.m.undefined, self.findings = undefined, findings
+
+    def all_digits(self, f: Field) -> bool:
+        """Whether every byte is a digit, and it is wise to keep it so."""
+        raw = f.raw()
+        values = self.bytes_of(f)
+        if values is not None:
+            tests = [z3.And(b >= 48, b <= 57) for b in values if not isinstance(b, int)]
+            if tests:
+                self.decide(z3.And(tests), ("digits", _operand(f)), raw.isdigit())
+        return raw.isdigit()
+
+    def auxiliary(self, label: str, *meaning: Any) -> Any:
+        """A variable named after its definition, so that the same quotient
+        has the same name in every run, and in both versions of a program."""
+        return z3.Int(f"!{label}{z3.digest(z3.Term(label, tuple(z3.digest(x) for x in meaning)))}")
 
     # -- path --------------------------------------------------------------
 
@@ -251,7 +332,10 @@ class Layer:
         if isinstance(formula, bool) or len(self.path) >= self.limit:
             return
         s = self.m.stmt
-        self.path.append(Decision(formula if result else z3.Not(formula), (s.id if s else -1, *site), result, s, kind, edges))
+        at: Any = s.id if s else -1
+        if self.m.turn > 1:  # each entry a SEARCH looks at is a decision of its own
+            at = at, self.m.turn
+        self.path.append(Decision(formula if result else z3.Not(formula), (at, *site), result, s, kind, edges))
 
     def pinned(self, n: Sym) -> V.Number:
         """Give up on a formula and hold its value fixed."""
@@ -371,7 +455,7 @@ class Layer:
             count = number.size - (1 if number.type.sign_separate else 0)
             if count > 18:
                 return None
-            digits = [self.auxiliary("d") for _ in range(count)]
+            digits = [self.auxiliary("d", number.expr, count, k) for k in range(count)]
             total = z3.Sum([d * V.pow10(count - 1 - k) for k, d in enumerate(digits)]) if count > 1 else digits[0]
             magnitude = z3.If(number.expr < 0, -number.expr, number.expr) if number.type.signed else number.expr
             self.definitions += [total == magnitude, *(z3.And(d >= 0, d <= 9) for d in digits)]
@@ -573,13 +657,15 @@ class Layer:
             key = ("nibbles", cell.decl().name())
             pair = self.seen.get(key)
             if pair is None:
-                pair = self.auxiliary("h"), self.auxiliary("l")
-                self.seen[key] = pair
                 last = k == f.size - 1
+                pair = self.auxiliary("h", cell, last, t.signed), self.auxiliary("l", cell, last, t.signed)
+                self.seen[key] = pair
                 self._shape(cell, z3.And(cell >= 0, cell <= 255))
                 self.definitions += [cell == pair[0] * 16 + pair[1], pair[0] >= 0, pair[0] <= 9,
                                      (z3.Or(pair[1] == 12, pair[1] == 13) if t.signed else pair[1] == 15) if last
                                      else z3.And(pair[1] >= 0, pair[1] <= 9)]
+                if k == 0 and t.digits % 2 == 0:
+                    self.definitions.append(pair[0] == 0)  # not a digit of the field
             nibbles += pair
         body, mark = nibbles[:-1], nibbles[-1]
         if not raw.hex()[:-1].isdigit():
@@ -603,7 +689,7 @@ class Layer:
         if den == 1:
             return num
         negative = n[0] < 0
-        q, r = self.auxiliary("q"), self.auxiliary("r")
+        q, r = (self.auxiliary(x, num, den, rounded, negative) for x in "qr")
         if rounded:
             num = num - den // 2 if negative else num + den // 2
         if negative:
@@ -633,7 +719,7 @@ class Layer:
             # Halves are where ways of rounding part: 2.5 gives 3 in COBOL
             # and 2 in languages that round halves to even.
             up, down = (V.pow10(t.scale), 1) if t.scale >= 0 else (1, V.pow10(-t.scale))
-            half = self.auxiliary("half")
+            half = self.auxiliary("half", number.num, up, number.den, down)
             edges = (("half", z3.And(number.num * (2 * up) == (half * 4 + 1) * (number.den * down), half >= 0)),)
         self.decide(z3.And(expr < limit, expr > -limit), ("fits", target.off if target.item is None else target.item.name, keep), fits,
                     "branch" if keep else "assume", edges)
@@ -692,6 +778,8 @@ class Layer:
                     self.decide(z3.And(tests), ("digits", _operand(source)), raw.isdigit(), "assume")
                 if not raw.isdigit():
                     return None
+            if s.kind not in (NUM, NEDIT) and not source.raw().isdigit():
+                return None
             number = V.read_number(source.raw(), s) if s.kind in (NUM, NEDIT) else (int(source.raw()), 0)
             sym = self.read_number(source, number)
             return self.stored(sym, target, False, False, data) if isinstance(sym, Sym) else None
@@ -921,6 +1009,9 @@ class Layer:
         sign_at = -1
         if c.name == "NUMERIC" and t.kind == NUM and t.usage == "DISPLAY" and t.signed:
             sign_at = 0 if t.sign_leading else f.size - 1
+        elif c.name == "NUMERIC" and t.kind == NUM and t.usage == "COMP-3":
+            self._packed_test(f, cells, result)
+            return
         elif c.name == "NUMERIC" and t.kind == NUM and t.usage != "DISPLAY":
             return
         for k, cell in cells.items():
@@ -936,6 +1027,24 @@ class Layer:
         self.decide(z3.And(tests) if len(tests) > 1 else tests[0], ("class", c.name, _operand(f)), result, "branch")
         if c.name == "NUMERIC":
             self._hint(f, cells, t if t.kind == NUM else Type(NUM, digits=f.size, symbols="9" * f.size))
+
+    def _packed_test(self, f: Field, cells: dict[int, Any], result: bool) -> None:
+        t, raw = f.type, f.raw()
+        if any(isinstance(cell, tuple) or cell.num_args() for cell in cells.values()):
+            return
+        tests = []
+        for k in range(f.size):
+            marks = (12, 13) if t.signed else (15,)
+            if k in cells:
+                cell = cells[k]
+                self._shape(cell, z3.And(cell >= 0, cell <= 255))
+                if k == 0 and t.digits % 2 == 0:
+                    self.definitions.append(z3.Or(cell < 16, cell >= 160))  # compilers part ways on the half that is not used
+                tests.append(z3.Or([cell == 16 * h + m for h in range(10) for m in marks] if k == f.size - 1 else
+                                   [z3.And(cell >= 16 * h, cell <= 16 * h + 9) for h in range(10)]))
+            elif raw[k] >> 4 > 9 or (raw[k] & 15 not in marks if k == f.size - 1 else raw[k] & 15 > 9):
+                return
+        self.decide(z3.And(tests) if len(tests) > 1 else tests[0], ("class", "NUMERIC", _operand(f)), result, "branch")
 
     def choice(self, e: Any, k: int, count: int) -> None:
         n = self.m.number(e)

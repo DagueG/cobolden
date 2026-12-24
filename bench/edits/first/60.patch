@@ -1,0 +1,10 @@
+--- a/app/cbl/COACTVWC.cbl
++++ b/app/cbl/COACTVWC.cbl
+@@ -664,7 +664,6 @@
+       *    Not numeric                                                          
+       *    Not 11 characters                                                    
+            IF CC-ACCT-ID  IS NOT NUMERIC 
+-           OR CC-ACCT-ID  EQUAL ZEROES                                          
+               SET INPUT-ERROR TO TRUE                                           
+               SET FLG-ACCTFILTER-NOT-OK TO TRUE                                 
+               IF WS-RETURN-MSG-OFF                                              

@@ -1,0 +1,11 @@
+--- a/app/cbl/CBACT01C.cbl
++++ b/app/cbl/CBACT01C.cbl
+@@ -279,7 +279,7 @@
+            MOVE   ACCT-ACTIVE-STATUS TO VB1-ACCT-ACTIVE-STATUS.
+            MOVE   ACCT-CURR-BAL           TO  VB2-ACCT-CURR-BAL.
+            MOVE   ACCT-CREDIT-LIMIT       TO  VB2-ACCT-CREDIT-LIMIT.
+-           MOVE   WS-ACCT-REISSUE-YYYY    TO  VB2-ACCT-REISSUE-YYYY.
++           MOVE   ACCT-EXPIRAION-DATE(1:4) TO VB2-ACCT-REISSUE-YYYY.
+            DISPLAY 'VBRC-REC1:' VBRC-REC1.
+            DISPLAY 'VBRC-REC2:' VBRC-REC2.
+            EXIT.

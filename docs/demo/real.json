@@ -1,0 +1,55 @@
+{
+ "when": "24 December 2026",
+ "title": "What real commits changed",
+ "text": "Of 538 changes that people made to COBOL programs in 15 public repositories, the tool could compare 449, from 13 of them, with 25 seconds for each. It found a difference in 200, 129 of them confirmed in GnuCOBOL. In 13 only names had changed, in 145 it found no difference, and 91 it could not settle. The others were refused: 74 for a statement it does not know or a record that changed size, and 15 because one version uses a name that is not defined. Nobody had written the right answers down, so this shows what it is like to use, not how often it is right.",
+ "rows": [
+  {
+   "link": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/commit/70e49cef8c54dc0157f8f3c93fe661fecc6ba738",
+   "program": "CBTRN01C, AWS CardDemo",
+   "title": "Fix compile issue in CBTRN01C",
+   "effect": "A card that is on file is found. Before, it was reported as invalid."
+  },
+  {
+   "link": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/commit/fb7841773964059c58d40f41702890d95ca5ac65",
+   "program": "8 batch programs, AWS CardDemo",
+   "title": "Add optional modules and enhanced functionality",
+   "effect": "When a file fails, the job ends with abend code 999. Before, the program gave no code."
+  },
+  {
+   "link": "https://github.com/cicsdev/cics-banking-sample-application-cbsa/commit/2126f9c1b0c9485c2d33add5f13a146b88ac98be",
+   "program": "CRECUST, IBM CICS bank sample",
+   "title": "4q 2025 refresh (#29)",
+   "effect": "A customer whose name does not start with a known title is refused."
+  },
+  {
+   "link": "https://github.com/cicsdev/cics-banking-sample-application-cbsa/commit/08c11463611c4871ae0ee1a6128b101e32836e3e",
+   "program": "BNK1CAC, IBM CICS bank sample",
+   "title": "Update BNK1CAC.cbl",
+   "effect": "An overdraft limit that is not a number is refused. Before, it was passed on to the program that creates the account."
+  },
+  {
+   "link": "https://github.com/cicsdev/cics-banking-sample-application-cbsa/commit/3e87c9aa2346a6ba36df5410fb350df42bbaa809",
+   "program": "INQACC, IBM CICS bank sample",
+   "title": "Update INQACC.cbl",
+   "effect": "Account number 99999999 becomes a special case, meant to give the last account."
+  },
+  {
+   "link": "https://github.com/cicsdev/cics-genapp/commit/dc26b265071b7d383167d563ca3e3fe8b772ac9b",
+   "program": "LGACVS01, IBM GenApp",
+   "title": "COBOL updates and fixes",
+   "effect": "A customer record is written with 225 bytes, whatever the size of the request."
+  },
+  {
+   "link": "https://github.com/openmainframeproject/cobol-programming-course/commit/5862e1677edb7aefce0bff777b301b6f8adc1168",
+   "program": "SRCHBIN, COBOL course",
+   "title": "Correct lab file names",
+   "effect": "The program looks for an account number instead of a last name."
+  },
+  {
+   "link": "https://github.com/cicsdev/cics-banking-sample-application-cbsa/commit/ee82498e1e69e6418da6a693b4a8b57a493c504b",
+   "program": "BNK1CRA, IBM CICS bank sample",
+   "title": "Update 3270 Transfer and Credit",
+   "effect": "One spelling mistake less on the screen: “preceeding” is now “preceding”."
+  }
+ ]
+}

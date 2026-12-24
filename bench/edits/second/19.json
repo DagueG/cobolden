@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "COUSR02C",
+ "kind": "refactoring, conditions merged",
+ "what": "The four compare-and-move blocks of the user update are merged into one IF with OR that moves the four fields together.",
+ "equivalent": true,
+ "difficulty": "medium",
+ "witness": "Nothing can differ: each screen field has the same length as its record field (20, 20, 8, 1), so a field that compares equal is byte for byte identical and moving it again changes nothing. USR-MODIFIED-YES is set under exactly the same condition (at least one field differs), and the rewritten record is the same."
+}

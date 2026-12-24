@@ -1,0 +1,10 @@
+--- a/app/cbl/COUSR01C.cbl
++++ b/app/cbl/COUSR01C.cbl
+@@ -258,7 +258,6 @@
+                      INTO WS-MESSAGE
+                    PERFORM SEND-USRADD-SCREEN
+                WHEN DFHRESP(DUPKEY)
+-               WHEN DFHRESP(DUPREC)
+                    MOVE 'Y'     TO WS-ERR-FLG
+                    MOVE 'User ID already exist...' TO
+                                    WS-MESSAGE

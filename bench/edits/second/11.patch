@@ -1,0 +1,37 @@
+--- a/app/cbl/CBACT03C.cbl
++++ b/app/cbl/CBACT03C.cbl
+@@ -91,28 +91,17 @@
+       *****************************************************************         
+        1000-XREFFILE-GET-NEXT.                                                  
+            READ XREFFILE-FILE INTO CARD-XREF-RECORD.                            
+-           IF  XREFFILE-STATUS = '00'                                           
+-               MOVE 0 TO APPL-RESULT                                            
+-               DISPLAY CARD-XREF-RECORD                                         
+-           ELSE                                                                 
+-               IF  XREFFILE-STATUS = '10'                                       
+-                   MOVE 16 TO APPL-RESULT                                       
+-               ELSE                                                             
+-                   MOVE 12 TO APPL-RESULT                                       
+-               END-IF                                                           
+-           END-IF                                                               
+-           IF  APPL-AOK                                                         
+-               CONTINUE                                                         
+-           ELSE                                                                 
+-               IF  APPL-EOF                                                     
++           EVALUATE XREFFILE-STATUS                                             
++               WHEN '00'                                                        
++                   DISPLAY CARD-XREF-RECORD                                     
++               WHEN '10'                                                        
+                    MOVE 'Y' TO END-OF-FILE                                      
+-               ELSE                                                             
++               WHEN OTHER                                                       
+                    DISPLAY 'ERROR READING XREFFILE'                             
+                    MOVE XREFFILE-STATUS TO IO-STATUS                            
+                    PERFORM 9910-DISPLAY-IO-STATUS                               
+                    PERFORM 9999-ABEND-PROGRAM                                   
+-               END-IF                                                           
+-           END-IF                                                               
++           END-EVALUATE                                                         
+            EXIT.                                                                
+       *---------------------------------------------------------------*         
+        0000-XREFFILE-OPEN.                                                      

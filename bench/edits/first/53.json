@@ -1,0 +1,8 @@
+{
+ "program": "COUSR03C",
+ "kind": "two related fields",
+ "what": "A user can no longer delete the user id he or she is signed on with.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "PF5, USRIDINI='ADMIN001', COMMAREA with CDEMO-USER-ID='ADMIN001', CDEMO-PGM-CONTEXT=1, user present in USRSEC. Original: record deleted, 'User ADMIN001 has been deleted ...'. Modified: 'You can NOT delete your own User ID...', no READ and no DELETE."
+}

@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "UPDACC",
+ "kind": "changed field size",
+ "what": "The host variable of the interest rate is shortened to match the DECIMAL(4,2) column, so the two high digits of the requested rate are lost.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "COMM-ACCNO of an existing account, COMM-ACC-TYPE 'LOAN    ', COMM-OVERDRAFT 0, COMM-INT-RATE 0125.50. In the UPDATE, :HV-ACCOUNT-INT-RATE is 125.50 in the original and 25.50 in the modified version; COMM-INT-RATE returned is 0125.50 against 0025.50. Rates up to 99.99 give no difference."
+}

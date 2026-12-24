@@ -1,0 +1,8 @@
+{
+ "program": "CBTRN03C",
+ "kind": "VALUE clause / page break",
+ "what": "Report page size raised from 20 to 25 lines (VALUE of WS-PAGE-SIZE).",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "17 transactions of the same card, all PROC-TS inside the DATEPARM range, all lookups found. The first header sets the line counter to 4 and each detail adds 1, so before the 17th detail the counter is 20. Original: 'Page Total' line, dashes and new headers before the 17th detail. Modified: no break there (first break would be before the 22nd). With 16 transactions or fewer the reports are identical."
+}

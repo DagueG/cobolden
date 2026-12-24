@@ -1,0 +1,11 @@
+--- a/src/base/cobol_src/UPDACC.cbl
++++ b/src/base/cobol_src/UPDACC.cbl
+@@ -65,7 +65,7 @@
+              05 HV-ACCOUNT-SORTCODE     PIC X(6).
+              05 HV-ACCOUNT-ACC-NO       PIC X(8).
+           03 HV-ACCOUNT-ACC-TYPE        PIC X(8).
+-          03 HV-ACCOUNT-INT-RATE        PIC S9(4)V99 COMP-3.
++          03 HV-ACCOUNT-INT-RATE        PIC S9(2)V99 COMP-3.
+           03 HV-ACCOUNT-OPENED          PIC X(10).
+           03 HV-ACCOUNT-OVERDRAFT-LIM   PIC S9(9) COMP.
+           03 HV-ACCOUNT-LAST-STMT       PIC X(10).

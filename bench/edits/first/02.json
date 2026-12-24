@@ -1,0 +1,8 @@
+{
+ "program": "CBTRN02C",
+ "kind": "order of checks",
+ "what": "The expiration-date check now runs before the credit-limit check, so the reason kept when both fail changes (last one wins).",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "One transaction whose account fails both checks: ACCT-CREDIT-LIMIT=500.00, CURR-CYC-CREDIT=0, CURR-CYC-DEBIT=0, DALYTRAN-AMT=600.00, ACCT-EXPIRAION-DATE=2022-01-31, DALYTRAN-ORIG-TS=2022-06-10-.... Original: DALYREJS trailer 0103 'TRANSACTION RECEIVED AFTER ACCT EXPIRATION'. Modified: 0102 'OVERLIMIT TRANSACTION'."
+}

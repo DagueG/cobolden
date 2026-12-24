@@ -1,0 +1,8 @@
+{
+ "program": "CBEXPORT",
+ "kind": "new business rule (2 conditions)",
+ "what": "Inactive accounts (status 'N') with a zero balance are no longer exported.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "ACCTFILE with one record ACCT-ACTIVE-STATUS='N', ACCT-CURR-BAL=0. Original: one 'A' record in EXPFILE and 'Accounts Exported: 000000001'. Modified: no 'A' record, count 0, later sequence numbers and the total shifted by one."
+}

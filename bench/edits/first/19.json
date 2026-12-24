@@ -1,0 +1,8 @@
+{
+ "program": "CBACT04C",
+ "kind": "refactoring (moved statement)",
+ "what": "The accumulation of the monthly interest is done after writing the interest transaction instead of before.",
+ "equivalent": true,
+ "difficulty": "medium",
+ "witness": "1300-B-WRITE-TX and the paragraphs it performs never read WS-TOTAL-INT nor change WS-MONTHLY-INT, so both orders give the same total; if the write fails the program abends and the total is never shown."
+}

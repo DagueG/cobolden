@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "CBTRN03C",
+ "kind": "page break",
+ "what": "The page break test on MOD(line counter, page size) = 0 is replaced by a comparison with the next break line, so a page break is no longer missed when account total lines make the counter jump over a multiple of 20.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "16 transactions inside the date range: 15 on card A, then 1 on card B. After the 4 header lines and 15 details the line counter is 19; the account total adds 2 lines, so it is 21 when the 16th transaction is printed. Original: MOD(21,20) is not 0, no page break. Modified: 21 >= 20, so a 'Page Total' line, a dash line and 4 header lines are written before the 16th detail, and the final page total only holds that last page. With a single card there is no difference (break at 20, 40, ...)."
+}

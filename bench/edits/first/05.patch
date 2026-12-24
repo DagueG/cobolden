@@ -1,0 +1,12 @@
+--- a/app/cbl/CBTRN02C.cbl
++++ b/app/cbl/CBTRN02C.cbl
+@@ -228,6 +228,9 @@
+            DISPLAY 'TRANSACTIONS REJECTED  :' WS-REJECT-COUNT                   
+            IF WS-REJECT-COUNT > 0                                               
+               MOVE 4 TO RETURN-CODE                                             
++              IF WS-REJECT-COUNT > 3
++                 MOVE 8 TO RETURN-CODE
++              END-IF
+            END-IF                                                               
+            DISPLAY 'END OF EXECUTION OF PROGRAM CBTRN02C'.                      
+                                                                                 

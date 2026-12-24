@@ -1,0 +1,18 @@
+--- a/app/cbl/COADM01C.cbl
++++ b/app/cbl/COADM01C.cbl
+@@ -137,6 +137,15 @@
+                PERFORM SEND-MENU-SCREEN                                         
+            END-IF                                                               
+ 
++           IF NOT ERR-FLG-ON AND
++              WS-OPTION > 4 AND
++              CDEMO-USER-ID NOT = 'ADMIN001'
++               MOVE 'Y'     TO WS-ERR-FLG
++               MOVE 'No access - restricted option...' TO
++                                       WS-MESSAGE
++               PERFORM SEND-MENU-SCREEN
++           END-IF
++
+            IF NOT ERR-FLG-ON                                                    
+                IF CDEMO-ADMIN-OPT-PGMNAME(WS-OPTION)(1:5) NOT = 'DUMMY'
+                    MOVE WS-TRANID    TO CDEMO-FROM-TRANID                       

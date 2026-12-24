@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "BNK1CRA",
+ "kind": "boundary value",
+ "what": "An amount of zero typed with digits only is now refused, as was already the case for an amount with a decimal point.",
+ "equivalent": false,
+ "difficulty": "easy",
+ "witness": "Enter with ACCNOI '00000001', SIGNI '+' (SIGNL 1), AMTI '0' with AMTL 1. Original accepts it and LINKs to DBCRFUN with SUBPGM-AMT 0. Modified sends 'Please supply a non-zero amount.' and does not LINK. AMTI '0.00' is refused by both."
+}

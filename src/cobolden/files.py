@@ -241,9 +241,9 @@ class Handle:
             if (key.item or m.resolve(key)) is item:  # type: ignore[union-attr]
                 return k
         for k, (offset, size) in enumerate(self.data.keys):  # type: ignore[union-attr]
-            if item.offset == offset and item.size <= size:
+            if item.offset == offset and item.size <= size and item.record.file == self.entry.name:
                 return k
-        raise V.DivideByZero
+        return -1  # not a key of this file
 
     def _record_number(self, m: Any) -> int:
         return m.integer(self.entry.relative_key) if self.entry.relative_key is not None else 0
@@ -295,6 +295,8 @@ class Handle:
                     return self.deliver(m, data)
             return "23"
         which = self._which_key(m, key)
+        if which < 0:
+            return "23"
         block, off = self.area(m)
         offset, size = self.data.keys[which]  # type: ignore[union-attr]
         wanted = bytes(block.data[off + offset : off + offset + size])
@@ -373,6 +375,8 @@ class Handle:
             keys: list[Any] = [n for n, _ in self.data.records]  # type: ignore[union-attr]
         else:
             which = self._which_key(m, ref)
+            if which < 0:
+                return "23"
             block, off = self.area(m)
             item = ref.item if ref is not None else e.record_key.item or m.resolve(e.record_key)  # type: ignore[union-attr]
             offset = self.data.keys[which][0]  # type: ignore[union-attr]

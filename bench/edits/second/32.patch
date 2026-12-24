@@ -1,0 +1,10 @@
+--- a/src/base/cobol_src/INQACCCU.cbl
++++ b/src/base/cobol_src/INQACCCU.cbl
+@@ -483,7 +483,6 @@
+       *       low value record
+       *
+               IF SQLCODE = +100
+-                  MOVE 'Y' TO COMM-SUCCESS
+                   GO TO FD999
+               END-IF
+ 

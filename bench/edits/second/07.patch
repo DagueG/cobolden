@@ -1,0 +1,10 @@
+--- a/app/cbl/CBACT04C.cbl
++++ b/app/cbl/CBACT04C.cbl
+@@ -198,6 +198,7 @@
+                           MOVE 'N' TO WS-FIRST-TIME                             
+                        END-IF                                                   
+                        MOVE 0 TO WS-TOTAL-INT                                   
++                       MOVE 0 TO WS-TRANID-SUFFIX                               
+                        MOVE TRANCAT-ACCT-ID TO WS-LAST-ACCT-NUM                 
+                        MOVE TRANCAT-ACCT-ID TO FD-ACCT-ID                       
+                        PERFORM 1100-GET-ACCT-DATA                               

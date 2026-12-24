@@ -1,0 +1,8 @@
+{
+ "program": "COCRDUPC",
+ "kind": "level 88 range",
+ "what": "The range of valid expiry years is reduced from 1950-2099 to 1950-2050 (level 88 VALID-YEAR).",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "COMMAREA with CDEMO-PGM-CONTEXT=1, CCUP-CHANGE-ACTION='S' and old card data (name 'JOHN DOE', status 'Y', expiry 2025-05-20), Enter key, screen with the same data except EXPYEARI='2055'. Original: 'Changes validated.Press F5 to save'. Modified: 'Invalid card expiry year'."
+}

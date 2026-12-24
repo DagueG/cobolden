@@ -1,0 +1,39 @@
+--- a/app/cbl/CBTRN02C.cbl
++++ b/app/cbl/CBTRN02C.cbl
+@@ -188,6 +188,7 @@
+                                                                                 
+         01 WS-FLAGS.                                                            
+            05 WS-CREATE-TRANCAT-REC         PIC X(01) VALUE 'N'.                
++          05 WS-LAST-XREF-CARD             PIC X(16) VALUE SPACES.              
+                                                                                 
+       *****************************************************************         
+        PROCEDURE DIVISION.                                                      
+@@ -379,16 +380,18 @@
+                                                                                 
+        1500-A-LOOKUP-XREF.                                                      
+       *    DISPLAY 'CARD NUMBER: ' DALYTRAN-CARD-NUM                            
+-           MOVE DALYTRAN-CARD-NUM TO FD-XREF-CARD-NUM                           
+-           READ XREF-FILE INTO CARD-XREF-RECORD                                 
+-              INVALID KEY                                                       
+-                MOVE 100 TO WS-VALIDATION-FAIL-REASON                           
+-                MOVE 'INVALID CARD NUMBER FOUND'                                
+-                  TO WS-VALIDATION-FAIL-REASON-DESC                             
+-              NOT INVALID KEY                                                   
+-      *           DISPLAY 'ACCOUNT RECORD FOUND'                                
+-                  CONTINUE                                                      
+-           END-READ                                                             
++           IF DALYTRAN-CARD-NUM NOT = WS-LAST-XREF-CARD                         
++              MOVE DALYTRAN-CARD-NUM TO FD-XREF-CARD-NUM                        
++                                        WS-LAST-XREF-CARD                       
++              READ XREF-FILE INTO CARD-XREF-RECORD                              
++                 INVALID KEY                                                    
++                   MOVE 100 TO WS-VALIDATION-FAIL-REASON                        
++                   MOVE 'INVALID CARD NUMBER FOUND'                             
++                     TO WS-VALIDATION-FAIL-REASON-DESC                          
++                 NOT INVALID KEY                                                
++                     CONTINUE                                                   
++              END-READ                                                          
++           END-IF                                                               
+            EXIT.                                                                
+        1500-B-LOOKUP-ACCT.                                                      
+            MOVE XREF-ACCT-ID TO FD-ACCT-ID                                      

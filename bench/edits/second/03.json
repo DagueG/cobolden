@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "CBTRN02C",
+ "kind": "refactoring, IF turned into EVALUATE",
+ "what": "The two consecutive checks (credit limit, then expiration date) are merged into one EVALUATE TRUE, so the first failing check wins instead of the last one.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "One transaction that fails both checks: ACCT-CREDIT-LIMIT 1000.00, ACCT-CURR-CYC-CREDIT 900.00, ACCT-CURR-CYC-DEBIT 0, ACCT-EXPIRAION-DATE '2023-12-31', DALYTRAN-AMT 200.00, DALYTRAN-ORIG-TS '2024-01-05 10:00:00.000000'. The DALYREJS trailer is 0103 'TRANSACTION RECEIVED AFTER ACCT EXPIRATION' in the original and 0102 'OVERLIMIT TRANSACTION' in the modified version. With only one failing check there is no difference."
+}

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cobolden diff: what a COBOL change really changes</title>
+<meta property="og:title" content="The tests pass. The program changed anyway.">
+<meta property="og:description" content="cobolden takes two versions of a COBOL program, finds a case where they give different results, and shows it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dagueg.github.io/cobolden/">
+<meta name="description" content="Give it two versions of a COBOL program. It searches for an input on which they do not do the same thing, and checks it in GnuCOBOL.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root { --paper:#ffffff; --bar:#e2f1e4; --rule:#b7d3bb; --ink:#16243d; --soft:#55637a; --new:#b3261e; --newbg:#fde7e4; --old:#7a869a; --yes:#1d6b3a; }
+* { box-sizing:border-box; margin:0; }
+html { color-scheme:light; background:var(--paper); }
+body { font:400 17px/1.55 "IBM Plex Sans",system-ui,sans-serif; color:var(--ink); }
+main, header, footer { max-width:1080px; margin:0 auto; padding-inline:max(20px, env(safe-area-inset-left)); }
+header { display:flex; justify-content:space-between; align-items:baseline; padding-block:22px; }
+header b { font-weight:600; } nav { display:flex; gap:22px; }
+a { color:inherit; text-underline-offset:3px; }
+:focus-visible { outline:3px solid var(--new); outline-offset:3px; }
+h1 { font-weight:600; font-size:clamp(30px,5vw,52px); line-height:1.08; letter-spacing:-.02em; margin-top:14px; }
+.lead { max-width:78ch; margin:12px 0 24px; font-size:18px; color:var(--soft); }
+h2 { font-weight:600; font-size:clamp(24px,3.2vw,32px); line-height:1.15; letter-spacing:-.012em; margin:84px 0 10px; max-width:26ch; }
+h2 + p { color:var(--soft); max-width:62ch; margin-bottom:24px; }
+code, pre, .mono { font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace; }
+
+/* The listing: continuous paper, green bars, tractor holes. */
+.listing { position:relative; padding:0 34px; background:
+  radial-gradient(circle at 17px 12px,#d3dcd5 0 5px,transparent 5.6px) 0 0/34px 48px repeat-y,
+  radial-gradient(circle at 17px 12px,#d3dcd5 0 5px,transparent 5.6px) 100% 0/34px 48px repeat-y,
+  repeating-linear-gradient(var(--paper) 0 48px,var(--bar) 48px 96px); border:1px solid var(--rule); }
+.listing pre { font-size:14px; line-height:24px; overflow-x:auto; padding:0 10px; }
+.listing pre span { display:block; white-space:pre; min-height:24px; }
+.add { color:var(--yes); font-weight:600; }
+.del { color:#66738a; }
+
+.sale { border:1px solid var(--rule); border-top:0; padding:26px clamp(18px,4vw,44px) 30px; }
+.sale label { display:block; font-size:21px; font-weight:500; }
+.sale output { font-variant-numeric:tabular-nums; }
+.zones { display:flex; margin-top:22px; font-size:14px; font-weight:500; }
+.zones span { padding:6px 0 5px; border-bottom:8px solid var(--rule); color:var(--soft); overflow:hidden; white-space:nowrap; }
+.zones .part { border-color:var(--new); color:var(--new); }
+input[type=range] { width:100%; margin:0; height:34px; appearance:none; background:none; cursor:grab; touch-action:pan-y; }
+input[type=range]::-webkit-slider-thumb { appearance:none; width:26px; height:26px; border-radius:50%; background:var(--ink); border:4px solid var(--paper); box-shadow:0 0 0 1px var(--ink); margin-top:-17px; }
+input[type=range]::-moz-range-thumb { width:20px; height:20px; border-radius:50%; background:var(--ink); border:4px solid var(--paper); box-shadow:0 0 0 1px var(--ink); }
+.both { display:grid; grid-template-columns:1fr 1fr; gap:0; margin-top:14px; border:1px solid var(--rule); }
+.both > div { padding:16px 20px 18px; } .both > div + div { border-left:1px solid var(--rule); }
+.both h3 { font-size:15px; font-weight:500; color:var(--soft); }
+.both strong { display:block; font-size:clamp(22px,3.4vw,32px); font-weight:600; line-height:1.2; }
+.both.differs > div + div { background:var(--newbg); } .both.differs > div + div strong { color:var(--new); }
+.note { color:var(--soft); font-size:15px; margin-top:14px; max-width:70ch; }
+
+.cases { display:grid; grid-template-columns:minmax(230px,300px) 1fr; border:1px solid var(--rule); }
+.pick { border-right:1px solid var(--rule); }
+.pick button { display:block; width:100%; text-align:left; font:inherit; font-size:16px; line-height:1.35; color:inherit; background:none; border:0; border-bottom:1px solid var(--rule); padding:14px 18px; cursor:pointer; }
+.pick button[aria-selected=true] { background:var(--ink); color:var(--paper); }
+.pick button small { display:block; opacity:.75; font-size:14px; }
+.panel { padding:22px clamp(16px,3vw,28px) 28px; min-width:0; }
+.panel p.plain { font-weight:500; margin-bottom:4px; } .panel p.plain + .note { margin:0 0 16px; }
+.panel p.what, .one p.what { font-size:18px; margin-bottom:16px; max-width:62ch; }
+.panel h3, .one h3 { font-size:16px; font-weight:600; margin:22px 0 6px; }
+table { border-collapse:collapse; width:100%; font-size:15px; }
+.wide { overflow-x:auto; }
+td, th { text-align:left; vertical-align:top; padding:7px 14px 7px 0; border-bottom:1px solid var(--rule); font-weight:400; }
+th { color:var(--soft); font-size:14px; }
+td.mono { font-size:13.5px; overflow-wrap:anywhere; }
+td.after { color:var(--new); }
+
+.tally { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 18px; }
+.tally button { width:34px; height:34px; border:1px solid var(--rule); background:var(--bar); font:500 13px "IBM Plex Mono",monospace; color:var(--yes); cursor:pointer; padding:0; }
+.tally button.miss { background:var(--newbg); color:var(--new); border-color:#eab5af; }
+.tally button.open, .key i.open { background:#fff6d9; border-color:#d9c27a; } .tally button.open { color:#6b5410; }
+.tally button.same { background:var(--paper); color:var(--soft); }
+.tally button[aria-pressed=true] { outline:3px solid var(--ink); outline-offset:-1px; }
+.note + .listing { margin-top:26px; }
+.set { font-size:18px; font-weight:600; margin-top:22px; } .set + .note { margin:2px 0 8px; }
+.key { display:flex; flex-wrap:wrap; gap:6px 24px; font-size:15px; color:var(--soft); }
+.key i { display:inline-block; width:13px; height:13px; border:1px solid var(--rule); margin-right:7px; vertical-align:-1px; }
+.one { border:1px solid var(--rule); padding:20px clamp(16px,3vw,28px) 24px; margin-top:18px; }
+.limits { max-width:66ch; padding-left:20px; } .limits li { margin-bottom:10px; }
+.cmd { font-size:15px; line-height:1.7; background:var(--ink); color:#e9f3ea; padding:20px 24px; overflow-x:auto; }
+footer { padding-block:70px 50px; color:var(--soft); font-size:15px; }
+@media (max-width:720px) {
+  .cases { grid-template-columns:1fr; } .pick { border-right:0; }
+  .listing { padding:0 22px; background:radial-gradient(circle at 11px 12px,#d3dcd5 0 4px,transparent 4.6px) 0 0/22px 48px repeat-y,radial-gradient(circle at 11px 12px,#d3dcd5 0 4px,transparent 4.6px) 100% 0/22px 48px repeat-y,var(--paper); }
+  .listing pre { font-size:12px; padding:0 4px; } .listing pre span:nth-child(4n+3), .listing pre span:nth-child(4n+4) { background:var(--bar); } .listing pre span { white-space:pre-wrap; overflow-wrap:anywhere; padding-left:8ch; text-indent:-8ch; }
+  .both > div { padding:12px 13px 14px; } .zones { font-size:12.5px; }
+}
+</style>
+</head>
+<body>
+<header><b>cobolden</b><nav><a href="#run">Run it</a> <a href="https://github.com/DagueG/cobolden">Source on GitHub</a></nav></header>
+<main>
+<h1>The tests pass.<br>The program changed anyway.</h1>
+<p class="lead">Someone adds a rule to a COBOL credit card program: small shop purchases may go over the limit. The 37 tests recorded before still pass, because none of them meets the rule. <code>cobolden diff</code> takes both versions, finds a case where they give different results, and shows it.</p>
+
+<div class="listing"><pre id="rule" aria-label="The change"></pre></div>
+<section class="sale" aria-label="Try an amount">
+  <label for="amount">A shop purchase of <output id="shown" for="amount"></output>, with $20 left before the limit</label>
+  <div class="zones" id="zones" aria-hidden="true"></div>
+  <input type="range" id="amount" min="1" max="80" value="36">
+  <div class="both" id="both" aria-live="polite"><div><h3>Before the change</h3><strong id="b1"></strong><span id="b2"></span></div><div><h3>After</h3><strong id="a1"></strong><span id="a2"></span></div></div>
+  <p class="note" id="proof"></p>
+</section>
+
+<h2>What it says about other changes</h2>
+<p>Each one is a real program of AWS CardDemo with one edit. The input and both results are as the tool gave them, unedited.</p>
+<div class="cases"><div class="pick" role="tablist" id="pick" aria-orientation="vertical"></div><div class="panel" role="tabpanel" id="panel"></div></div>
+
+<h2 id="h60"></h2>
+<p>An AI agent that knew nothing of how the tool works wrote two sets of edits to real programs, with an input that shows each one. Some change nothing on purpose. The tool was given one minute for each. The first run on each set was made before anyone looked at it: GnuCOBOL confirmed 64 of the 66, and five of the edits that change nothing were reported by mistake. The misses were then used to improve the search, and the squares show where it stands now. Not settled means that the tool says it could not tell.</p>
+<div id="sets"></div>
+<div class="key"><span><i style="background:var(--bar)"></i>shown by an input</span><span><i style="background:var(--newbg)"></i>missed</span><span><i></i>changes nothing, no difference reported</span><span><i class="open"></i>changes nothing, but not settled</span></div>
+<div class="one" id="one" aria-live="polite"></div>
+
+<h2 id="hreal"></h2>
+<p id="preal"></p>
+<div class="wide"><table id="real"></table></div>
+
+<h2>What it does not do</h2>
+<ul class="limits">
+  <li>It searches, it does not prove. When it finds nothing, it says how many inputs it tried and which conditions it never saw true or false.</li>
+  <li>Both versions must read the same files: it refuses when an input record, a key or a parameter changed length.</li>
+  <li>GnuCOBOL is the judge, not your mainframe. CICS and Db2 statements are replayed, not executed: when a query changes, it shows the change and leaves the effect for you to judge.</li>
+  <li>A program called by another one is called once for each input. What it remembers between two calls is not tried.</li>
+</ul>
+
+<h2>It also checks a rewrite</h2>
+<p>For a program without tests, <code>cobolden generate</code> searches for inputs that take every branch and records the results. <code>cobolden verify</code> then runs a rewrite in Java, Python or any other language on them, and shows each field that differs.</p>
+
+<h2 id="run">Run it on your own change</h2>
+<p>It runs on your own machine, and no source code or data is sent anywhere. It is free and open source. To try it, a developer needs the two versions of one program and its copybooks, with Python 3.11 or later, GnuCOBOL 3 and a C compiler.</p>
+<pre class="cmd">pipx install git+https://github.com/DagueG/cobolden
+cobolden diff OLD.cbl NEW.cbl -I copybooks
+cobolden diff --git main -I copybooks <span style="opacity:.7"># every program changed since main</span></pre>
+</main>
+<footer>Made by <a href="https://github.com/DagueG">Daniel Guedj</a>, freelance AI and automation engineer in France. Questions are welcome in the <a href="https://github.com/DagueG/cobolden/issues">issues</a>.<br><br>Results recorded with GnuCOBOL 3.1.2 on <span id="when"></span>. AWS CardDemo is published by Amazon under the Apache 2.0 license, and the CICS bank sample by IBM under the Eclipse Public License 2.0; the edits are not theirs.</footer>
+<script>
+const DATA = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const money = x => '$' + Number(x).toFixed(2);
+
+function listing(pre, code) {
+  pre.replaceChildren(...code.map(line => el('span', { className: line[0] === '+' ? 'add' : line[0] === '-' ? 'del' : '', textContent: line })));
+  if (code.length % 2) pre.append(el('span', { textContent: ' ' }));
+}
+
+// The purchase
+listing($('rule'), DATA.hero.code);
+const rows = DATA.slide, same = r => JSON.stringify(r.before) === JSON.stringify(r.after);
+const first = rows.findIndex(r => !same(r)), last = rows.length - 1 - [...rows].reverse().findIndex(r => !same(r));
+for (const [n, text, part] of [[first, 'both accept', 0], [last - first + 1, 'now accepted', 1], [rows.length - 1 - last, 'both refuse', 0]])
+  $('zones').append(el('span', { textContent: text, className: part ? 'part' : '', style: `flex:${n} 1 0` }));
+function sale() {
+  const r = rows[$('amount').value - 1];
+  $('shown').textContent = money(r.amount);
+  for (const [side, x] of [['b', r.before], ['a', r.after]]) {
+    $(side + '1').textContent = x.accepted ? 'Accepted' : 'Refused';
+    $(side + '2').textContent = x.accepted ? `Balance ${money(x.balance)}` : `Over the limit. Balance ${money(x.balance)}`;
+  }
+  $('both').classList.toggle('differs', !same(r));
+}
+$('amount').addEventListener('input', sale); sale();
+$('proof').textContent = DATA.hero.proof;
+
+// Changes one by one
+function told(box, x, what, plain) {
+  const kids = plain ? [el('p', { className: 'what plain', textContent: plain }), el('p', { className: 'note', textContent: 'The edit: ' + what })] : [el('p', { className: 'what', textContent: what })];
+  if (!x.changes.length) kids.push(el('p', { textContent: x.headline }));
+  for (const c of x.changes) {
+    const pre = el('pre'); listing(pre, c.code);
+    kids.push(el('div', { className: 'listing' }, pre));
+    if (c.differs) {
+      const g = el('table'), r = el('table');
+      for (const [place, fields] of c.given) {
+        if (!fields.length) g.append(el('tr', {}, el('td', { textContent: place, colSpan: 3 })));
+        fields.forEach(([name, value, note], i) => g.append(el('tr', {}, el('td', { textContent: i ? '' : place }), el('td', { className: 'mono', textContent: name + '  ' + value }), el('td', { textContent: note === 'key' ? '' : note }))));
+      }
+      r.append(el('tr', {}, el('th'), el('th', { textContent: 'Before' }), el('th', { textContent: 'After' })));
+      for (const [a, b, d] of c.result) r.append(el('tr', {}, el('td', { textContent: a }), el('td', { className: 'mono', textContent: b }), el('td', { className: 'mono after', textContent: d })));
+      kids.push(el('h3', { textContent: 'An input that shows it' }), el('div', { className: 'wide' }, g), el('h3', { textContent: 'The result' }), el('div', { className: 'wide' }, r));
+    }
+    kids.push(el('p', { className: 'note', textContent: c.notes.join(' ') }));
+  }
+  kids.push(el('p', { className: 'note', textContent: x.limits.join(' ') }));
+  box.replaceChildren(...kids);
+}
+DATA.picks.forEach((p, i) => {
+  const b = el('button', { role: 'tab', id: 'tab' + i }, p.title, el('small', { textContent: p.program }));
+  const open = () => { [...$('pick').children].forEach(x => { x.setAttribute('aria-selected', x === b); x.tabIndex = x === b ? 0 : -1; }); $('panel').setAttribute('aria-labelledby', b.id); told($('panel'), p.report, p.what, p.plain); };
+  b.addEventListener('click', open);
+  b.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const n = $('pick').children[(i + d + DATA.picks.length) % DATA.picks.length]; n.focus(); n.click(); } });
+  $('pick').append(b); if (!i) open();
+});
+
+// The two sets
+const total = (when, k) => DATA.edits.sets.reduce((n, x) => n + x[when][k], 0);
+$('h60').textContent = `On edits it had never seen, it showed ${total('then', 'shown')} of ${total('then', 'real')}`;
+DATA.edits.sets.forEach((set, k) => {
+  const tally = el('div', { className: 'tally' });
+  const alarms = x => `${x.alarms || 'no'} false alarm${x.alarms === 1 ? '' : 's'} on ${x.same}`;
+  $('sets').append(el('h3', { className: 'set', textContent: k ? 'Second set' : 'First set' }),
+    el('p', { className: 'note', textContent: `First run: ${set.then.shown} of ${set.then.real} shown, ${alarms(set.then)}. Now: ${set.now.shown} of ${set.now.real}, ${alarms(set.now)}.` }), tally);
+  set.rows.forEach(r => {
+    const b = el('button', { textContent: r.id, className: r.kind, ariaLabel: `Edit ${r.id}, ${r.program}: ${r.label}` });
+    const open = () => { document.querySelectorAll('.tally button').forEach(x => x.setAttribute('aria-pressed', x === b)); told($('one'), r.report, `${r.program}. ${r.what}`); };
+    b.addEventListener('click', open); tally.append(b);
+    if (k === DATA.edits.open[0] && r.id === DATA.edits.open[1]) open();
+  });
+});
+
+// Real commits
+$('hreal').textContent = DATA.real.title; $('preal').textContent = DATA.real.text;
+$('real').append(el('tr', {}, ...['Commit', 'What its author wrote', 'What the program does now'].map(x => el('th', { textContent: x }))));
+for (const r of DATA.real.rows) $('real').append(el('tr', {}, el('td', {}, el('a', { href: r.link, textContent: r.program })), el('td', { textContent: r.title }), el('td', { textContent: r.effect })));
+$('when').textContent = DATA.when;
+</script>
+</body>
+</html>

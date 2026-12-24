@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "UPDCUST",
+ "kind": "refactoring, conditions simplified",
+ "what": "The three overlapping IF blocks that copy the new name and address are replaced by one simple test per field.",
+ "equivalent": true,
+ "difficulty": "medium",
+ "witness": "Nothing can differ: a field equal to SPACES also starts with a space, so each compound test reduces to its first character. The case where both start with a space has already returned with code 4. In the three remaining cases the original copies the address exactly when it does not start with a space, and the name exactly when it does not start with a space, as the new code does."
+}

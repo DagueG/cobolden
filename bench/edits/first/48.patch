@@ -1,0 +1,12 @@
+--- a/app/cbl/CORPT00C.cbl
++++ b/app/cbl/CORPT00C.cbl
+@@ -327,7 +327,8 @@
+                    MOVE WS-NUM-9999      TO EDTYYYYI OF CORPT0AI
+ 
+                    IF SDTMMI OF CORPT0AI IS NOT NUMERIC OR
+-                      SDTMMI OF CORPT0AI > '12'
++                      SDTMMI OF CORPT0AI > '12' OR
++                      SDTMMI OF CORPT0AI = '00'
+                        MOVE 'Start Date - Not a valid Month...'
+                          TO WS-MESSAGE
+                        MOVE 'Y'     TO WS-ERR-FLG

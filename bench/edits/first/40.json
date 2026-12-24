@@ -1,0 +1,8 @@
+{
+ "program": "COTRN00C",
+ "kind": "boundary of a page loop",
+ "what": "The loop that fills a page forward runs until WS-IDX > 11 instead of >= 11, so an 11th record is read and dropped before the look-ahead read.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "Enter key, TRNIDINI blank, no selection, TRANSACT file with exactly 11 records. Original: page 1 with 10 lines, look-ahead reads the 11th, NEXT-PAGE-FLG='Y' in the COMMAREA, no message. Modified: the 11th is consumed by the loop, the look-ahead hits ENDFILE, 'You have reached the bottom of the page...' is sent and NEXT-PAGE-FLG='N' (the 11th transaction can no longer be reached with PF8). With 10 or fewer, or 12 or more, the first page is identical."
+}

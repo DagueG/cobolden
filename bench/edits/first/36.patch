@@ -1,0 +1,12 @@
+--- a/app/cbl/COBSWAIT.cbl
++++ b/app/cbl/COBSWAIT.cbl
+@@ -35,6 +35,9 @@
+ 
+            ACCEPT PARM-VALUE      FROM SYSIN.
+            MOVE  PARM-VALUE       TO MVSWAIT-TIME.
++           IF MVSWAIT-TIME > 6000
++              MOVE 6000           TO MVSWAIT-TIME
++           END-IF.
+            CALL 'MVSWAIT'       USING MVSWAIT-TIME.
+ 
+            STOP RUN.                                                    00060000

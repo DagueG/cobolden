@@ -1,0 +1,8 @@
+{
+ "program": "CBACT04C",
+ "kind": "COMPUTE split in steps",
+ "what": "The interest formula is split: a monthly rate with 4 decimals (rate / 12) is computed first and then applied to the balance / 100.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "TRAN-CAT-BAL=100000.00, DIS-INT-RATE=20.00. Original: 100000*20/1200=1666.666..., TRAN-AMT 1666.66. Modified: monthly rate 1.6666, TRAN-AMT 1666.60. With small balances (1000.00) or rates divisible by 12 both give the same result."
+}

@@ -1,0 +1,17 @@
+--- a/app/cbl/COTRN02C.cbl
++++ b/app/cbl/COTRN02C.cbl
+@@ -426,6 +426,14 @@
+                END-IF
+            END-IF
+ 
++           IF TPROCDTI OF COTRN2AI < TORIGDTI OF COTRN2AI
++               MOVE 'Proc Date can NOT be before Orig Date...'
++                 TO WS-MESSAGE
++               MOVE 'Y'     TO WS-ERR-FLG
++               MOVE -1       TO TPROCDTL OF COTRN2AI
++               PERFORM SEND-TRNADD-SCREEN
++           END-IF
++
+ 
+            IF MIDI OF COTRN2AI IS NOT NUMERIC
+                MOVE 'Y'     TO WS-ERR-FLG

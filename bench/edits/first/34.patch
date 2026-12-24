@@ -1,0 +1,35 @@
+--- a/app/cbl/CBSTM03B.CBL
++++ b/app/cbl/CBSTM03B.CBL
+@@ -132,21 +132,17 @@
+ 
+        1000-TRNXFILE-PROC.
+ 
+-           IF M03B-OPEN
+-               OPEN INPUT TRNX-FILE
+-               GO TO 1900-EXIT
+-           END-IF.
+-
+-           IF M03B-READ
+-               READ TRNX-FILE INTO LK-M03B-FLDT
+-               END-READ
+-               GO TO 1900-EXIT
+-           END-IF.
+-
+-           IF M03B-CLOSE
+-               CLOSE TRNX-FILE
+-               GO TO 1900-EXIT
+-           END-IF.
++           EVALUATE TRUE
++               WHEN M03B-OPEN
++                   OPEN INPUT TRNX-FILE
++               WHEN M03B-READ
++                   READ TRNX-FILE INTO LK-M03B-FLDT
++                   END-READ
++               WHEN M03B-CLOSE
++                   CLOSE TRNX-FILE
++               WHEN OTHER
++                   CONTINUE
++           END-EVALUATE.
+ 
+        1900-EXIT.
+            MOVE TRNXFILE-STATUS TO LK-M03B-RC.

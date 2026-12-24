@@ -1,0 +1,992 @@
+[
+ {
+  "id": "01",
+  "program": "CBTRN02C",
+  "equivalent": false,
+  "what": "Small point-of-sale purchases (source 'POS TERM', amount up to 50.00) may exceed the credit limit by at most 50.00 instead of being rejected with reason 102.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1478,
+  "differences": [
+   [
+    "return code: before 4, after 0",
+    "output line 2: before 'TRANSACTIONS PROCESSED :000000001', after 'TCATBAL record not found for key : 00000000001A 0001.. Creating.'",
+    "TCATBALF: before 0 records, after 1",
+    "DALYREJS: before 1 record, after 0",
+    "ACCTFILE record 1, ACCT-CURR-BAL: before 1.00, after 2.00",
+    "ACCTFILE record 1, ACCT-CURR-CYC-CREDIT: before 1.00, after 2.00",
+    "TRANFILE: before 0 records, after 1"
+   ]
+  ],
+  "seconds": 50.0
+ },
+ {
+  "id": "02",
+  "program": "CBTRN02C",
+  "equivalent": false,
+  "what": "The expiration-date check now runs before the credit-limit check, so the reason kept when both fail changes (last one wins).",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1417,
+  "differences": [
+   [
+    "return code: before 4, after 0",
+    "output line 2: before 'TRANSACTIONS PROCESSED :000000001', after 'TCATBAL record not found for key : 00000000001A 0001.. Creating.'",
+    "TCATBALF: before 0 records, after 1",
+    "DALYREJS: before 1 record, after 0",
+    "ACCTFILE record 1, ACCT-CURR-BAL: before 1.00, after 2.00",
+    "ACCTFILE record 1, ACCT-CURR-CYC-CREDIT: before 1.00, after 2.00",
+    "TRANFILE: before 0 records, after 1"
+   ]
+  ],
+  "seconds": 62.4
+ },
+ {
+  "id": "03",
+  "program": "CBTRN02C",
+  "equivalent": false,
+  "what": "WS-TEMP-BAL is widened from S9(09)V99 to S9(10)V99 to match the account fields, which removes a high-order truncation.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": true,
+  "inputs": 1288,
+  "differences": [
+   [
+    "ending: before abend 999, after normal 4",
+    "output line 3: before 'ERROR WRITING TO TRANSACTION FILE', after 'TRANSACTIONS PROCESSED :000000002'",
+    "TCATBALF record 1, TRAN-CAT-BAL: before 999999999.99, after 0.00",
+    "DALYREJS: before 0 records, after 1",
+    "ACCTFILE record 1, ACCT-CURR-BAL: before 1000000000.99, after 1.00",
+    "ACCTFILE record 1, ACCT-CURR-CYC-CREDIT: before 999999999.99, after 0.00"
+   ]
+  ],
+  "seconds": 47.3
+ },
+ {
+  "id": "04",
+  "program": "CBTRN02C",
+  "equivalent": false,
+  "what": "The MOVE 'N' TO WS-CREATE-TRANCAT-REC before the TCATBAL read is removed (the flag has VALUE 'N'), so the flag stays 'Y' after the first category record created.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1380,
+  "differences": [
+   [
+    "output line 3: before 'ERROR WRITING TO TRANSACTION FILE', after 'ERROR WRITING TRANSACTION BALANCE FILE'"
+   ]
+  ],
+  "seconds": 42.3
+ },
+ {
+  "id": "05",
+  "program": "CBTRN02C",
+  "equivalent": false,
+  "what": "Return code becomes 8 instead of 4 when more than 3 transactions are rejected in the run.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1542,
+  "differences": [
+   [
+    "return code: before 4, after 8"
+   ]
+  ],
+  "seconds": 41.2
+ },
+ {
+  "id": "06",
+  "program": "CBTRN02C",
+  "equivalent": false,
+  "what": "A transaction with the same card number, amount and merchant id as the one read just before it is rejected as a duplicate (reason 104).",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1400,
+  "differences": [
+   [
+    "ending: before abend 999, after normal 4",
+    "output line 3: before 'ERROR WRITING TO TRANSACTION FILE', after 'TRANSACTIONS PROCESSED :000000002'",
+    "DALYREJS: before 0 records, after 1"
+   ]
+  ],
+  "seconds": 46.9
+ },
+ {
+  "id": "07",
+  "program": "CBTRN02C",
+  "equivalent": true,
+  "what": "The status handling of 1000-DALYTRAN-GET-NEXT is rewritten as one EVALUATE on DALYTRAN-STATUS, without going through APPL-RESULT.",
+  "status": "none",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 1506,
+  "differences": [],
+  "seconds": 52.3
+ },
+ {
+  "id": "08",
+  "program": "CBTRN03C",
+  "equivalent": false,
+  "what": "Report page size raised from 20 to 25 lines (VALUE of WS-PAGE-SIZE).",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 879,
+  "differences": [
+   [
+    "output line 21: before 'WS-PAGE-TOTAL00000000100+', after 'WS-PAGE-TOTAL00000001700+'",
+    "TRANREPT: before 30 records, after 24",
+    "TRANREPT record 21, FD-REPTFILE-REC: before 'Page Total .......................................', after 'A                00000000001 AB-A               0A'",
+    "TRANREPT record 22, FD-REPTFILE-REC: before '--------------------------------------------------', after 'Page Total .......................................'",
+    "TRANREPT record 23, FD-REPTFILE-REC: before 'DALYREPT                              Daily Transa', after '--------------------------------------------------'"
+   ]
+  ],
+  "seconds": 45.6
+ },
+ {
+  "id": "09",
+  "program": "CBTRN03C",
+  "equivalent": false,
+  "what": "At end of file the last transaction amount is no longer added a second time to the page and account totals.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 767,
+  "differences": [
+   [
+    "TRANREPT record 6, FD-REPTFILE-REC from byte 101: before '        2.00', after '        1.00'",
+    "TRANREPT record 8, FD-REPTFILE-REC from byte 101: before '        2.00', after '        1.00'"
+   ]
+  ],
+  "seconds": 52.2
+ },
+ {
+  "id": "10",
+  "program": "CBTRN03C",
+  "equivalent": false,
+  "what": "The upper bound of the reporting period becomes exclusive (< WS-END-DATE instead of <=).",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 978,
+  "differences": [
+   [
+    "output line 3: before 'TRAN-AMT 00000000000+', after 'END OF EXECUTION OF PROGRAM CBTRN03C'",
+    "TRANREPT: before 3 records, after 0"
+   ]
+  ],
+  "seconds": 53.1
+ },
+ {
+  "id": "11",
+  "program": "CBTRN03C",
+  "equivalent": false,
+  "what": "NEXT SENTENCE, which left the whole read loop at the first out-of-range transaction, is replaced by EXIT PERFORM CYCLE so that only that transaction is skipped.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 741,
+  "differences": [
+   [
+    "output line 3: before 'END OF EXECUTION OF PROGRAM CBTRN03C', after 'TRAN-AMT 00000000000+'",
+    "TRANREPT: before 0 records, after 3"
+   ]
+  ],
+  "seconds": 44.6
+ },
+ {
+  "id": "12",
+  "program": "CBTRN03C",
+  "equivalent": false,
+  "what": "The reset of WS-ACCOUNT-TOTAL after printing an account total is lost, so account totals accumulate.",
+  "status": "none",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 1616,
+  "differences": [],
+  "seconds": 51.2
+ },
+ {
+  "id": "13",
+  "program": "CBTRN03C",
+  "equivalent": true,
+  "what": "In 1120-WRITE-HEADERS the four ADD 1 TO WS-LINE-COUNTER are replaced by a single ADD 4 at the end.",
+  "status": "differs",
+  "confirmed": 4,
+  "extreme": false,
+  "inputs": 643,
+  "differences": [
+   [
+    "output line 21: before 'WS-PAGE-TOTAL00000000100+', after 'WS-PAGE-TOTAL00000001700+'",
+    "TRANREPT: before 30 records, after 24",
+    "TRANREPT record 21, FD-REPTFILE-REC: before 'Page Total .......................................', after 'A                00000000001 A0-A               AA'",
+    "TRANREPT record 22, FD-REPTFILE-REC: before '--------------------------------------------------', after 'Page Total .......................................'",
+    "TRANREPT record 23, FD-REPTFILE-REC: before 'DALYREPT                              Daily Transa', after '--------------------------------------------------'"
+   ],
+   [
+    "output line 21: before 'WS-PAGE-TOTAL00000000100+', after 'WS-PAGE-TOTAL00000001700+'",
+    "TRANREPT: before 30 records, after 24",
+    "TRANREPT record 21, FD-REPTFILE-REC: before 'Page Total .......................................', after 'A                00000000001 A0-A               AA'",
+    "TRANREPT record 22, FD-REPTFILE-REC: before '--------------------------------------------------', after 'Page Total .......................................'",
+    "TRANREPT record 23, FD-REPTFILE-REC: before 'DALYREPT                              Daily Transa', after '--------------------------------------------------'"
+   ],
+   [
+    "output line 21: before 'WS-PAGE-TOTAL00000000100+', after 'WS-PAGE-TOTAL00000001700+'",
+    "TRANREPT: before 30 records, after 24",
+    "TRANREPT record 21, FD-REPTFILE-REC: before 'Page Total .......................................', after 'A                00000000001 A0-A               AA'",
+    "TRANREPT record 22, FD-REPTFILE-REC: before '--------------------------------------------------', after 'Page Total .......................................'",
+    "TRANREPT record 23, FD-REPTFILE-REC: before 'DALYREPT                              Daily Transa', after '--------------------------------------------------'"
+   ],
+   [
+    "output line 18: before 'WS-PAGE-TOTAL00000001400+', after 'WS-PAGE-TOTAL00000000100+'",
+    "TRANREPT: before 21 records, after 27",
+    "TRANREPT record 18, FD-REPTFILE-REC: before 'A                00000000001 A0-A               AA', after 'Page Total .......................................'",
+    "TRANREPT record 19, FD-REPTFILE-REC: before 'Page Total .......................................', after '--------------------------------------------------'",
+    "TRANREPT record 20, FD-REPTFILE-REC: before '--------------------------------------------------', after 'DALYREPT                              Daily Transa'"
+   ]
+  ],
+  "seconds": 82.5
+ },
+ {
+  "id": "14",
+  "program": "CBACT04C",
+  "equivalent": false,
+  "what": "The last account is now updated after the read loop (the original ELSE branch meant for it can never run).",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1145,
+  "differences": [
+   [
+    "ACCTFILE record 1, ACCT-CURR-CYC-CREDIT: before 1.00, after 0.00",
+    "ACCTFILE record 1, ACCT-CURR-CYC-DEBIT: before 1.00, after 0.00"
+   ]
+  ],
+  "seconds": 31.1
+ },
+ {
+  "id": "15",
+  "program": "CBACT04C",
+  "equivalent": false,
+  "what": "The interest formula is split: a monthly rate with 4 decimals (rate / 12) is computed first and then applied to the balance / 100.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1313,
+  "differences": [
+   [
+    "TRANSACT record 1, TRAN-AMT: before -833333.33, after 0.00"
+   ]
+  ],
+  "seconds": 52.9
+ },
+ {
+  "id": "16",
+  "program": "CBACT04C",
+  "equivalent": false,
+  "what": "ROUNDED added to the interest computation.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1198,
+  "differences": [
+   [
+    "TRANSACT record 1, TRAN-AMT: before 250.00, after 250.01"
+   ]
+  ],
+  "seconds": 35.1
+ },
+ {
+  "id": "17",
+  "program": "CBACT04C",
+  "equivalent": false,
+  "what": "MOVE 0 TO WS-TOTAL-INT is moved to the start of the account break, before the previous account is updated.",
+  "status": "differs",
+  "confirmed": 2,
+  "extreme": false,
+  "inputs": 1252,
+  "differences": [
+   [
+    "ACCTFILE record 1, ACCT-CURR-BAL: before -0.66, after 1.00"
+   ],
+   [
+    "ACCTFILE record 2, ACCT-CURR-BAL: before 1.00, after -4.00"
+   ]
+  ],
+  "seconds": 56.0
+ },
+ {
+  "id": "18",
+  "program": "CBACT04C",
+  "equivalent": false,
+  "what": "The empty fee paragraph now adds a 25.00 over-limit fee to the account when its balance exceeds its credit limit, on the purchases category record (type 01, category 0001).",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": true,
+  "inputs": 1301,
+  "differences": [
+   [
+    "ACCTFILE record 1, ACCT-CURR-BAL: before 9999999999.31, after 24.31"
+   ]
+  ],
+  "seconds": 40.4
+ },
+ {
+  "id": "19",
+  "program": "CBACT04C",
+  "equivalent": true,
+  "what": "The accumulation of the monthly interest is done after writing the interest transaction instead of before.",
+  "status": "differs",
+  "confirmed": 2,
+  "extreme": false,
+  "inputs": 950,
+  "differences": [
+   [
+    "ACCTFILE record 1, ACCT-CURR-BAL: before 0.17, after 1.00"
+   ],
+   [
+    "ACCTFILE record 1, ACCT-CURR-BAL: before 649.14, after 1297.28"
+   ]
+  ],
+  "seconds": 63.3
+ },
+ {
+  "id": "20",
+  "program": "CBACT01C",
+  "equivalent": false,
+  "what": "A non-zero cycle debit is now copied to OUT-ACCT-CURR-CYC-DEBIT (the original only fills the field when the debit is zero).",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 536,
+  "differences": [
+   [
+    "OUTFILE record 1, OUT-ACCT-CURR-CYC-DEBIT: before X'00000000000000', after 1.00"
+   ]
+  ],
+  "seconds": 28.0
+ },
+ {
+  "id": "21",
+  "program": "CBACT01C",
+  "equivalent": false,
+  "what": "The reissue year of the second variable-length record is taken from the expiration date instead of the reissue date.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 555,
+  "differences": [
+   [
+    "output line 15: before 'VBRC-REC2:000000000010000000001000000000001000AA0', after 'VBRC-REC2:00000000001000000000100000000000100A   '",
+    "VBRCFILE record 2, VBR-REC: before '000000000010000000001000000000001000AA0', after '00000000001000000000100000000000100A'"
+   ]
+  ],
+  "seconds": 19.8
+ },
+ {
+  "id": "22",
+  "program": "CBACT01C",
+  "equivalent": true,
+  "what": "The two MOVEs of the current balance into entries 1 and 2 of the output table are replaced by a PERFORM VARYING loop.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 769,
+  "differences": [
+   [
+    "ARRYFILE record 1, ARR-ACCT-CURR-BAL: before 1.00, after 0.00"
+   ]
+  ],
+  "seconds": 39.2
+ },
+ {
+  "id": "23",
+  "program": "CBACT02C",
+  "equivalent": false,
+  "what": "A progress line with the number of cards listed is displayed after every 5th card.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 193,
+  "differences": [
+   [
+    "output line 7: before 'END OF EXECUTION OF PROGRAM CBACT02C', after 'CARDS LISTED SO FAR: 000000005'"
+   ]
+  ],
+  "seconds": 5.8
+ },
+ {
+  "id": "24",
+  "program": "CBACT02C",
+  "equivalent": false,
+  "what": "A missing CARDFILE (status 35 on OPEN) ends the program normally with a message and return code 4 instead of abending.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 161,
+  "differences": [
+   [
+    "ending: before abend 999, after normal 4",
+    "output line 2: before 'ERROR OPENING CARDFILE', after 'CARDFILE NOT FOUND - NOTHING TO LIST'"
+   ]
+  ],
+  "seconds": 4.3
+ },
+ {
+  "id": "25",
+  "program": "CBACT03C",
+  "equivalent": false,
+  "what": "A line is displayed when a cross-reference record has the same account as the previous record.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 191,
+  "differences": [
+   [
+    "output line 3: before '000000000000000100000000100000000000A             ', after 'MULTIPLE CARDS FOR ACCOUNT: 00000000000'"
+   ]
+  ],
+  "seconds": 8.3
+ },
+ {
+  "id": "26",
+  "program": "CBCUS01C",
+  "equivalent": false,
+  "what": "US customers who are primary card holders and have a FICO score under 580 get an extra 'LOW FICO CUSTOMER' line.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 356,
+  "differences": [
+   [
+    "output line 4: before 'END OF EXECUTION OF PROGRAM CBCUS01C', after 'LOW FICO CUSTOMER: 000000001'"
+   ]
+  ],
+  "seconds": 14.5
+ },
+ {
+  "id": "27",
+  "program": "CBCUS01C",
+  "equivalent": true,
+  "what": "The main loop is rewritten with a priming read and a read at the end of the loop, without the inner end-of-file tests.",
+  "status": "differs",
+  "confirmed": 2,
+  "extreme": false,
+  "inputs": 563,
+  "differences": [
+   [
+    "output line 3: before '000000001A                        A                        A                        A                                                 A                                                 A                                                 A A  A         A              A              000000001A                   A         A         A001A                                                                                                                                                                       ', after 'END OF EXECUTION OF PROGRAM CBCUS01C'"
+   ],
+   [
+    "output line 3: before '000000001A                        A                        A                        A                                                 A                                                 A                                                 A A  A         A              A              000000001A                   A         A         A001A                                                                                                                                                                       ', after 'END OF EXECUTION OF PROGRAM CBCUS01C'"
+   ]
+  ],
+  "seconds": 24.9
+ },
+ {
+  "id": "28",
+  "program": "CBTRN01C",
+  "equivalent": false,
+  "what": "MOVE 0 TO WS-XREF-READ-STATUS is moved out of the loop, so one unknown card makes every following transaction look unverified.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 719,
+  "differences": [
+   [
+    "output line 10: before 'INVALID ACCOUNT NUMBER FOUND', after 'CARD NUMBER 00AA0AA0AA0AA0A1 COULD NOT BE VERIFIED. SKIPPING TRANSACTION ID-A               '"
+   ]
+  ],
+  "seconds": 54.3
+ },
+ {
+  "id": "29",
+  "program": "CBTRN01C",
+  "equivalent": false,
+  "what": "When the account is found, an extra line is displayed if it expired before the origin date of the transaction.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1133,
+  "differences": [
+   [
+    "output line 7: before 'END OF EXECUTION OF PROGRAM CBTRN01C', after X'4143434F554E542030303030303030303030312045585049524544204F4E2000212121212121212100'"
+   ]
+  ],
+  "seconds": 39.6
+ },
+ {
+  "id": "30",
+  "program": "CBEXPORT",
+  "equivalent": false,
+  "what": "Inactive accounts (status 'N') with a zero balance are no longer exported.",
+  "status": "crash",
+  "detail": "    runner.build()\n    ~~~~~~~~~~~~^^\n  File \"src/cobolden/runner.py\", line 82, in build\n    raise BuildError(done.stderr.decode(\"latin-1\")[:2000])\ncobolden.runner.BuildError: carddemo/app/cbl/CBEXPORT.cbl:68: error: 'EXPORT-SEQUENCE-NUM' is not defined\n\n",
+  "seconds": 1195.1
+ },
+ {
+  "id": "31",
+  "program": "CBIMPORT",
+  "equivalent": false,
+  "what": "A gap between the sequence numbers of two consecutive export records writes an error record.",
+  "status": "crash",
+  "detail": "    runner.build()\n    ~~~~~~~~~~~~^^\n  File \"src/cobolden/runner.py\", line 82, in build\n    raise BuildError(done.stderr.decode(\"latin-1\")[:2000])\ncobolden.runner.BuildError: carddemo/app/cbl/CBIMPORT.cbl:40: error: 'EXPORT-SEQUENCE-NUM' is not defined\n\n",
+  "seconds": 35.7
+ },
+ {
+  "id": "32",
+  "program": "CBIMPORT",
+  "equivalent": true,
+  "what": "The WHEN branches of the record-type EVALUATE are reordered and the count of records read is increased after the record is processed.",
+  "status": "unsettled",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 560,
+  "differences": [],
+  "seconds": 62.4
+ },
+ {
+  "id": "33",
+  "program": "CBSTM03B",
+  "equivalent": false,
+  "what": "The keyed read of CUSTFILE moves the whole LK-M03B-KEY to FD-CUST-ID and ignores the key length given by the caller.",
+  "status": "crash",
+  "detail": "    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/pathlib/_local.py\", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'carddemo/app/cbl/CBSTM03B.cbl'\n",
+  "seconds": 0.0
+ },
+ {
+  "id": "34",
+  "program": "CBSTM03B",
+  "equivalent": true,
+  "what": "The IF / GO TO chain of 1000-TRNXFILE-PROC is replaced by an EVALUATE TRUE on the operation.",
+  "status": "crash",
+  "detail": "    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/pathlib/_local.py\", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'carddemo/app/cbl/CBSTM03B.cbl'\n",
+  "seconds": 0.0
+ },
+ {
+  "id": "35",
+  "program": "CSUTLDTC",
+  "equivalent": false,
+  "what": "A date outside the supported Lilian range is downgraded to severity 0 (result text unchanged).",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 10,
+  "differences": [
+   [
+    "return code: before 3, after 0",
+    "argument 3: before X'303030334D65736720436F64653A203235313320556E737570702E2052616E6765202020547374446174653A20000A4120202020202020204D61736B', after X'303030304D65736720436F64653A203235313320556E737570702E2052616E6765202020547374446174653A20000A4120202020202020204D61736B'"
+   ]
+  ],
+  "seconds": 1.8
+ },
+ {
+  "id": "36",
+  "program": "COBSWAIT",
+  "equivalent": false,
+  "what": "The wait time is capped at 6000 centiseconds (one minute).",
+  "status": "none",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 14,
+  "differences": [],
+  "seconds": 0.3
+ },
+ {
+  "id": "37",
+  "program": "COSGN00C",
+  "equivalent": false,
+  "what": "The password is no longer converted to upper case before the comparison with USRSEC.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 48,
+  "differences": [
+   [
+    "before CICS XCTL COADM01C, after CICS SEND MAP COSGN0A 'Wrong Password. Try again ...'"
+   ]
+  ],
+  "seconds": 10.6
+ },
+ {
+  "id": "38",
+  "program": "COMEN01C",
+  "equivalent": true,
+  "what": "The validity test of the option (three conditions with OR) becomes an EVALUATE TRUE with three WHEN, and a duplicated MOVE before the XCTL is removed.",
+  "status": "none",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 381,
+  "differences": [],
+  "seconds": 24.1
+ },
+ {
+  "id": "39",
+  "program": "COADM01C",
+  "equivalent": false,
+  "what": "The two Db2 transaction-type options (above 4) are reserved to user ADMIN001.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 165,
+  "differences": [
+   [
+    "before CICS XCTL 'COTRTUPC', after CICS SEND MAP COADM1A 'No access - restricted option...'"
+   ]
+  ],
+  "seconds": 19.4
+ },
+ {
+  "id": "40",
+  "program": "COTRN00C",
+  "equivalent": false,
+  "what": "The loop that fills a page forward runs until WS-IDX > 11 instead of >= 11, so an 11th record is read and dropped before the look-ahead read.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1305,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, PAGENUMO: before '00000001', after X'0000000000000000'",
+    "CICS SEND MAP, FROM record 1, TRNIDINO: before ' ', after X'00000000000000000000000000000000'",
+    "CICS SEND MAP, FROM record 1, ERRMSGO: before ' ', after 'You have reached the bottom of the page...'",
+    "CICS SEND MAP, EIBRESP record 1, byte 4: before X'00', after X'14'"
+   ]
+  ],
+  "seconds": 44.8
+ },
+ {
+  "id": "41",
+  "program": "COTRN00C",
+  "equivalent": true,
+  "what": "In INITIALIZE-TRAN-DATA the four MOVE SPACES of each line are grouped into one MOVE with four receiving fields.",
+  "status": "none",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 1717,
+  "differences": [],
+  "seconds": 121.5
+ },
+ {
+  "id": "42",
+  "program": "COTRN01C",
+  "equivalent": false,
+  "what": "The first 12 digits of the card number are masked on the transaction view for users who are not administrators.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 639,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, CARDNUMO: before 'A', after '************'"
+   ]
+  ],
+  "seconds": 12.8
+ },
+ {
+  "id": "43",
+  "program": "COTRN02C",
+  "equivalent": false,
+  "what": "New validation: the processing date must not be before the origin date.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 764,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, TPROCDTL: before 0, after -1",
+    "CICS SEND MAP, FROM record 1, CONFIRML: before -1, after 0",
+    "CICS SEND MAP, FROM record 1, ERRMSGO: before 'Confirm to add this transaction...', after 'Proc Date can NOT be before Orig Date...'"
+   ]
+  ],
+  "seconds": 46.2
+ },
+ {
+  "id": "44",
+  "program": "COTRN02C",
+  "equivalent": true,
+  "what": "The second NUMVAL-C of the amount, just before it is moved to TRAN-AMT in ADD-TRANSACTION, is removed because WS-TRAN-AMT-N already holds it.",
+  "status": "none",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 1053,
+  "differences": [],
+  "seconds": 51.3
+ },
+ {
+  "id": "45",
+  "program": "COBIL00C",
+  "equivalent": false,
+  "what": "After a full payment the balance is set with MOVE ZEROS instead of being computed as balance minus TRAN-AMT (TRAN-AMT has one integer digit less than the balance).",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 659,
+  "differences": [
+   [
+    "CICS REWRITE, FROM record 1, ACCT-CURR-BAL: before 1000000000.00, after 0.00"
+   ]
+  ],
+  "seconds": 47.9
+ },
+ {
+  "id": "46",
+  "program": "COBIL00C",
+  "equivalent": false,
+  "what": "The 'nothing to pay' test becomes < ZEROS instead of <= ZEROS.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 752,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, CONFIRML: before 0, after -1",
+    "CICS SEND MAP, FROM record 1, ERRMSGO: before 'You have nothing to pay...', after 'Confirm to make a bill payment...'"
+   ]
+  ],
+  "seconds": 44.2
+ },
+ {
+  "id": "47",
+  "program": "COBIL00C",
+  "equivalent": false,
+  "what": "The account balance is only reduced and rewritten when no error was raised while adding the payment transaction.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1260,
+  "differences": [
+   [
+    "before CICS SEND MAP COBIL0A 'Confirm to make a bill payment...', after CICS RETURN 'CB00'"
+   ]
+  ],
+  "seconds": 48.7
+ },
+ {
+  "id": "48",
+  "program": "CORPT00C",
+  "equivalent": false,
+  "what": "The start month check also refuses month 00, before the date is passed to CSUTLDTC.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1239,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, SDTMML: before 0, after -1",
+    "CICS SEND MAP, FROM record 1, CONFIRML: before -1, after 0",
+    "CICS SEND MAP, FROM record 1, ERRMSGO: before 'Please confirm to print the Custom report...', after 'Start Date - Not a valid Month...'"
+   ]
+  ],
+  "seconds": 30.4
+ },
+ {
+  "id": "49",
+  "program": "COUSR00C",
+  "equivalent": false,
+  "what": "At the end of a forward page the page number is always increased, even when no user was read.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 962,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, PAGENUMO: before '00000000', after '00000001'"
+   ]
+  ],
+  "seconds": 65.7
+ },
+ {
+  "id": "50",
+  "program": "COUSR01C",
+  "equivalent": false,
+  "what": "The DUPREC response is no longer handled with DUPKEY when adding a user and falls into the general error branch.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 407,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, USERIDL: before -1, after 0",
+    "CICS SEND MAP, FROM record 1, ERRMSGO: before 'User ID already exist...', after 'Unable to Add User...'"
+   ]
+  ],
+  "seconds": 16.7
+ },
+ {
+  "id": "51",
+  "program": "COUSR02C",
+  "equivalent": false,
+  "what": "Changing the user type no longer sets the 'modified' flag, so a change of type alone is not saved.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 792,
+  "differences": [
+   [
+    "before CICS REWRITE 'USRSEC', after CICS SEND MAP COUSR2A 'Please modify to update ...'"
+   ]
+  ],
+  "seconds": 39.6
+ },
+ {
+  "id": "52",
+  "program": "COUSR02C",
+  "equivalent": true,
+  "what": "In UPDATE-USER-INFO each field is always moved to the user record; the comparison only sets the 'modified' flag.",
+  "status": "differs",
+  "confirmed": 4,
+  "extreme": false,
+  "inputs": 819,
+  "differences": [
+   [
+    "CICS REWRITE, FROM record 1, SEC-USR-FNAME: before 'AAAAAAAAAAAAAAAAAAAA', after ' '"
+   ],
+   [
+    "CICS REWRITE, FROM record 1, SEC-USR-LNAME: before 'AAAAAAAAAAAAAAAAAAAA', after ' '"
+   ],
+   [
+    "CICS REWRITE, FROM record 1, SEC-USR-PWD: before 'AAAAAAAA', after ' '"
+   ],
+   [
+    "CICS REWRITE, FROM record 1, SEC-USR-TYPE: before 'A', after ' '"
+   ]
+  ],
+  "seconds": 95.0
+ },
+ {
+  "id": "53",
+  "program": "COUSR03C",
+  "equivalent": false,
+  "what": "A user can no longer delete the user id he or she is signed on with.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 682,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, ERRMSGO: before 'User ID NOT found...', after 'You can NOT delete your own User ID...'",
+    "CICS SEND MAP, EIBRESP record 1, byte 4: before X'0D', after X'00'",
+    "output line 1: before 'RESP:+0000000016REAS:+0000000000', after nothing"
+   ]
+  ],
+  "seconds": 23.4
+ },
+ {
+  "id": "54",
+  "program": "COCRDLIC",
+  "equivalent": false,
+  "what": "Lower-case 's' is accepted as a view request (added to the values of SELECT-OK and VIEW-REQUESTED-ON).",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1755,
+  "differences": [
+   [
+    "before nothing more, after CICS XCTL 'COCRDSLC'"
+   ]
+  ],
+  "seconds": 43.6
+ },
+ {
+  "id": "55",
+  "program": "COCRDLIC",
+  "equivalent": false,
+  "what": "After the look-ahead read the key of the next record is no longer kept as last key; the key of the 7th row displayed stays there.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1759,
+  "differences": [
+   [
+    "CICS RETURN, COMMAREA record 1, WS-COMMAREA from byte 167: before '00000001100000000000100000000000001030000000000119', after '00000001090000000000100000000000001030000000000119'"
+   ]
+  ],
+  "seconds": 44.5
+ },
+ {
+  "id": "56",
+  "program": "COCRDSLC",
+  "equivalent": false,
+  "what": "The card read by its number is only shown when it belongs to the account entered; otherwise it is reported as not found.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1205,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, CRDNAMEO: before 'A', after X'0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'",
+    "CICS SEND MAP, FROM record 1, CRDSTCDO: before 'A', after X'00'",
+    "CICS SEND MAP, FROM record 1, EXPMONO: before ' ', after X'0000'",
+    "CICS SEND MAP, FROM record 1, EXPYEARO: before 'A', after X'00000000'",
+    "CICS SEND MAP, FROM record 1, INFOMSGO: before '   Displaying requested details', after 'Please enter Account and Card Number'"
+   ]
+  ],
+  "seconds": 41.1
+ },
+ {
+  "id": "57",
+  "program": "COCRDUPC",
+  "equivalent": false,
+  "what": "The range of valid expiry years is reduced from 1950-2099 to 1950-2050 (level 88 VALID-YEAR).",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 798,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, EXPYEARC: before X'00', after '2'"
+   ]
+  ],
+  "seconds": 42.7
+ },
+ {
+  "id": "58",
+  "program": "COCRDUPC",
+  "equivalent": false,
+  "what": "The active status is left out of the check that the card was not changed by someone else before the update.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 786,
+  "differences": [
+   [
+    "before CICS SEND MAP 'CCRDUPA' 'Details of selected card shown above' 'Record changed by some one else. Please review', after CICS REWRITE 'CARDDAT'"
+   ]
+  ],
+  "seconds": 54.2
+ },
+ {
+  "id": "59",
+  "program": "COCRDUPC",
+  "equivalent": true,
+  "what": "In the edits of status, expiry month and expiry year, the SET ...-NOT-OK of the ELSE branches is removed because the flag was already set at the start of the paragraph.",
+  "status": "none",
+  "confirmed": 0,
+  "extreme": true,
+  "inputs": 999,
+  "differences": [],
+  "seconds": 57.8
+ },
+ {
+  "id": "60",
+  "program": "COACTVWC",
+  "equivalent": false,
+  "what": "The test for an account number of all zeros is removed from the validation of the account filter.",
+  "status": "differs",
+  "confirmed": 1,
+  "extreme": false,
+  "inputs": 1122,
+  "differences": [
+   [
+    "CICS SEND MAP, FROM record 1, ERRMSGO: before 'Account Filter must  be a non-zero 11 digit number', after 'Account:00000000000 not found in Cross ref file.  '",
+    "CICS SEND MAP, RESP record 1, WS-RESP-CD: before 0, after 13",
+    "CICS SEND MAP, EIBRESP record 1, byte 4: before X'00', after X'0D'"
+   ]
+  ],
+  "seconds": 40.2
+ }
+]

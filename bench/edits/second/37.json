@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "BNK1TFN",
+ "kind": "order of checks",
+ "what": "The check for account number zero is made before the check that both accounts are different.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Enter with FACCNOI '00000000' and TACCNOI '00000000'. Original sends 'The FROM & TO account should be different ', modified sends 'Account no 00000000 is not valid          '. This is the only pair of values that fails both checks."
+}

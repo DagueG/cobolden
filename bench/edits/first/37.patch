@@ -1,0 +1,12 @@
+--- a/app/cbl/COSGN00C.cbl
++++ b/app/cbl/COSGN00C.cbl
+@@ -132,8 +132,7 @@
+            MOVE FUNCTION UPPER-CASE(USERIDI OF COSGN0AI) TO
+                            WS-USER-ID
+                            CDEMO-USER-ID
+-           MOVE FUNCTION UPPER-CASE(PASSWDI OF COSGN0AI) TO
+-                           WS-USER-PWD
++           MOVE PASSWDI OF COSGN0AI TO WS-USER-PWD
+ 
+            IF NOT ERR-FLG-ON
+                PERFORM READ-USER-SEC-FILE

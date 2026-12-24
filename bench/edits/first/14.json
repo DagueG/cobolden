@@ -1,0 +1,8 @@
+{
+ "program": "CBACT04C",
+ "kind": "end-of-file processing fix",
+ "what": "The last account is now updated after the read loop (the original ELSE branch meant for it can never run).",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "One TCATBALF record: account 00000000001, type 01, cat 0001, TRAN-CAT-BAL=1200.00; ACCTFILE ACCT-CURR-BAL=100.00, CYC-CREDIT=50.00; DISCGRP rate 12.00 for its group. Original: interest transaction of 12.00 written but the account is never rewritten. Modified: account rewritten with balance 112.00 and cycle credit/debit 0."
+}

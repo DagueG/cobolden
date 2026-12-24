@@ -86,10 +86,15 @@ def power(a: Number, b: Number) -> Number:
         return 0, 0
     if base[0] < 0:
         raise DivideByZero
-    from decimal import Context
+    from decimal import Context, Overflow
 
     ctx = Context(prec=60)
-    result = ctx.power(to_decimal(base), to_decimal(exponent))
+    try:
+        result = ctx.power(to_decimal(base), to_decimal(exponent))
+    except Overflow:
+        raise DivideByZero from None  # a size error as well
+    if result.adjusted() > 150:
+        raise DivideByZero
     result = result.quantize(Decimal(1).scaleb(-MAX_DIGITS), context=Context(prec=200), rounding=ROUND_HALF_UP)
     return from_decimal(result)
 
@@ -210,7 +215,7 @@ def valid(raw: bytes, t: Type) -> bool:
         return display_digits(raw, t)[0].isdigit()
     if t.usage == "COMP-3":
         text = raw.hex()
-        return text[:-1].isdigit() and text[-1] in "cdfabe"
+        return text[:-1].isdigit() and text[-1] in "cdfabe" and (t.digits % 2 == 1 or len(text) > t.digits + 2 or text[0] == "0")
     return True
 
 

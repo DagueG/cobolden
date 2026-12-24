@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "CBTRN01C",
+ "kind": "dropped initialisation in a loop",
+ "what": "The reset of the account read status is moved from inside the loop to before it, so once an account is missing the status stays bad for all later transactions.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Two DALYTRAN records: the first with a card whose XREF-ACCT-ID (00000000009) is not in the account file, the second with a card whose account 00000000001 exists. For the second one both versions display 'SUCCESSFUL READ OF ACCOUNT FILE', but the modified version then also displays 'ACCOUNT 00000000001 NOT FOUND' (WS-ACCT-READ-STATUS still 4). If every account exists, or only the last one is missing, there is no difference."
+}

@@ -1,0 +1,8 @@
+{
+ "program": "COCRDLIC",
+ "kind": "dropped statement / paging",
+ "what": "After the look-ahead read the key of the next record is no longer kept as last key; the key of the 7th row displayed stays there.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "CARDDAT with 8 cards or more, first display (EIBCALEN=0, no filter). The screen is the same but the COMMAREA returned has WS-CA-LAST-CARD-NUM = card 7 instead of card 8; pressing PF8 then shows a second page starting with card 8 in the original and repeating card 7 in the modified version. With 7 cards or fewer: no difference."
+}

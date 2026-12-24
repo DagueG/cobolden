@@ -1,0 +1,15 @@
+--- a/src/base/cobol_src/CRECUST.cbl
++++ b/src/base/cobol_src/CRECUST.cbl
+@@ -1463,6 +1463,12 @@
+            SUBTRACT COMM-BIRTH-YEAR FROM WS-TODAY-G-YEAR
+               GIVING WS-CUSTOMER-AGE
+ 
++           IF WS-TODAY-G-MONTH < COMM-BIRTH-MONTH OR
++           (WS-TODAY-G-MONTH = COMM-BIRTH-MONTH AND
++           WS-TODAY-G-DAY < COMM-BIRTH-DAY)
++              SUBTRACT 1 FROM WS-CUSTOMER-AGE
++           END-IF
++
+            IF WS-CUSTOMER-AGE > 150
+               MOVE 'Y' TO WS-DATE-OF-BIRTH-ERROR
+               MOVE 'O' TO COMM-FAIL-CODE

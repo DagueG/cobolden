@@ -1,0 +1,8 @@
+{
+ "program": "CBTRN02C",
+ "kind": "dropped initialisation",
+ "what": "The MOVE 'N' TO WS-CREATE-TRANCAT-REC before the TCATBAL read is removed (the flag has VALUE 'N'), so the flag stays 'Y' after the first category record created.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "Two valid transactions, same card, TYPE-CD='01', CAT-CD=0001, amounts 10.00 and 20.00, and no TCATBAL record for that account/type/category. Original: first creates the record (10.00), second updates it to 30.00, both posted. Modified: second one performs the WRITE again, status 22, 'ERROR WRITING TRANSACTION BALANCE FILE', abend 999; second transaction is not posted."
+}

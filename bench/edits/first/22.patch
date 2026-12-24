@@ -1,0 +1,24 @@
+--- a/app/cbl/CBACT01C.cbl
++++ b/app/cbl/CBACT01C.cbl
+@@ -120,6 +120,7 @@
+        01  ABCODE                  PIC S9(9) BINARY.
+        01  TIMING                  PIC S9(9) BINARY.
+        01  WS-RECD-LEN             PIC  9(04).
++       01  WS-ARR-IDX              PIC S9(04) COMP VALUE 0.
+        01 VBRC-REC1.
+           05  VB1-ACCT-ID                PIC 9(11).
+           05  VB1-ACCT-ACTIVE-STATUS     PIC X(01).
+@@ -252,9 +253,11 @@
+       *---------------------------------------------------------------*
+        1400-POPUL-ARRAY-RECORD.
+            MOVE   ACCT-ID         TO   ARR-ACCT-ID.
+-           MOVE   ACCT-CURR-BAL   TO   ARR-ACCT-CURR-BAL(1).
++           PERFORM VARYING WS-ARR-IDX FROM 1 BY 1
++                   UNTIL WS-ARR-IDX > 2
++              MOVE ACCT-CURR-BAL  TO  ARR-ACCT-CURR-BAL(WS-ARR-IDX)
++           END-PERFORM.
+            MOVE   1005.00         TO   ARR-ACCT-CURR-CYC-DEBIT(1).
+-           MOVE   ACCT-CURR-BAL   TO   ARR-ACCT-CURR-BAL(2).
+            MOVE   1525.00         TO   ARR-ACCT-CURR-CYC-DEBIT(2).
+            MOVE   -1025.00        TO   ARR-ACCT-CURR-BAL(3).
+            MOVE   -2500.00        TO   ARR-ACCT-CURR-CYC-DEBIT(3).

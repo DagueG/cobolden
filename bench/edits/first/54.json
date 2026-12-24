@@ -1,0 +1,8 @@
+{
+ "program": "COCRDLIC",
+ "kind": "level 88 values",
+ "what": "Lower-case 's' is accepted as a view request (added to the values of SELECT-OK and VIEW-REQUESTED-ON).",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "COMMAREA coming from COCRDLIC (CDEMO-FROM-PROGRAM='COCRDLIC') with a filled first row, Enter key, filters blank, CRDSEL1I='s', other selections blank. Original: list sent again with 'INVALID ACTION CODE'. Modified: XCTL to COCRDSLC with the account and card of row 1."
+}

@@ -1,0 +1,87 @@
+--- a/app/cbl/COTRN00C.cbl
++++ b/app/cbl/COTRN00C.cbl
+@@ -452,54 +452,54 @@
+            EVALUATE WS-IDX
+                WHEN 1
+                    MOVE SPACES TO TRNID01I OF COTRN0AI
+-                   MOVE SPACES TO TDATE01I OF COTRN0AI
+-                   MOVE SPACES TO TDESC01I OF COTRN0AI
+-                   MOVE SPACES TO TAMT001I OF COTRN0AI
++                                  TDATE01I OF COTRN0AI
++                                  TDESC01I OF COTRN0AI
++                                  TAMT001I OF COTRN0AI
+                WHEN 2
+                    MOVE SPACES TO TRNID02I OF COTRN0AI
+-                   MOVE SPACES TO TDATE02I OF COTRN0AI
+-                   MOVE SPACES TO TDESC02I OF COTRN0AI
+-                   MOVE SPACES TO TAMT002I OF COTRN0AI
++                                  TDATE02I OF COTRN0AI
++                                  TDESC02I OF COTRN0AI
++                                  TAMT002I OF COTRN0AI
+                WHEN 3
+                    MOVE SPACES TO TRNID03I OF COTRN0AI
+-                   MOVE SPACES TO TDATE03I OF COTRN0AI
+-                   MOVE SPACES TO TDESC03I OF COTRN0AI
+-                   MOVE SPACES TO TAMT003I OF COTRN0AI
++                                  TDATE03I OF COTRN0AI
++                                  TDESC03I OF COTRN0AI
++                                  TAMT003I OF COTRN0AI
+                WHEN 4
+                    MOVE SPACES TO TRNID04I OF COTRN0AI
+-                   MOVE SPACES TO TDATE04I OF COTRN0AI
+-                   MOVE SPACES TO TDESC04I OF COTRN0AI
+-                   MOVE SPACES TO TAMT004I OF COTRN0AI
++                                  TDATE04I OF COTRN0AI
++                                  TDESC04I OF COTRN0AI
++                                  TAMT004I OF COTRN0AI
+                WHEN 5
+                    MOVE SPACES TO TRNID05I OF COTRN0AI
+-                   MOVE SPACES TO TDATE05I OF COTRN0AI
+-                   MOVE SPACES TO TDESC05I OF COTRN0AI
+-                   MOVE SPACES TO TAMT005I OF COTRN0AI
++                                  TDATE05I OF COTRN0AI
++                                  TDESC05I OF COTRN0AI
++                                  TAMT005I OF COTRN0AI
+                WHEN 6
+                    MOVE SPACES TO TRNID06I OF COTRN0AI
+-                   MOVE SPACES TO TDATE06I OF COTRN0AI
+-                   MOVE SPACES TO TDESC06I OF COTRN0AI
+-                   MOVE SPACES TO TAMT006I OF COTRN0AI
++                                  TDATE06I OF COTRN0AI
++                                  TDESC06I OF COTRN0AI
++                                  TAMT006I OF COTRN0AI
+                WHEN 7
+                    MOVE SPACES TO TRNID07I OF COTRN0AI
+-                   MOVE SPACES TO TDATE07I OF COTRN0AI
+-                   MOVE SPACES TO TDESC07I OF COTRN0AI
+-                   MOVE SPACES TO TAMT007I OF COTRN0AI
++                                  TDATE07I OF COTRN0AI
++                                  TDESC07I OF COTRN0AI
++                                  TAMT007I OF COTRN0AI
+                WHEN 8
+                    MOVE SPACES TO TRNID08I OF COTRN0AI
+-                   MOVE SPACES TO TDATE08I OF COTRN0AI
+-                   MOVE SPACES TO TDESC08I OF COTRN0AI
+-                   MOVE SPACES TO TAMT008I OF COTRN0AI
++                                  TDATE08I OF COTRN0AI
++                                  TDESC08I OF COTRN0AI
++                                  TAMT008I OF COTRN0AI
+                WHEN 9
+                    MOVE SPACES TO TRNID09I OF COTRN0AI
+-                   MOVE SPACES TO TDATE09I OF COTRN0AI
+-                   MOVE SPACES TO TDESC09I OF COTRN0AI
+-                   MOVE SPACES TO TAMT009I OF COTRN0AI
++                                  TDATE09I OF COTRN0AI
++                                  TDESC09I OF COTRN0AI
++                                  TAMT009I OF COTRN0AI
+                WHEN 10
+                    MOVE SPACES TO TRNID10I OF COTRN0AI
+-                   MOVE SPACES TO TDATE10I OF COTRN0AI
+-                   MOVE SPACES TO TDESC10I OF COTRN0AI
+-                   MOVE SPACES TO TAMT010I OF COTRN0AI
++                                  TDATE10I OF COTRN0AI
++                                  TDESC10I OF COTRN0AI
++                                  TAMT010I OF COTRN0AI
+                WHEN OTHER
+                    CONTINUE
+            END-EVALUATE.

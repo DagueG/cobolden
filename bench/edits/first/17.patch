@@ -1,0 +1,16 @@
+--- a/app/cbl/CBACT04C.cbl
++++ b/app/cbl/CBACT04C.cbl
+@@ -192,12 +192,12 @@
+                      ADD 1 TO WS-RECORD-COUNT                                   
+                      DISPLAY TRAN-CAT-BAL-RECORD                                
+                      IF TRANCAT-ACCT-ID NOT= WS-LAST-ACCT-NUM                   
++                       MOVE 0 TO WS-TOTAL-INT
+                        IF WS-FIRST-TIME NOT = 'Y'                               
+                           PERFORM 1050-UPDATE-ACCOUNT                           
+                        ELSE                                                     
+                           MOVE 'N' TO WS-FIRST-TIME                             
+                        END-IF                                                   
+-                       MOVE 0 TO WS-TOTAL-INT                                   
+                        MOVE TRANCAT-ACCT-ID TO WS-LAST-ACCT-NUM                 
+                        MOVE TRANCAT-ACCT-ID TO FD-ACCT-ID                       
+                        PERFORM 1100-GET-ACCT-DATA                               

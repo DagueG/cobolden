@@ -1,0 +1,14 @@
+--- a/app/cbl/CBACT02C.cbl
++++ b/app/cbl/CBACT02C.cbl
+@@ -118,6 +118,11 @@
+        0000-CARDFILE-OPEN.                                                      
+            MOVE 8 TO APPL-RESULT.                                               
+            OPEN INPUT CARDFILE-FILE                                             
++           IF  CARDFILE-STATUS = '35'
++               DISPLAY 'CARDFILE NOT FOUND - NOTHING TO LIST'
++               MOVE 4 TO RETURN-CODE
++               GOBACK
++           END-IF
+            IF  CARDFILE-STATUS = '00'                                           
+                MOVE 0 TO APPL-RESULT                                            
+            ELSE                                                                 

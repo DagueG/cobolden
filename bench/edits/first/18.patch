@@ -1,0 +1,15 @@
+--- a/app/cbl/CBACT04C.cbl
++++ b/app/cbl/CBACT04C.cbl
+@@ -516,7 +516,11 @@
+                                                                                 
+       *---------------------------------------------------------------*         
+        1400-COMPUTE-FEES.                                                       
+-      * To be implemented                                                       
++           IF ACCT-CURR-BAL > ACCT-CREDIT-LIMIT
++              AND TRANCAT-TYPE-CD = '01'
++              AND TRANCAT-CD = 1
++              ADD 25.00 TO WS-TOTAL-INT
++           END-IF
+            EXIT.                                                                
+       *---------------------------------------------------------------*         
+        9000-TCATBALF-CLOSE.                                                     

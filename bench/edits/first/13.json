@@ -1,0 +1,8 @@
+{
+ "program": "CBTRN03C",
+ "kind": "refactoring (counter update grouped)",
+ "what": "In 1120-WRITE-HEADERS the four ADD 1 TO WS-LINE-COUNTER are replaced by a single ADD 4 at the end.",
+ "equivalent": true,
+ "difficulty": "easy",
+ "witness": "WS-LINE-COUNTER is not read or displayed between the four writes; if a write fails the program abends without showing it; the value after the paragraph is the same (also modulo 10**9)."
+}

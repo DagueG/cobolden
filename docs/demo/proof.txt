@@ -1,0 +1,1 @@
+Both columns come from GnuCOBOL, run once for each whole dollar on an account we made up to be easy to read. cobolden found the rule by itself, from the two sources, in under a minute, with an example of its own: edit 01 of the first set, further down.

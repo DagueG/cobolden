@@ -1,0 +1,12 @@
+--- a/app/cbl/COCRDLIC.cbl
++++ b/app/cbl/COCRDLIC.cbl
+@@ -1209,9 +1209,6 @@
+                          WHEN DFHRESP(DUPREC)                                   
+                               SET CA-NEXT-PAGE-EXISTS                           
+                                                 TO TRUE                         
+-                              MOVE CARD-ACCT-ID TO                              
+-                                   WS-CA-LAST-CARD-ACCT-ID                      
+-                              MOVE CARD-NUM     TO WS-CA-LAST-CARD-NUM          
+                         WHEN DFHRESP(ENDFILE)                                   
+                             SET CA-NEXT-PAGE-NOT-EXISTS     TO TRUE             
+                                                                                 

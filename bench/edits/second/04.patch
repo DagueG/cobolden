@@ -1,0 +1,29 @@
+--- a/app/cbl/CBTRN03C.cbl
++++ b/app/cbl/CBTRN03C.cbl
+@@ -135,6 +135,7 @@
+            05 WS-ACCOUNT-TOTAL   PIC S9(09)V99 VALUE 0.                         
+            05 WS-GRAND-TOTAL     PIC S9(09)V99 VALUE 0.                         
+            05 WS-CURR-CARD-NUM   PIC X(16) VALUE SPACES.                        
++           05 WS-CURR-ACCT-ID    PIC 9(11) VALUE 0.                             
+                                                                                 
+        01 IO-STATUS.                                                            
+           05 IO-STAT1           PIC X.                                          
+@@ -179,12 +180,15 @@
+                 IF END-OF-FILE = 'N'                                            
+                    DISPLAY TRAN-RECORD                                          
+                    IF WS-CURR-CARD-NUM NOT= TRAN-CARD-NUM                       
+-                     IF WS-FIRST-TIME = 'N'                                     
+-                       PERFORM 1120-WRITE-ACCOUNT-TOTALS                        
+-                     END-IF                                                     
+                      MOVE TRAN-CARD-NUM TO WS-CURR-CARD-NUM                     
+                      MOVE TRAN-CARD-NUM TO FD-XREF-CARD-NUM                     
+                      PERFORM 1500-A-LOOKUP-XREF                                 
++                     IF XREF-ACCT-ID NOT = WS-CURR-ACCT-ID                      
++                       IF WS-FIRST-TIME = 'N'                                   
++                         PERFORM 1120-WRITE-ACCOUNT-TOTALS                      
++                       END-IF                                                   
++                       MOVE XREF-ACCT-ID TO WS-CURR-ACCT-ID                     
++                     END-IF                                                     
+                    END-IF                                                       
+                    MOVE TRAN-TYPE-CD OF TRAN-RECORD TO FD-TRAN-TYPE             
+                    PERFORM 1500-B-LOOKUP-TRANTYPE                               

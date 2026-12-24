@@ -1,0 +1,8 @@
+{
+ "program": "CBACT04C",
+ "kind": "rounding",
+ "what": "ROUNDED added to the interest computation.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "TRAN-CAT-BAL=1000.00, DIS-INT-RATE=20.00: 16.666... Original: TRAN-AMT 16.66 in the interest transaction. Modified: 16.67."
+}

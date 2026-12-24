@@ -1,0 +1,8 @@
+{
+ "program": "CBTRN03C",
+ "kind": "control break / dropped reset",
+ "what": "The reset of WS-ACCOUNT-TOTAL after printing an account total is lost, so account totals accumulate.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "Three in-range transactions on three different cards, in this order, amounts 10.00, 20.00, 30.00 (all found in XREF). An account total is only printed when the next card starts, so the second 'Account Total' line needs a third card. Original: +10.00 then +20.00. Modified: +10.00 then +30.00. With one or two cards nothing differs."
+}

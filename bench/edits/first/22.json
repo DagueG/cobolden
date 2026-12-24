@@ -1,0 +1,8 @@
+{
+ "program": "CBACT01C",
+ "kind": "refactoring (loop over a table)",
+ "what": "The two MOVEs of the current balance into entries 1 and 2 of the output table are replaced by a PERFORM VARYING loop.",
+ "equivalent": true,
+ "difficulty": "medium",
+ "witness": "Entries 1 and 2 receive the same balance, the debits and entry 3 are filled as before, entries 4 and 5 stay initialised; the new subscript is not displayed or written."
+}

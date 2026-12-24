@@ -1,0 +1,20 @@
+--- a/app/cbl/COCRDSLC.cbl
++++ b/app/cbl/COCRDSLC.cbl
+@@ -751,7 +751,16 @@
+                                                                                 
+            EVALUATE WS-RESP-CD                                                  
+                WHEN DFHRESP(NORMAL)                                             
+-                  SET FOUND-CARDS-FOR-ACCOUNT TO TRUE                           
++                  IF CARD-ACCT-ID = CC-ACCT-ID-N
++                     SET FOUND-CARDS-FOR-ACCOUNT TO TRUE
++                  ELSE
++                     SET INPUT-ERROR                 TO TRUE
++                     SET FLG-ACCTFILTER-NOT-OK       TO TRUE
++                     SET FLG-CARDFILTER-NOT-OK       TO TRUE
++                     IF  WS-RETURN-MSG-OFF
++                         SET DID-NOT-FIND-ACCTCARD-COMBO TO TRUE
++                     END-IF
++                  END-IF
+                WHEN DFHRESP(NOTFND)                                             
+                   SET INPUT-ERROR                    TO TRUE                    
+                   SET FLG-ACCTFILTER-NOT-OK          TO TRUE                    

@@ -1,0 +1,69 @@
+name: cobolden diff
+description: For each COBOL program a pull request changes, show an input on which it no longer does the same thing.
+inputs:
+  base:
+    description: Commit or branch to compare with
+    default: origin/${{ github.base_ref || 'main' }}
+  programs:
+    description: Programs to look at, separated by spaces (default, every one the pull request changes, copybooks included)
+    default: ""
+  copy:
+    description: Copybook and map folders, separated by spaces
+    default: ""
+  library:
+    description: Folders of the programs they call, separated by spaces
+    default: ""
+  seconds:
+    description: Time for each program
+    default: "60"
+  fail-on:
+    description: Results that fail the check, among "differs", "unsettled" and "not-compared"
+    default: unsettled not-compared
+  token:
+    description: Token that may comment on the pull request; leave empty to write only the job summary
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+    - shell: bash
+      run: |
+        command -v cobc >/dev/null || { sudo apt-get update && sudo apt-get install -y gnucobol3; }
+        pip install --quiet "$GITHUB_ACTION_PATH/.."
+    - shell: bash
+      env:
+        BASE: ${{ inputs.base }}
+        PROGRAMS: ${{ inputs.programs }}
+        COPY: ${{ inputs.copy }}
+        LIBRARY: ${{ inputs.library }}
+        SECONDS_EACH: ${{ inputs.seconds }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        GH_TOKEN: ${{ inputs.token }}
+        NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        options=()
+        for folder in $COPY; do options+=(-I "$folder"); done
+        for folder in $LIBRARY; do options+=(-L "$folder"); done
+        page="$RUNNER_TEMP/cobolden.md" data="$RUNNER_TEMP/cobolden.json"
+        code=0
+        cobolden diff $PROGRAMS --git "$BASE" --seconds "$SECONDS_EACH" --markdown "$page" --json "$data" "${options[@]}" || code=$?
+        [ "$code" -ne 2 ] || exit 2
+        cat "$page" >> "$GITHUB_STEP_SUMMARY"
+        if [ -n "$NUMBER" ] && [ -n "$GH_TOKEN" ] && [ -s "$page" ]; then
+          { echo "<!-- cobolden diff -->"; cat "$page"; } > "$page.comment"
+          old=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --paginate --jq '.[] | select(.body | startswith("<!-- cobolden diff -->")) | .id' | head -1)
+          if [ -n "$old" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$old" -F body=@"$page.comment" >/dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -F body=@"$page.comment" >/dev/null
+          fi || echo "::warning::The comment could not be written; the result is in the job summary."
+        fi
+        python3 - "$data" $FAIL_ON <<'PYTHON'
+        import json, sys
+        found = {x["program"]: x["status"] for x in json.load(open(sys.argv[1])) if x["status"] in sys.argv[2:]}
+        for program, status in found.items():
+            print(f"{program}: {status}")
+        sys.exit(bool(found))
+        PYTHON

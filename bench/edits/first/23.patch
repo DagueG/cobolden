@@ -1,0 +1,21 @@
+--- a/app/cbl/CBACT02C.cbl
++++ b/app/cbl/CBACT02C.cbl
+@@ -63,6 +63,7 @@
+            88  APPL-EOF            VALUE 16.                                    
+                                                                                 
+        01  END-OF-FILE             PIC X(01)    VALUE 'N'.                      
++       01  WS-CARD-COUNT           PIC 9(09)    VALUE 0.
+        01  ABCODE                  PIC S9(9) BINARY.                            
+        01  TIMING                  PIC S9(9) BINARY.                            
+                                                                                 
+@@ -76,6 +77,10 @@
+                    PERFORM 1000-CARDFILE-GET-NEXT                               
+                    IF  END-OF-FILE = 'N'                                        
+                        DISPLAY CARD-RECORD                                      
++                       ADD 1 TO WS-CARD-COUNT
++                       IF FUNCTION MOD(WS-CARD-COUNT, 5) = 0
++                          DISPLAY 'CARDS LISTED SO FAR: ' WS-CARD-COUNT
++                       END-IF
+                    END-IF                                                       
+                END-IF                                                           
+            END-PERFORM.                                                         

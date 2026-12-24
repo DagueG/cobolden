@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "CBTRN03C",
+ "kind": "control break",
+ "what": "The account total is written when the account changes instead of each time the card number changes.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "DATEPARM '2024-01-01 2024-12-31'; two consecutive transactions dated inside the range, the first with card C1 (amount 10.00), the second with card C2 (amount 20.00), both cards having XREF-ACCT-ID 00000000001. Original: an 'Account Total' line (+10.00) and a dash line are written between the two details. Modified: no account total line at all, both details follow each other."
+}

@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "cobolden"
 version = "0.1.0"
-description = "Generates regression tests for COBOL programs, and checks a rewrite in any language against them."
+description = "Shows what a change to a COBOL program really changes, and writes the tests it does not have."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

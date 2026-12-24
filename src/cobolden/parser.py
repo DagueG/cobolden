@@ -12,6 +12,7 @@ from decimal import Decimal
 from itertools import count
 from pathlib import Path
 from typing import Any
+from zlib import crc32
 
 from .ast import (
     AddressOf,
@@ -65,12 +66,16 @@ RESERVED = VERBS | frozenset(
 CICS_SECOND = {
     "SEND": ("MAP", "TEXT", "CONTROL", "PAGE"), "RECEIVE": ("MAP",), "HANDLE": ("ABEND", "CONDITION", "AID"),
     "IGNORE": ("CONDITION",), "WRITEQ": ("TS", "TD"), "READQ": ("TS", "TD"), "DELETEQ": ("TS", "TD"), "INQUIRE": ("PROGRAM",),
+    "BIF": ("DEEDIT",), "GET": ("CONTAINER", "COUNTER", "DCOUNTER"), "PUT": ("CONTAINER",), "MOVE": ("CONTAINER",), "RUN": ("TRANSID",),
+    "FETCH": ("CHILD", "ANY"), "DEFINE": ("COUNTER", "DCOUNTER", "CHANNEL"), "QUERY": ("COUNTER", "SECURITY"),
 }
 RESPONSES = {
     "NORMAL": 0, "ERROR": 1, "RDATT": 2, "EOF": 4, "EODS": 5, "NOTFND": 13, "DUPREC": 14, "DUPKEY": 15, "INVREQ": 16, "IOERR": 17,
     "NOSPACE": 18, "NOTOPEN": 19, "ENDFILE": 20, "ILLOGIC": 21, "LENGERR": 22, "QZERO": 23, "ITEMERR": 26, "PGMIDERR": 27,
     "TRANSIDERR": 28, "ENDDATA": 29, "MAPFAIL": 36, "QIDERR": 44, "QBUSY": 25, "SYSIDERR": 53, "ENQBUSY": 55, "NOTAUTH": 70,
-    "DISABLED": 84,
+    "DISABLED": 84, "TERMIDERR": 11, "FILENOTFOUND": 12, "DSIDERR": 12, "EXPIRED": 31, "INVMPSZ": 38, "OVERFLOW": 40, "NOSTG": 42, "NOTALLOC": 61,
+    "SUPPRESSED": 72, "TERMERR": 81, "ROLLEDBACK": 82, "END": 83, "ALLOCERR": 85, "LOADING": 94, "LOCKED": 100, "RECORDBUSY": 101,
+    "CONTAINERERR": 110, "NOTFINISHED": 113, "CHANNELERR": 122, "TIMEDOUT": 124,
 }
 
 RELATIONAL_WORDS = frozenset(("EQUAL", "EQUALS", "GREATER", "LESS", "UNEQUAL", "EXCEEDS"))
@@ -83,6 +88,16 @@ SPECIAL_REGISTERS = frozenset(
     ("RETURN-CODE", "TALLY", "LINAGE-COUNTER", "DEBUG-ITEM", "SORT-RETURN", "SORT-STATUS", "WHEN-COMPILED")
 )
 
+# Values of DFHVALUE. A program compares them with one another and with what a
+# command gives back, so the ones not listed only need to be different.
+CVDA = {"CLOSED": 19, "OPEN": 18, "ENABLED": 23, "DISABLED": 24, "UCTRAN": 450, "NOUCTRAN": 451, "TRANIDONLY": 452}
+
+
+def cvda(name: str) -> int:
+    return CVDA.get(name) or 1000 + crc32(name.encode()) % 9000
+
+
+SIZES = {"BINARY-SHORT": "S9(4)", "BINARY-LONG": "S9(9)", "BINARY-DOUBLE": "S9(18)"}  # GnuCOBOL
 USAGES = {
     "DISPLAY": "DISPLAY", "COMP": "COMP", "COMPUTATIONAL": "COMP", "BINARY": "COMP",
     "COMP-1": "COMP-1", "COMPUTATIONAL-1": "COMP-1", "COMP-2": "COMP-2", "COMPUTATIONAL-2": "COMP-2",
@@ -190,6 +205,9 @@ class Parser:
 
     def source(self) -> list[Program]:
         programs: list[Program] = []
+        while self.i < self.n and self.at("CBL", "PROCESS"):  # compiler options
+            while self.i < self.n and not self.at("IDENTIFICATION", "ID", "PROGRAM-ID"):
+                self.i += 1
         while self.i < self.n:
             programs.append(self.one_program(None))
         if not programs:
@@ -222,7 +240,8 @@ class Parser:
             word = self.next().text
             p.common |= word == "COMMON"
             p.initial |= word == "INITIAL"
-        self.dot()
+        if not self.at("ENVIRONMENT", "DATA", "PROCEDURE"):  # compilers do without the period
+            self.dot()
         if self.at("ENVIRONMENT"):
             self.environment()
         if self.at("DATA"):
@@ -687,9 +706,9 @@ class Parser:
                 e.pic = self.picture()
             elif self.accept("USAGE"):
                 self.accept("IS")
-                e.usage = self._usage()
-            elif self.at(*USAGES):
-                e.usage = self._usage()
+                self._usage_of(e)
+            elif self.at(*USAGES, *SIZES):
+                self._usage_of(e)
             elif self.accept("VALUE", "VALUES"):
                 self.accept("IS", "ARE")
                 if e.level == 88:
@@ -742,6 +761,14 @@ class Parser:
 
     def _symbolic(self) -> bool:
         return self.t.kind == WORD and self.t.text in self.program.symbolic
+
+    def _usage_of(self, e: DataEntry) -> None:
+        if self.at(*SIZES):
+            e.pic = SIZES[self.next().text]
+            e.pic = e.pic[1:] if self.accept("SIGNED", "UNSIGNED") == "UNSIGNED" else e.pic
+            e.usage = "COMP-5"
+        else:
+            e.usage = self._usage()
 
     def _usage(self) -> str:
         word = self.next().text
@@ -845,7 +872,8 @@ class Parser:
 
     def starts_reference(self) -> bool:
         t = self.t
-        return self.i < self.n and t.kind == WORD and t.text not in RESERVED and t.text not in FIGURATIVE
+        return self.i < self.n and t.kind == WORD and t.text not in RESERVED and t.text not in FIGURATIVE and not (
+            t.text == "LENGTH" and self.peek().text == "OF")
 
     def reference(self) -> Ref:
         t = self.t
@@ -967,6 +995,10 @@ class Parser:
             self.next()
             self.accept("OF")
             return LengthOf(self.primary())
+        if self.at("DFHVALUE") and self.peek().text == "(":
+            value = cvda(self.peek(2).text)
+            self.i += 4
+            return Num(Decimal(value), 4, 0, str(value))
         if self.at("DFHRESP") and self.peek().text == "(":
             self.i += 2
             name = self.name()
@@ -1274,6 +1306,7 @@ class Parser:
         return out
 
     def statement(self) -> Stmt:
+        first = self.i
         t = self.next()
         if t.text in UNSUPPORTED_VERBS:
             raise Unsupported(f"{t.text} is not supported", t)
@@ -1282,6 +1315,7 @@ class Parser:
         if method is None:
             raise Unsupported(f"{t.text} is not supported", t)
         method(s.a)
+        s.span = first, self.i
         return s
 
     def body(self) -> list[Stmt]:
@@ -1598,7 +1632,7 @@ class Parser:
             if not options and value is None and len(words) < 2 and (not words or name in CICS_SECOND.get(words[0], ())):
                 words.append(name)
                 continue
-            if not options and words and len(words) < 2 and name in CICS_SECOND.get(words[0], ()):
+            if not options and words and len(words) < 2 and (name in CICS_SECOND.get(words[0], ()) or words[0] == "INQUIRE"):
                 words.append(name)
             options[name] = value
         a["command"], a["options"] = " ".join(words), options
@@ -1899,6 +1933,11 @@ class Parser:
 
     def s_set(self, a: dict[str, Any]) -> None:
         a["actions"] = []
+        if self.at("ENVIRONMENT") and self.peek().kind != WORD:  # GnuCOBOL
+            self.i += 2
+            self.expect("TO")
+            self.operand()
+            return
         while True:
             if self.at("ADDRESS"):
                 self.i += 1
@@ -2103,4 +2142,8 @@ def read_tokens(path: Path | str, copy_dirs: list[Path] = (), fmt: str = "auto")
 
 
 def parse_file(path: Path | str, copy_dirs: list[Path] = (), fmt: str = "auto") -> list[Program]:
-    return Parser(read_tokens(path, copy_dirs, fmt)).source()
+    tokens = read_tokens(path, copy_dirs, fmt)
+    programs = Parser(tokens).source()
+    for p in programs:
+        p.tokens = tokens
+    return programs

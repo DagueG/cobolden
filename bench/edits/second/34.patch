@@ -1,0 +1,32 @@
+--- a/src/base/cobol_src/BNK1CCA.cbl
++++ b/src/base/cobol_src/BNK1CCA.cbl
+@@ -549,6 +549,9 @@
+       *       Populate the account number/s on screen (along
+       *       with other information returned from INQACCCU).
+       *
++              MOVE '+' TO WS-AVAIL-BAL-SIGN
++              MOVE '+' TO WS-ACT-BAL-SIGN
++
+               PERFORM VARYING WS-INDEX FROM 1 BY 1 UNTIL
+               WS-INDEX > NUMBER-OF-ACCOUNTS
+               OR WS-INDEX > 10
+@@ -556,19 +559,13 @@
+                     TO SCODE-CHAR
+                  MOVE COMM-ACCNO(WS-INDEX) TO ACCNO-CHAR
+                  MOVE SPACES TO ACCOUNTO(WS-INDEX)
+-                 MOVE ' ' TO WS-AVAIL-BAL-SIGN
+-                 MOVE ' ' TO WS-ACT-BAL-SIGN
+ 
+                  IF COMM-AVAIL-BAL(WS-INDEX) < 0
+                     MOVE '-' TO WS-AVAIL-BAL-SIGN
+-                 ELSE
+-                    MOVE '+' TO WS-AVAIL-BAL-SIGN
+                  END-IF
+ 
+                  IF COMM-ACTUAL-BAL(WS-INDEX) < 0
+                     MOVE '-' TO WS-ACT-BAL-SIGN
+-                 ELSE
+-                    MOVE '+' TO WS-ACT-BAL-SIGN
+                  END-IF
+ 
+                  MOVE COMM-AVAIL-BAL(WS-INDEX) TO

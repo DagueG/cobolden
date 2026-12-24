@@ -1,0 +1,11 @@
+--- a/app/cbl/COBIL00C.cbl
++++ b/app/cbl/COBIL00C.cbl
+@@ -231,7 +231,7 @@
+                    MOVE WS-TIMESTAMP         TO TRAN-ORIG-TS
+                                                 TRAN-PROC-TS
+                    PERFORM WRITE-TRANSACT-FILE
+-                   COMPUTE ACCT-CURR-BAL = ACCT-CURR-BAL - TRAN-AMT
++                   MOVE ZEROS TO ACCT-CURR-BAL
+                    PERFORM UPDATE-ACCTDAT-FILE
+                ELSE
+                    MOVE 'Confirm to make a bill payment...' TO

@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "INQACC",
+ "kind": "dropped statement on one path",
+ "what": "In the path that returns the last account, the move of the next statement date to the reformat area is lost, so the last statement date is returned as next statement date.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "INQACC-ACCNO 99999999, SELECT ... FETCH FIRST 1 ROWS returns SQLCODE 0 with ACCOUNT_TYPE 'CURRENT ', ACCOUNT_LAST_STATEMENT '2021-07-01' and ACCOUNT_NEXT_STATEMENT '2021-08-01'. INQACC-NEXT-STMT-DT is 01082021 in the original and 01072021 in the modified version. For any other account number (cursor path) there is no difference."
+}

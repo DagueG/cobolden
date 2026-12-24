@@ -1,0 +1,9 @@
+{
+ "application": "carddemo",
+ "program": "COBIL00C",
+ "kind": "refactoring, field size",
+ "what": "After a full bill payment the balance is set to zero instead of being computed as balance minus transaction amount, although the amount field has one integer digit less than the balance.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "Enter on the bill payment screen with ACTIDINI '00000000001', CONFIRMI 'Y', account found with ACCT-CURR-BAL = 1234567890.12, cross reference found, transaction browse and write normal. TRAN-AMT (S9(9)V99) receives 234567890.12. Original rewrites the account with ACCT-CURR-BAL 1000000000.00; modified rewrites it with 0.00. For every balance below 1,000,000,000.00 both write 0.00."
+}

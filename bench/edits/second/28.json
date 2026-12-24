@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "DELCUS",
+ "kind": "error handling of a called program, nth element",
+ "what": "If DELACC reports that the deletion of one account failed (code 3), the customer is kept and the error is returned; before, the result of DELACC was ignored.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "Existing customer 0000000001 with NUMBER-OF-ACCOUNTS 2; the first LINK to DELACC returns DELACC-COMM-DEL-SUCCESS 'Y', the second returns 'N' with DELACC-COMM-DEL-FAIL-CD '3'. Original goes on, deletes the CUSTOMER record, inserts the PROCTRAN row and returns COMM-DEL-SUCCESS 'Y'. Modified returns COMM-DEL-SUCCESS 'N', COMM-DEL-FAIL-CD '3' without reading or deleting the CUSTOMER record."
+}

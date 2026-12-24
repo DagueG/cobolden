@@ -1,0 +1,8 @@
+{
+ "program": "COUSR02C",
+ "kind": "dropped statement",
+ "what": "Changing the user type no longer sets the 'modified' flag, so a change of type alone is not saved.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "PF5, USRIDINI of an existing user, FNAMEI, LNAMEI and PASSWDI equal to the stored values, USRTYPEI='A' while SEC-USR-TYPE='U'. Original: REWRITE with type 'A', 'User ... has been updated ...'. Modified: no REWRITE, 'Please modify to update ...'. If another field changes too: no difference."
+}

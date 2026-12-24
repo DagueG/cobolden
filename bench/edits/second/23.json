@@ -1,0 +1,9 @@
+{
+ "application": "cbsa",
+ "program": "CREACC",
+ "kind": "level 88, refactoring",
+ "what": "The account type check by leading characters is rewritten with a level 88 list, which compares the full eight characters.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "COMM-ACC-TYPE 'SAVINGS ' (or 'ISAPLUS '), customer found by INQCUST, INQACCCU returning COMM-SUCCESS 'Y' and NUMBER-OF-ACCOUNTS 1. Original accepts the type and inserts the account ('SAVINGS ' in ACCOUNT_TYPE), COMM-SUCCESS 'Y'. Modified returns COMM-SUCCESS 'N', COMM-FAIL-CODE 'A' and executes no SQL."
+}

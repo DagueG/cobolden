@@ -1,0 +1,19 @@
+--- a/app/cbl/COTRN00C.cbl
++++ b/app/cbl/COTRN00C.cbl
+@@ -387,6 +387,8 @@
+            MOVE WS-TIMESTAMP-DT-DD        TO WS-CURDATE-DD
+            MOVE WS-CURDATE-MM-DD-YY       TO WS-TRAN-DATE
+ 
++           MOVE TRAN-ID TO CDEMO-CT00-TRNID-LAST
++
+            EVALUATE WS-IDX
+                WHEN 1
+                    MOVE TRAN-ID    TO TRNID01I OF COTRN0AI
+@@ -436,7 +438,6 @@
+                    MOVE WS-TRAN-AMT  TO TAMT009I OF COTRN0AI
+                WHEN 10
+                    MOVE TRAN-ID    TO TRNID10I OF COTRN0AI
+-                                         CDEMO-CT00-TRNID-LAST
+                    MOVE WS-TRAN-DATE TO TDATE10I OF COTRN0AI
+                    MOVE TRAN-DESC TO TDESC10I OF COTRN0AI
+                    MOVE WS-TRAN-AMT  TO TAMT010I OF COTRN0AI

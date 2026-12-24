@@ -1,0 +1,35 @@
+--- a/app/cbl/CBIMPORT.cbl
++++ b/app/cbl/CBIMPORT.cbl
+@@ -250,8 +250,8 @@
+            PERFORM 2100-READ-EXPORT-RECORD
+            
+            PERFORM UNTIL WS-EXPORT-EOF
+-               ADD 1 TO WS-TOTAL-RECORDS-READ
+                PERFORM 2200-PROCESS-RECORD-BY-TYPE
++               ADD 1 TO WS-TOTAL-RECORDS-READ
+                PERFORM 2100-READ-EXPORT-RECORD
+            END-PERFORM.
+ 
+@@ -270,16 +270,16 @@
+        2200-PROCESS-RECORD-BY-TYPE.
+       *****************************************************************
+            EVALUATE EXPORT-REC-TYPE
+-               WHEN 'C'
+-                   PERFORM 2300-PROCESS-CUSTOMER-RECORD
+-               WHEN 'A'
+-                   PERFORM 2400-PROCESS-ACCOUNT-RECORD
+-               WHEN 'X'
+-                   PERFORM 2500-PROCESS-XREF-RECORD
+                WHEN 'T'
+                    PERFORM 2600-PROCESS-TRAN-RECORD
++               WHEN 'A'
++                   PERFORM 2400-PROCESS-ACCOUNT-RECORD
++               WHEN 'C'
++                   PERFORM 2300-PROCESS-CUSTOMER-RECORD
+                WHEN 'D'
+                    PERFORM 2650-PROCESS-CARD-RECORD
++               WHEN 'X'
++                   PERFORM 2500-PROCESS-XREF-RECORD
+                WHEN OTHER
+                    PERFORM 2700-PROCESS-UNKNOWN-RECORD
+            END-EVALUATE.

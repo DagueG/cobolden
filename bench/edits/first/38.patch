@@ -1,0 +1,36 @@
+--- a/app/cbl/COMEN01C.cbl
++++ b/app/cbl/COMEN01C.cbl
+@@ -124,14 +124,17 @@
+            MOVE WS-OPTION-X              TO WS-OPTION
+            MOVE WS-OPTION                TO OPTIONO OF COMEN1AO
+ 
+-           IF WS-OPTION IS NOT NUMERIC OR
+-              WS-OPTION > CDEMO-MENU-OPT-COUNT OR
+-              WS-OPTION = ZEROS
+-               MOVE 'Y'     TO WS-ERR-FLG
+-               MOVE 'Please enter a valid option number...' TO
+-                               WS-MESSAGE
+-               PERFORM SEND-MENU-SCREEN
+-           END-IF
++           EVALUATE TRUE
++               WHEN WS-OPTION IS NOT NUMERIC
++               WHEN WS-OPTION = ZEROS
++               WHEN WS-OPTION > CDEMO-MENU-OPT-COUNT
++                   MOVE 'Y'     TO WS-ERR-FLG
++                   MOVE 'Please enter a valid option number...' TO
++                                   WS-MESSAGE
++                   PERFORM SEND-MENU-SCREEN
++               WHEN OTHER
++                   CONTINUE
++           END-EVALUATE
+ 
+            IF CDEMO-USRTYP-USER AND
+               CDEMO-MENU-OPT-USRTYPE(WS-OPTION) = 'A'
+@@ -177,7 +180,6 @@
+                   WHEN OTHER
+                      MOVE WS-TRANID    TO CDEMO-FROM-TRANID
+                      MOVE WS-PGMNAME   TO CDEMO-FROM-PROGRAM
+-                     MOVE WS-PGMNAME   TO CDEMO-FROM-PROGRAM
+       *              MOVE WS-USER-ID   TO CDEMO-USER-ID
+       *              MOVE SEC-USR-TYPE TO CDEMO-USER-TYPE
+                      MOVE ZEROS        TO CDEMO-PGM-CONTEXT

@@ -28,6 +28,10 @@ class BuildError(Exception):
     pass
 
 
+class NotRun(BuildError):
+    """The program would act on this computer outside its folder."""
+
+
 @dataclass(slots=True)
 class Outcome:
     ending: str
@@ -39,6 +43,7 @@ class Outcome:
     stderr: str = ""
     seen: list[bytes] = field(default_factory=list)  # storage shown to each EXEC
     online: bool = False
+    passed: dict[tuple[str, int, int], bytes] = field(default_factory=dict)  # to programs that were not provided
 
 
 def _run(command: list[str], cwd: Path, **options: Any) -> subprocess.CompletedProcess[bytes]:
@@ -64,6 +69,11 @@ class Runner:
     # -- building ----------------------------------------------------------
 
     def build(self) -> None:
+        outside = next((p for p in self.shapes if p.startswith(("/", "~", "\\"))), None)
+        if outside is not None and not self.online:
+            raise NotRun(f"the program opens {outside}, a place of this computer: it is not run")
+        for name in sorted(self.stubs):
+            self._harmless(name)
         std = "ibm" if self.dialect.name == "ibm" else "default"
         for source in self.sources:
             include = [x for d in self.copy_dirs for x in ("-I", str(d.resolve()))]
@@ -75,7 +85,7 @@ class Runner:
                 source = self.bin / (source.stem + ".cob")
                 source.write_text(text, encoding="latin-1")
             for name in [self.programs[0].name] if translated else self._names(source):
-                command = ["cobc", "-m", "--save-temps", f"-std={std}", "-ftraceall", "-fcallfh=cobolden_fh", *include,
+                command = ["cobc", "-m", "--save-temps", f"-std={std}", "-fno-arithmetic-osvs", "-ffold-call=upper", "-ftraceall", "-fcallfh=cobolden_fh", *include,
                            *(["-free"] if translated or self.fmt == "free" else []), "-o", f"{name}.so", str(source.resolve())]
                 done = _run(command, self.bin)
                 if done.returncode:
@@ -129,6 +139,12 @@ class Runner:
             if Path(file).stem.upper() == stem.upper() and verb.split()[0] not in ("Entry", "Section", "Exit", "Paragraph"):
                 out.add(int(line))
         return out
+
+    @staticmethod
+    def _harmless(name: str) -> None:
+        """GnuCOBOL has routines of its own that act on this computer."""
+        if name == "SYSTEM" or name.startswith(("CBL_", "C$")) or len(name) == 1:
+            raise NotRun(f"the program calls {name if len(name) > 1 else 'a system routine by number'}, which would really act on this computer: it is not run")
 
     def _names(self, source: Path) -> list[str]:
         return [p.name for p in self.programs if Path(p.file).resolve() == source.resolve()]
@@ -251,12 +267,18 @@ class Runner:
 
     # -- running -----------------------------------------------------------
 
-    def run(self, case: Case, timeout: float = 20, keep: Path | None = None, execs: list[Any] = ()) -> Outcome:
+    def run(self, case: Case, timeout: float = 20, keep: Path | None = None, execs: list[Any] = (), calls: list[Any] = ()) -> Outcome:
+        for name, *_ in calls:
+            self._harmless(name)
         folder = keep or self.work / "run"
         shutil.rmtree(folder, ignore_errors=True)
-        data, control = folder / "data", folder / "case"
+        # Deep enough that names like ../../common/data stay in the folder.
+        up = max((path.count("..") for path in {*case.files, *self.shapes}), default=0)
+        data, control = folder.joinpath("data", *["in"] * up), folder / "case"
         data.mkdir(parents=True)
         control.mkdir()
+        for path in {*case.files, *self.shapes} if not self.online else ():
+            (data / path).parent.mkdir(parents=True, exist_ok=True)
         for path, f in case.files.items():
             if f.present and not self.online:
                 self._write_file(f, data / path, control / "spare")
@@ -270,6 +292,9 @@ class Runner:
             (control / f"arg.{k}").write_bytes(value)
         for (name, n, k), value in case.replies.items():
             (control / f"reply.{name}.{n}.{k}").write_bytes(value)
+        for name, n, before, _ in calls:
+            for k, value in enumerate(before):
+                (control / f"pass.{name}.{n}.{k}").write_bytes(value)
         (control / "faults").write_text("".join(f"{p} {verb} {n} {status}\n" for (p, verb, n), status in sorted(case.faults.items())))
         date, time_ = case.clock.get("DATE YYYYMMDD", "20261224"), case.clock.get("TIME", "10301500")
         env = {**os.environ, "COB_LIBRARY_PATH": f"{self.bin}/plain:{self.bin}" if not case.faults else str(self.bin), "COB_SET_TRACE": "Y", "COB_TRACE_FILE": str(control / "trace"),
@@ -300,12 +325,16 @@ class Runner:
         seen = []
         while (control / f"seen.{len(seen) + 1}").exists():
             seen.append((control / f"seen.{len(seen) + 1}").read_bytes())
+        passed = {}
+        for x in control.glob("passed.*"):
+            name, n, k = x.name[7:].rsplit(".", 2)
+            passed[name, int(n), int(k)] = x.read_bytes()
         trace = self._trace(control / "trace")
         if self.where:
             name = self.programs[0].name
             trace = {(p, line) for p, line in trace if p != name} | {
                 (p, self.where[line - 1][1]) for p, line in trace if p == name and Path(self.where[line - 1][0]) == self.sources[0]}
-        return Outcome(ending, code, lines, files, args, trace, stderr, seen, self.online)
+        return Outcome(ending, code, lines, files, args, trace, stderr, seen, self.online, passed)
 
     def _empty(self, path: str) -> FileInput:
         s = self.shapes[path]

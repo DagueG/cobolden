@@ -1,0 +1,22 @@
+--- a/app/cbl/CBACT03C.cbl
++++ b/app/cbl/CBACT03C.cbl
+@@ -63,6 +63,7 @@
+            88  APPL-EOF            VALUE 16.                                    
+                                                                                 
+        01  END-OF-FILE             PIC X(01)    VALUE 'N'.                      
++       01  WS-PREV-ACCT-ID         PIC 9(11)    VALUE 0.
+        01  ABCODE                  PIC S9(9) BINARY.                            
+        01  TIMING                  PIC S9(9) BINARY.                            
+                                                                                 
+@@ -75,6 +76,11 @@
+                IF  END-OF-FILE = 'N'                                            
+                    PERFORM 1000-XREFFILE-GET-NEXT                               
+                    IF  END-OF-FILE = 'N'                                        
++                       IF XREF-ACCT-ID = WS-PREV-ACCT-ID
++                          DISPLAY 'MULTIPLE CARDS FOR ACCOUNT: '
++                                  XREF-ACCT-ID
++                       END-IF
++                       MOVE XREF-ACCT-ID TO WS-PREV-ACCT-ID
+                        DISPLAY CARD-XREF-RECORD                                 
+                    END-IF                                                       
+                END-IF                                                           

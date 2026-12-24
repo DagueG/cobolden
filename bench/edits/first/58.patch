@@ -1,0 +1,10 @@
+--- a/app/cbl/COCRDUPC.cbl
++++ b/app/cbl/COCRDUPC.cbl
+@@ -1505,7 +1505,6 @@
+            AND CARD-EXPIRAION-DATE(1:4) EQUAL  TO CCUP-OLD-EXPYEAR              
+            AND CARD-EXPIRAION-DATE(6:2) EQUAL  TO CCUP-OLD-EXPMON               
+            AND CARD-EXPIRAION-DATE(9:2) EQUAL  TO CCUP-OLD-EXPDAY               
+-           AND CARD-ACTIVE-STATUS       EQUAL  TO CCUP-OLD-CRDSTCD              
+                CONTINUE                                                         
+            ELSE                                                                 
+               SET DATA-WAS-CHANGED-BEFORE-UPDATE TO TRUE                        

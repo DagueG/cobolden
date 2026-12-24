@@ -7,24 +7,30 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
+from . import __version__
 from .layout import LayoutError
 from .machine import Fault, NotModelled
-from .runner import BuildError
+from .runner import BuildError, NotRun
 from .source import SourceError
-from .suite import ParseError, Project, check, generate, load, save
+from .suite import ParseError, Project, check, gaps, generate, load, made_for, save
 
 
 def _project(a: argparse.Namespace, dialect: str | None = None) -> Project:
-    return Project(Path(a.program), [Path(x) for x in a.copy], [Path(x) for x in a.library], dialect or a.dialect, a.format).load()
+    return Project(Path(a.program), _folders(a.copy), _folders(a.library), dialect or a.dialect, a.format).load()
 
 
-def _common(p: argparse.ArgumentParser) -> None:
-    p.add_argument("program", help="COBOL source")
+def _common(p: argparse.ArgumentParser, program: bool = True) -> None:
+    if program:
+        p.add_argument("program", help="COBOL source")
     p.add_argument("-I", "--copy", action="append", default=[], metavar="DIR", help="copybook folder (repeat for several)")
     p.add_argument("-L", "--library", action="append", default=[], metavar="DIR", help="folder of the programs it calls")
     p.add_argument("--dialect", choices=("ibm", "gnu"), default="ibm")
     p.add_argument("--format", choices=("auto", "fixed", "free"), default="auto")
+
+
+REFUSED = (ParseError, SourceError, LayoutError, NotModelled, BuildError, Fault, OSError, ValueError)
 
 
 def _generate(a: argparse.Namespace, work: Path) -> int:
@@ -63,7 +69,7 @@ def _check(a: argparse.Namespace, work: Path) -> int:
     project = _project(a, suite["dialect"])
     failures = check(project, suite, work)
     for f in failures:
-        print(f"{f.case} differs ({f.reason or 'first run'})")
+        print(f"{f.case} differs ({made_for(f.reason)})")
         for text in f.differences:
             print(f"    {text}")
     total = len(suite["cases"])
@@ -77,22 +83,126 @@ def _verify(a: argparse.Namespace, work: Path) -> int:
     suite = load(Path(a.tests))
     failures, skipped, ran = verify(suite, a.command, work, a.timeout)
     for f in failures[: a.show]:
-        print(f"{f.case} differs ({f.reason or 'first run'})")
+        print(f"{f.case} differs ({made_for(f.reason)})")
         for text in f.differences:
             print(f"    {text}")
     if len(failures) > a.show:
         print(f"... and {len(failures) - a.show} more")
     print(f"{ran - len(failures)} of {ran} tests give the COBOL result" + (f"; {skipped} need a system failure and were skipped" if skipped else ""))
+    left = gaps(suite) if not failures else []
+    if left:
+        print("These tests say nothing about:", *(f"  {x}" for x in left), sep="\n")
     return 1 if failures else 0
 
 
+def _diff(a: argparse.Namespace, work: Path) -> int:
+    import json
+
+    from .diff import NotComparable, diff
+    from .difftext import markdown, summary, text, to_json
+    from .history import as_of, since
+
+    if a.git is None and len(a.versions) != 2:
+        print("cobolden: give two versions of a program, or --git REF and the programs", file=sys.stderr)
+        return 2
+    copy, library = _folders(a.copy), _folders(a.library)
+    _folders(a.old_copy or [])
+    past = since(Path(a.versions[0]) if a.versions else Path.cwd(), a.git) if a.git is not None else None
+    pairs = [(a.versions[0], a.versions[1])] if past is None else [("", x) for x in a.versions or [_near(p) for p in past.programs]]
+    say = (lambda x: print(x, file=sys.stderr, flush=True)) if a.verbose else (lambda x: None)
+    results: list[dict[str, Any]] = []
+    page = ""
+
+    def left_out(path: str, status: str, reason: str) -> None:
+        nonlocal page
+        print(f"{path}: {reason}\n")
+        page += f"### {Path(path).name}: {reason}\n\n"
+        results.append({"program": Path(path).stem.upper(), "path": path, "status": status, "headline": reason, "changes": []})
+
+    for n, (before, after) in enumerate(pairs):
+        try:
+            new = Project(Path(after), copy, library, a.dialect, a.format)
+            old = Project(Path(before), [Path(x) for x in a.old_copy or a.copy], library, a.dialect, a.format) if past is None else as_of(
+                new, past.start, work / "before", past.moved.get(Path(after).resolve()))
+            result = diff(old.load(), new.load(), work / str(n), a.seconds, say)
+        except (NotComparable, *REFUSED) as x:
+            if past is None or a.versions and len(pairs) == 1:
+                raise
+            left_out(after, "not-compared", f"not compared, {_explained(x, work, a.git)}")
+            continue
+        print(text(result) + "\n" * (len(pairs) > 1))
+        page += markdown(result) + "\n"
+        results.append({**to_json(result), "path": after})
+    if past is not None and not a.versions:
+        for p in past.added:
+            left_out(_near(p), "new", "new program, nothing to compare it with")
+        for p in past.deleted:
+            left_out(_near(p), "deleted", "deleted")
+        if not results:
+            print(f"no program changed since {a.git}")
+    if len(results) > 1:
+        print(summary(results))
+        page = summary(results, True) + "\n\n" + page
+    if a.json:
+        Path(a.json).write_text(json.dumps(results[0] if past is None else results, indent=1) + "\n", encoding="utf-8")
+    if a.markdown:
+        Path(a.markdown).write_text(page, encoding="utf-8")
+    found = {x["status"] for x in results}
+    return 1 if "differs" in found else 3 if found & {"unsettled", "not-compared"} else 0
+
+
+def _near(path: Path) -> str:
+    """As the person would write it."""
+    try:
+        return str(path.relative_to(Path.cwd()))
+    except ValueError:
+        return str(path)
+
+
+def _explained(x: Exception, work: Path = Path("/nowhere"), ref: str = "") -> str:
+    text = str(x).replace(f"{(work / 'before').resolve()}/", f"{ref}:").replace(f"{work / 'before'}/", f"{ref}:").replace(f"{Path.cwd()}/", "")
+    if isinstance(x, NotModelled):
+        return f"{text} is not supported"
+    if isinstance(x, BuildError) and not isinstance(x, NotRun):
+        return f"GnuCOBOL rejects the program: {text}"
+    if "copybook" in text and "not found" in text:
+        text += "; give its folder with -I"
+    return text
+
+
+def _folders(names: list[str]) -> list[Path]:
+    for name in names:
+        if not Path(name).is_dir():
+            raise ValueError(f"no folder {name}")
+    return [Path(x) for x in names]
+
+
+def _split(argv: list[str]) -> list[str]:
+    """``verify SUITE java -cp classes Main``: what follows the suite belongs
+    to the command, options included."""
+    if argv[:1] != ["verify"] or "--" in argv:
+        return argv
+    k, seen = 1, False
+    while k < len(argv):
+        if argv[k] in ("--timeout", "--show"):
+            k += 2
+        elif argv[k].startswith("-"):
+            k += 1
+        elif not seen:
+            seen, k = True, k + 1
+        else:
+            return [*argv[:k], "--", *argv[k:]]
+    return argv
+
+
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="cobolden", description="Generates regression tests for COBOL programs.")
+    p = argparse.ArgumentParser(prog="cobolden", description="Shows what a change to a COBOL program really changes, and writes the tests it does not have.")
+    p.add_argument("--version", action="version", version=f"cobolden {__version__}")
     sub = p.add_subparsers(dest="action", required=True)
     g = sub.add_parser("generate", help="find inputs that take every branch and record what the program does")
     _common(g)
     g.add_argument("-o", "--output", metavar="FILE", help="suite to write (default: PROGRAM.tests.json)")
-    g.add_argument("--seconds", type=float, default=60, help="search time (default: 60)")
+    g.add_argument("--seconds", type=float, default=60, help="time to search for branches (default: 60); looking for small mistakes can take as long again")
     g.add_argument("--quick", action="store_true", help="branches only, skip the search for small mistakes")
     g.add_argument("-v", "--verbose", action="store_true")
     g.set_defaults(run=_generate)
@@ -102,14 +212,24 @@ def main(argv: list[str] | None = None) -> int:
     c.set_defaults(run=_check)
     v = sub.add_parser("verify", help="run a translation, in any language, on the suite of the original")
     v.add_argument("tests")
-    v.add_argument("command", nargs="+", help="command that runs the translation")
+    v.add_argument("command", nargs="+", help="command that runs the translation, with its own options")
     v.add_argument("--timeout", type=float, default=20)
     v.add_argument("--show", type=int, default=5, metavar="N", help="failures to detail (default: 5)")
     v.set_defaults(run=_verify)
+    d = sub.add_parser("diff", help="find an input on which two versions do not do the same thing")
+    d.add_argument("versions", nargs="*", metavar="PROGRAM", help="the program before and after; with --git, programs as they are now")
+    d.add_argument("--git", metavar="REF", help="compare with the commit where this branch left REF; without a program, every one that changed")
+    _common(d, False)
+    d.add_argument("--old-copy", action="append", metavar="DIR", help="copybook folder of the old version, when it is another one")
+    d.add_argument("--seconds", type=float, default=60, help="time to spend on each program (default: 60)")
+    d.add_argument("--json", metavar="FILE", help="write the result, inputs included")
+    d.add_argument("--markdown", metavar="FILE", help="write a page for a pull request")
+    d.add_argument("-v", "--verbose", action="store_true")
+    d.set_defaults(run=_diff)
     s = sub.add_parser("mcp", help="serve these commands to an AI agent (Model Context Protocol)")
     s.set_defaults(run=lambda a, work: __import__("cobolden.mcp_server", fromlist=["serve"]).serve())
-    a = p.parse_args(argv)
-    missing = [x for x in ("cobc", "gcc") if a.action in ("generate", "check") and shutil.which(x) is None]
+    a = p.parse_args(_split(list(sys.argv[1:] if argv is None else argv)))
+    missing = [x for x in ("cobc", "gcc") if a.action in ("generate", "check", "diff") and shutil.which(x) is None]
     if missing:
         print(f"cobolden: {' and '.join(missing)} not found; install GnuCOBOL 3 and a C compiler", file=sys.stderr)
         return 2
@@ -117,9 +237,11 @@ def main(argv: list[str] | None = None) -> int:
         with tempfile.TemporaryDirectory(prefix="cobolden-") as folder:
             return a.run(a, Path(folder))
     except (ParseError, SourceError, LayoutError) as x:
-        print(f"cobolden: {x}", file=sys.stderr)
+        print(f"cobolden: {_explained(x)}", file=sys.stderr)
     except NotModelled as x:
         print(f"cobolden: {x} is not supported", file=sys.stderr)
+    except NotRun as x:
+        print(f"cobolden: {x}", file=sys.stderr)
     except BuildError as x:
         print(f"cobolden: GnuCOBOL rejects the program\n{x}", file=sys.stderr)
     except Fault as x:

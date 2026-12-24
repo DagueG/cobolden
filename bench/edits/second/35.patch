@@ -1,0 +1,22 @@
+--- a/src/base/cobol_src/BNK1CAC.cbl
++++ b/src/base/cobol_src/BNK1CAC.cbl
+@@ -731,6 +731,19 @@
+            END-IF.
+ 
+       *
++      *    A LOAN or a MORTGAGE cannot have an overdraft
++      *
++           IF (ACCTYPI = 'LOAN    ' OR ACCTYPI = 'MORTGAGE') AND
++           OVERDRI NOT = ZERO
++              MOVE SPACES TO MESSAGEO
++              MOVE 'No overdraft allowed with this account type.' TO
++                 MESSAGEO
++              MOVE 'N' TO VALID-DATA-SW
++              MOVE -1 TO OVERDRL
++              GO TO ED999
++           END-IF.
++
++      *
+       *    Check to see if we have all the data we expected
+       *
+            IF CUSTNOL < 1 OR ACCTYPL < 1

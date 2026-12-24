@@ -1,0 +1,16 @@
+--- a/src/base/cobol_src/DELCUS.cbl
++++ b/src/base/cobol_src/DELCUS.cbl
+@@ -313,6 +313,13 @@
+                        COMMAREA(DELACC-COMMAREA)
+               END-EXEC
+ 
++              IF DELACC-COMM-DEL-SUCCESS = 'N' AND
++              DELACC-COMM-DEL-FAIL-CD = '3'
++                 MOVE 'N' TO COMM-DEL-SUCCESS
++                 MOVE '3' TO COMM-DEL-FAIL-CD
++                 PERFORM GET-ME-OUT-OF-HERE
++              END-IF
++
+            END-PERFORM.
+ 
+        DA999.

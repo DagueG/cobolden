@@ -1,0 +1,15 @@
+--- a/app/cbl/COUSR00C.cbl
++++ b/app/cbl/COUSR00C.cbl
+@@ -316,10 +316,8 @@
+                    END-IF
+                ELSE
+                    SET NEXT-PAGE-NO TO TRUE
+-                   IF WS-IDX > 1
+-                       COMPUTE CDEMO-CU00-PAGE-NUM = CDEMO-CU00-PAGE-NUM
+-                        + 1
+-                   END-IF
++                   COMPUTE CDEMO-CU00-PAGE-NUM = CDEMO-CU00-PAGE-NUM
++                    + 1
+                END-IF
+ 
+                PERFORM ENDBR-USER-SEC-FILE

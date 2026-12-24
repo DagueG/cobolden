@@ -1,0 +1,8 @@
+{
+ "program": "CBACT02C",
+ "kind": "error handling (file status)",
+ "what": "A missing CARDFILE (status 35 on OPEN) ends the program normally with a message and return code 4 instead of abending.",
+ "equivalent": false,
+ "difficulty": "medium",
+ "witness": "CARDFILE does not exist (OPEN status 35). Original: 'ERROR OPENING CARDFILE', 'FILE STATUS IS: NNNN0035', 'ABENDING PROGRAM', abend 999. Modified: 'CARDFILE NOT FOUND - NOTHING TO LIST', RC 4, no abend."
+}

@@ -22,7 +22,7 @@ _WORD_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012
 _DIGITS = frozenset("0123456789")
 # Paragraphs of the IDENTIFICATION DIVISION whose contents are free text.
 _COMMENT_ENTRIES = ("AUTHOR", "INSTALLATION", "DATE-WRITTEN", "DATE-COMPILED", "SECURITY", "REMARKS")
-_COPY_SUFFIXES = ("", ".cpy", ".CPY", ".cbl", ".CBL", ".cob", ".COB", ".dcl", ".DCL")
+_COPY_SUFFIXES = ("", ".cpy", ".CPY", ".dcl", ".DCL", ".copy", ".inc"), (".cbl", ".CBL", ".cob", ".COB")
 
 
 # Members IBM ships with CICS and DB2, for programs that need them.
@@ -107,7 +107,20 @@ def detect_format(raw: str) -> str:
     return "free" if free > fixed else "fixed"
 
 
+def _without_options(raw: str) -> str:
+    """Compiler options, CBL or PROCESS, may start in any column."""
+    lines = raw.split("\n")
+    for n, line in enumerate(lines[:60]):
+        words = line.lstrip("0123456789 \t").upper().split(None, 1)
+        if words and words[0].startswith(("ID", "PROGRAM-ID")):
+            break
+        if words and words[0] in ("CBL", "PROCESS"):
+            lines[n] = ""
+    return "\n".join(lines)
+
+
 def strip_format(raw: str, file: str, fmt: str = "auto", debugging: bool = False) -> Text:
+    raw = _without_options(raw)
     if fmt == "auto":
         fmt = detect_format(raw)
     out: list[str] = []
@@ -326,19 +339,19 @@ class Preprocessor:
             raw = path.read_text(encoding="latin-1")
             debugging = self.debugging or _debugging_mode(raw)
             tokens = lex(strip_format(raw, str(path), self.fmt, debugging))
-            return join_glued(self._replace(self._copy(tokens, ())))
+            return join_glued(self._replace(self._copy(tokens, (path,))))
         finally:
             self.copy_dirs = dirs
 
     # -- COPY --------------------------------------------------------------
 
-    def _find(self, name: str, library: str) -> Path | None:
-        for base in (*self.copy_dirs, IBM_MEMBERS):
+    def _find(self, name: str, library: str, stack: tuple[Path, ...] = ()) -> Path | None:
+        for base, suffixes in ((b, x) for x in _COPY_SUFFIXES for b in (*self.copy_dirs, IBM_MEMBERS)):
             for folder in ([base / library, base / library.lower(), base] if library else [base]):
                 for stem in dict.fromkeys((name, name.upper(), name.lower())):
-                    for suffix in _COPY_SUFFIXES:
+                    for suffix in suffixes:
                         candidate = folder / (stem + suffix)
-                        if candidate.is_file():
+                        if candidate.is_file() and candidate not in stack:
                             return candidate
         return None
 
@@ -378,12 +391,20 @@ class Preprocessor:
         return out
 
     def _member(self, name: str, library: str, t: Token, rules: list[Rule], stack: tuple[Path, ...]) -> list[Token]:
-        path = self._find(name, library)
+        path = self._find(name, library, stack)
+        if path is None:
+            from .bms import copybook, find
+
+            screen = find(name, self.copy_dirs)
+            if screen is not None:
+                self.used.append(screen)
+                inner = lex(strip_format(copybook(screen.read_text(encoding="latin-1")), str(screen), "fixed"))
+                return apply_rules(inner, rules) if rules else inner
+        if path is None and self._find(name, library) is not None:
+            raise SourceError(f"copybook {name} copies itself", t.file, t.line)
         if path is None:
             self.missing.append(name)
             raise SourceError(f"copybook {name} not found", t.file, t.line)
-        if path in stack:
-            raise SourceError(f"copybook {name} copies itself", t.file, t.line)
         self.used.append(path)
         raw = path.read_text(encoding="latin-1")
         inner = lex(strip_format(raw, str(path), "fixed" if path.parent == IBM_MEMBERS else self.fmt, self.debugging))

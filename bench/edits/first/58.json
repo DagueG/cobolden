@@ -1,0 +1,8 @@
+{
+ "program": "COCRDUPC",
+ "kind": "dropped comparison (concurrent update)",
+ "what": "The active status is left out of the check that the card was not changed by someone else before the update.",
+ "equivalent": false,
+ "difficulty": "hard",
+ "witness": "COMMAREA with CDEMO-PGM-CONTEXT=1, CCUP-CHANGE-ACTION='N', old data status 'Y' and new name 'JANE DOE'; PF5 with the same new data on the screen; the CARDDAT record read for update equals the old data except CARD-ACTIVE-STATUS='N'. Original: no REWRITE, 'Record changed by some one else. Please review'. Modified: REWRITE done, 'Changes committed to database'."
+}

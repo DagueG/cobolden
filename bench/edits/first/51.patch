@@ -1,0 +1,10 @@
+--- a/app/cbl/COUSR02C.cbl
++++ b/app/cbl/COUSR02C.cbl
+@@ -230,7 +230,6 @@
+                END-IF
+                IF USRTYPEI  OF COUSR2AI NOT = SEC-USR-TYPE
+                    MOVE USRTYPEI OF COUSR2AI TO SEC-USR-TYPE
+-                   SET USR-MODIFIED-YES TO TRUE
+                END-IF
+ 
+                IF USR-MODIFIED-YES
