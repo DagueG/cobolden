@@ -1,0 +1,36 @@
+name: cobolden
+description: Replay the recorded tests of a COBOL program and fail when its behaviour changed.
+inputs:
+  program:
+    description: COBOL source
+    required: true
+  suite:
+    description: Suite written by "cobolden generate"
+    required: true
+  copy:
+    description: Copybook folders, separated by spaces
+    default: ""
+  library:
+    description: Folders of the programs it calls, separated by spaces
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+    - shell: bash
+      run: |
+        command -v cobc >/dev/null || { sudo apt-get update && sudo apt-get install -y gnucobol3; }
+        pip install --quiet "$GITHUB_ACTION_PATH"
+    - shell: bash
+      env:
+        PROGRAM: ${{ inputs.program }}
+        SUITE: ${{ inputs.suite }}
+        COPY: ${{ inputs.copy }}
+        LIBRARY: ${{ inputs.library }}
+      run: |
+        options=()
+        for folder in $COPY; do options+=(-I "$folder"); done
+        for folder in $LIBRARY; do options+=(-L "$folder"); done
+        cobolden check "$PROGRAM" "$SUITE" "${options[@]}"

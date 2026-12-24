@@ -68,7 +68,7 @@ def verify(suite: dict[str, Any], command: list[str], work: Path, timeout: float
         for k, value in enumerate(case.args, 1):
             env[f"COBOLDEN_ARG{k}"] = value.hex()
         try:
-            done = subprocess.run(command, cwd=folder, env=env, capture_output=True, timeout=timeout,
+            done = subprocess.run(command, cwd=folder, env=env, capture_output=True, check=False, timeout=timeout,
                                   input=b"".join(x + b"\n" for x in case.stdin))
             problems = _compare(expected, done, folder, suite, case)
         except subprocess.TimeoutExpired:

@@ -42,7 +42,7 @@ class Outcome:
 
 
 def _run(command: list[str], cwd: Path, **options: Any) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run(command, cwd=cwd, capture_output=True, **options)
+    return subprocess.run(command, cwd=cwd, capture_output=True, check=False, **options)
 
 
 class Runner:

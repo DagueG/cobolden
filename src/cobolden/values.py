@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import struct
 from decimal import ROUND_HALF_UP, Decimal
-
 from typing import Any
 
 from .layout import AEDIT, ALNUM, ALPHA, FLOAT, GROUP, INDEX, NEDIT, NUM, POINTER, Type
@@ -181,7 +180,7 @@ def read_number(raw: bytes, t: Type) -> Number:
     if kind == NUM:
         if usage == "DISPLAY":
             digits, sign = display_digits(raw, t)
-            return sign * _digits_value(digits), t.scale if t.scale >= 0 else t.scale
+            return sign * _digits_value(digits), t.scale
         if usage == "COMP":
             return int.from_bytes(raw, "big", signed=t.signed), t.scale
         if usage == "COMP-5":
