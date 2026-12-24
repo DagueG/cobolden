@@ -1574,6 +1574,10 @@ class Parser:
             self.i = start
             self._sql(a)
             self.i = end
+        elif a["kind"] == "DLI":
+            self.i = start
+            self._dli(a)
+            self.i = end
         else:
             raise self.unsupported(f"EXEC {a['kind']} is not supported")
 
@@ -1605,6 +1609,38 @@ class Parser:
                 options["INTO"] = Ref(name + "I")
             elif a["command"] == "SEND MAP" and "FROM" not in options and "MAPONLY" not in options:
                 options["FROM"] = Ref(name + "O")
+
+    def _dli(self, a: dict[str, Any]) -> None:
+        """``FUNCTION USING PCB(n) SEGMENT(name) INTO(area) WHERE(...)``."""
+        words = [self.name()]
+        inputs: list[Ref] = []
+        outputs: list[Ref] = []
+        while not self.at("END-EXEC"):
+            option = self.next()
+            if not self.at_op("("):
+                continue
+            self.next()
+            if option.text in ("INTO", "FROM", "ID"):
+                value = self.expression()
+                if isinstance(value, Ref):
+                    (outputs if option.text == "INTO" else inputs).append(value)
+            elif option.text == "WHERE":
+                depth = 1
+                while depth:  # FIELD = REFERENCE AND ...
+                    t = self.next()
+                    depth += (t.text == "(") - (t.text == ")") if t.kind == OP else 0
+                    if t.kind == OP and t.text in ("=", "<", ">", "<=", ">=", "<>") and self.t.kind == WORD:
+                        inputs.append(self.reference())
+                continue
+            else:
+                if option.text == "SEGMENT" and self.t.kind == WORD:
+                    words.append(self.t.text)
+                depth = 0
+                while depth or not self.at_op(")"):
+                    t = self.next()
+                    depth += (t.text == "(") - (t.text == ")") if t.kind == OP else 0
+            self.expect_op(")")
+        a["command"], a["inputs"], a["outputs"] = " ".join(words), inputs, outputs
 
     def _sql(self, a: dict[str, Any]) -> None:
         """Only the shape of a statement matters: what goes in, what comes

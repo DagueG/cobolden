@@ -20,7 +20,7 @@ from .cases import Case, FileInput, Result
 from .concolic import Decision, Layer, traced
 from .files import Dataset, Disk, Handle
 from .layout import ALNUM, ALPHA, GROUP, IBM, NEDIT, NUM, Dialect, Item, Type
-from .machine import Fault, Machine, StepLimit, all_statements, default_bytes, temp
+from .machine import ENDLESS_TEXT, Fault, Machine, StepLimit, all_statements, default_bytes, temp
 from .online import labels
 
 
@@ -413,8 +413,9 @@ class Explorer:
         report = self.report
         if result.undefined or result.ending == "loop":
             # Not a test, but a step towards one.
-            if result.ending == "loop" and not result.undefined and ENDLESS_TEXT not in result.detail:
-                report.findings.setdefault(("endless", result.layer.m.stmt.id, ""), ("the program may never end", case))
+            at = result.layer.m.stmt
+            if result.ending == "loop" and at is not None and not result.undefined and ENDLESS_TEXT not in result.detail:
+                report.findings.setdefault(("endless", at.id, ""), ("the program may never end", case))
             fresh = result.decided - report.decided
             report.decided |= result.decided
             self._remember_ways(case, result)
@@ -942,7 +943,6 @@ class Explorer:
 
 
 ENDLESS = 60  # calls of one missing program in a run
-ENDLESS_TEXT = " is called without end"
 
 
 _PLAIN, _KEYED = z3.Bool("?plain"), z3.Bool("?keyed")

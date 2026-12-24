@@ -216,6 +216,12 @@ class Layer:
             self.definitions.append(z3.Or([variable == x for x in sorted(allowed)]))
         return Sym((value, 0), variable)
 
+    def one_of(self, source: tuple[Any, ...], data: bytes, allowed: list[bytes]) -> dict[int, Any]:
+        """Input bytes that can only be one of a few codes."""
+        cells = self.input_cells(source, data)
+        self.definitions.append(z3.Or([z3.And([cells[k] == code[k] for k in cells]) for code in allowed]))
+        return cells
+
     def typed(self, cells: dict[int, Any]) -> None:
         """Bytes keyed at a terminal: a character, or nothing at all."""
         for cell in cells.values():

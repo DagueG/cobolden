@@ -19,7 +19,7 @@ from . import values as V
 from .ast import Ref, Stmt
 from .files import Dataset
 from .layout import ALNUM, ALPHA, GROUP, NEDIT, NUM, Item
-from .machine import STOP, Field, Machine, NotModelled
+from .machine import ENDLESS_TEXT, STOP, Field, Machine, NotModelled, StepLimit
 from .online import LEAVE_CODE, areas, mark
 from .parser import RESPONSES
 
@@ -36,6 +36,10 @@ SQL_CODES = {
     "SELECT": (100, -911, -811), "FETCH": (100, -911), "INSERT": (-803, -911), "UPDATE": (100, -911), "DELETE": (100, -532, -911),
     "OPEN": (-911,), "CLOSE": (-501,),
 }
+# Status codes of DL/I, on top of blanks.
+DLI_CODES = {"GU": ("GE", "AI"), "GN": ("GB", "GE", "AI"), "GNP": ("GE", "GB", "AI"), "ISRT": ("II", "AI"), "REPL": ("DA", "AI"),
+             "DLET": ("DA", "AI"), "CHKP": ("AI",), "SCHD": ("TC", "TE"), "TERM": ("TG",)}
+ENDLESS = 60  # the same EXEC of a run
 
 
 @dataclass(slots=True)
@@ -91,7 +95,9 @@ class Online:
         fields = [m.field(ref) for _, ref, _ in shown]
         before = [f.raw() for f in fields]
         self.counts[command] += 1
-        signal = self.sql(s, command) if kind == "SQL" else self.cics(s, command)
+        if self.counts[command] > ENDLESS and kind != "CICS":
+            raise StepLimit(f"EXEC {kind} {command}{ENDLESS_TEXT}")
+        signal = self.sql(s, command) if kind == "SQL" else self.dli(s, command) if kind == "DLI" else self.cics(s, command)
         code = 0
         if type(signal) is tuple:  # ("label", position among the labels, paragraph)
             code, signal = signal[1], signal[2]
@@ -182,7 +188,16 @@ class Online:
     def c_xctl(self, s: Stmt) -> int:
         return 0
 
-    c_link = c_inquire_program = c_send_map = c_send_text = c_send = c_syncpoint = c_writeq_td = c_writeq_ts = c_send_control = c_xctl
+    c_inquire_program = c_send_map = c_send_text = c_send = c_syncpoint = c_writeq_td = c_writeq_ts = c_send_control = c_xctl
+
+    def c_link(self, s: Stmt) -> int:
+        """What the other program leaves in the area is an input."""
+        area = s.a["options"].get("COMMAREA")
+        if isinstance(area, Ref):
+            f = self.m.field(area)
+            name = self.word(s.a["options"]["PROGRAM"]) if s.a["options"].get("PROGRAM") is not None else ""
+            self.receive(f"LINK {name}", self.counts["LINK"], 0, f, f.raw())
+        return 0
 
     def c_abend(self, s: Stmt) -> Any:
         code = self.option(s, "ABCODE")
@@ -402,6 +417,25 @@ class Online:
                 f = m.field(ref)
                 self.receive("SQL " + command, self.counts[command], k, f, sample(f))
         m.store(number, m.field(Ref("SQLCODE")), False, False)
+        return None
+
+
+    # -- DL/I --------------------------------------------------------------
+
+    def dli(self, s: Stmt, command: str) -> Any:
+        """The segment and the status both come from the test case."""
+        m, n = self.m, self.counts[command]
+        status = m.field(Ref("DIBSTAT"))
+        key = ("DLI " + command, n, 99)
+        codes = [b"  ", *(c.encode() for c in DLI_CODES.get(command.split()[0], ("AI",)))]
+        data = m.case.replies.get(key, codes[0])  # type: ignore[attr-defined]
+        m.defaults[key] = data  # type: ignore[attr-defined]
+        cells = m.symbolic.one_of(("reply", *key), data, codes) if m.symbolic is not None else None
+        m.put(status, data, cells)
+        if data == codes[0]:
+            for k, ref in enumerate(s.a["outputs"]):
+                f = m.field(ref)
+                self.receive("DLI " + command, n, k, f, sample(f))
         return None
 
 

@@ -37,7 +37,7 @@ def one(root: str, work: str, path: str, seconds: float) -> dict:
         write_report(suite, project, Path(work) / f"{source.stem}.tests.html")
         c, m = suite["coverage"], suite["mutants"]
         out |= {k: c[k] for k in ("lines", "lines_hit", "branches", "branches_hit", "missing", "missed_lines")}
-        out |= {"online": any("execs" in r for r in suite["cases"]), "cases": len(suite["cases"]) + len(suite["disagreements"]),
+        out |= {"online": "COMMAREA" in suite["layouts"], "cases": len(suite["cases"]) + len(suite["disagreements"]),
                 "same": len(suite["cases"]), "different": suite["disagreements"], "mutants": m["total"], "caught": m["caught"],
                 "findings": suite["findings"], "stubs": suite["stubs"]}
     except (ParseError, SourceError, NotModelled) as x:

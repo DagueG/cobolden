@@ -29,12 +29,18 @@ def _tokens(text: str, at: Token) -> list[Token]:
     return lex(Text(text + "\n", [0], [at.line], at.file))
 
 
-def is_cics(tokens: list[Token]) -> bool:
-    return any(t.text == "EXEC" and t.kind == WORD and tokens[i + 1].text == "CICS" for i, t in enumerate(tokens[:-1]))
+def uses(tokens: list[Token], kind: str) -> bool:
+    return any(t.text == "EXEC" and t.kind == WORD and tokens[i + 1].text == kind for i, t in enumerate(tokens[:-1]))
 
 
 def add_interface(tokens: list[Token]) -> list[Token]:
-    if not is_cics(tokens):
+    if uses(tokens, "DLI") and not any(t.kind == WORD and t.text == "DIBSTAT" and tokens[i - 1].kind == NUM for i, t in enumerate(tokens)):
+        at = next((i for i, t in enumerate(tokens) if t.text == "WORKING-STORAGE" and tokens[i + 1].text == "SECTION"), -1)
+        if at >= 0:
+            from .source import IBM_MEMBERS
+
+            tokens = [*tokens[: at + 3], *Preprocessor(fmt="fixed").file(IBM_MEMBERS / "DLZDIB.cpy"), *tokens[at + 3 :]]
+    if not uses(tokens, "CICS"):
         return tokens
     from .source import IBM_MEMBERS
 
@@ -87,6 +93,8 @@ def areas(s: Stmt) -> list[tuple[str, Any, bool]]:
         if a["command"].split()[0] != "DECLARE":
             out.append(("SQLCODE", Ref("SQLCODE"), True))
         return out
+    if a["kind"] == "DLI":
+        return [*(("in", r, False) for r in a["inputs"]), *(("out", r, True) for r in a["outputs"]), ("DIBSTAT", Ref("DIBSTAT"), True)]
     receives = RECEIVES.get(a["command"], ())
     for name, value in a["options"].items():
         if isinstance(value, Ref) and (name in receives or name in SHOWS):

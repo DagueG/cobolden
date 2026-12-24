@@ -223,10 +223,12 @@ class Bench:
         self.branches = m.branches
         self.undefined = m.undefined or ending == "loop"  # neither makes a test
         calls = [(name, n, *before) for name, n, before, _ in m.calls]  # type: ignore[attr-defined]
+        printed = fingerprint(ending, code, m.stdout, disk.files, [a.raw() if a else b"" for a in args])
         if online is not None:  # what an online program does is what it shows
             shown = tuple((c.command, *c.before) for c in online.log)
-            return (ending, online.ending, shown, tuple(calls)), m.covered, m.steps
-        return (fingerprint(ending, code, m.stdout, disk.files, [a.raw() if a else b"" for a in args]), tuple(calls)), m.covered, m.steps
+            result = (ending, online.ending) if any(c.command.startswith("CICS") for c in online.log) else printed
+            return (result, shown, tuple(calls)), m.covered, m.steps
+        return (printed, tuple(calls)), m.covered, m.steps
 
 
 def score(bench: Bench, statements: list[Stmt], cases: list[Case], deadline: float = float("inf")) -> Score:

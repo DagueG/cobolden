@@ -78,6 +78,9 @@ class NotModelled(Exception):
     """Something this machine does not implement."""
 
 
+ENDLESS_TEXT = " is called without end"
+
+
 class StepLimit(Exception):
     pass
 

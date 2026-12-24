@@ -38,6 +38,7 @@ class Outcome:
     lines: set[tuple[str, int]] = field(default_factory=set)  # (program, line) executed
     stderr: str = ""
     seen: list[bytes] = field(default_factory=list)  # storage shown to each EXEC
+    online: bool = False
 
 
 def _run(command: list[str], cwd: Path, **options: Any) -> subprocess.CompletedProcess[bytes]:
@@ -56,7 +57,8 @@ class Runner:
         (self.bin / "plain").mkdir(parents=True, exist_ok=True)
         self.loaders: dict[tuple[Any, ...], tuple[str, str]] = {}
         self.statements = statements
-        self.online = any(x.verb == "EXEC" for x in statements)
+        self.translated = any(x.verb == "EXEC" for x in statements)
+        self.online = any(x.verb == "EXEC" and x.a["kind"] == "CICS" for x in statements)
         self.where: list[tuple[str, int]] = []  # line of the translated main program -> original
 
     # -- building ----------------------------------------------------------
@@ -65,7 +67,7 @@ class Runner:
         std = "ibm" if self.dialect.name == "ibm" else "default"
         for source in self.sources:
             include = [x for d in self.copy_dirs for x in ("-I", str(d.resolve()))]
-            translated = self.online and source == self.sources[0]
+            translated = self.translated and source == self.sources[0]
             if translated:
                 from .online import translate
 
@@ -303,7 +305,7 @@ class Runner:
             name = self.programs[0].name
             trace = {(p, line) for p, line in trace if p != name} | {
                 (p, self.where[line - 1][1]) for p, line in trace if p == name and Path(self.where[line - 1][0]) == self.sources[0]}
-        return Outcome(ending, code, lines, files, args, trace, stderr, seen)
+        return Outcome(ending, code, lines, files, args, trace, stderr, seen, self.online)
 
     def _empty(self, path: str) -> FileInput:
         s = self.shapes[path]
@@ -334,7 +336,7 @@ def compare(result: Any, outcome: Outcome, inputs: dict[str, FileInput]) -> list
                 out.append(f"EXEC {k + 1} ({command}) byte {at + 1}: ours {(a or b'')[max(0, at - 6):at + 24]!r}, "
                            f"GnuCOBOL {(b or b'')[max(0, at - 6):at + 24]!r}")
                 break
-        if result.ending == outcome.ending == "normal":
+        if outcome.online and result.ending == outcome.ending == "normal":
             return out
     if result.ending != outcome.ending:
         out.append(f"ending: ours {result.ending} {result.detail}, GnuCOBOL {outcome.ending} {outcome.code} {outcome.stderr.strip()[-200:]}")

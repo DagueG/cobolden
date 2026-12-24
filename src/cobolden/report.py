@@ -56,7 +56,7 @@ def describe(row: dict[str, Any], suite: dict[str, Any]) -> dict[str, Any]:
         else:
             for n, r in enumerate(f["records"], 1):
                 given.append([f"{name} record {n}", fields(get(r) or b"", layouts.get(name, []), important, f"{name}[{n}]")])
-    online = "execs" in row and "COMMAREA" in layouts
+    online = "COMMAREA" in layouts
     for n, text in enumerate(row.get("args", []), 1):
         data = get(text) or b""
         if online and n == 1:
@@ -82,7 +82,7 @@ def describe(row: dict[str, Any], suite: dict[str, Any]) -> dict[str, Any]:
     e = row["expected"]
     ending = {"normal": f"Ends with return code {e['code']}", "abend": f"Abends with code {e['code']}", "loop": "Never ends",
               "fault": "Crashes"}.get(e["ending"], e["ending"])
-    if row.get("execs") and e["ending"] == "normal":
+    if row.get("execs") and row["execs"][-1][0].startswith("CICS") and e["ending"] == "normal":
         ending = f"The task ends with {row['execs'][-1][0]}"
     then: list[Any] = [[ending, []]]
     if e["stdout"]:
