@@ -200,8 +200,8 @@ class Machine:
 
     def _initialise(self, inst: Instance) -> None:
         for storage in inst.layout.storages:
-            if storage.section == "LINKAGE" or storage.external:
-                continue
+            if storage.section in ("LINKAGE", "FILE") or storage.external:
+                continue  # record areas start as binary zeros
             block, _ = inst.places[id(storage)]
             if block.shadow is not None:
                 block.shadow = None
@@ -224,19 +224,19 @@ class Machine:
         try:
             for k, record in enumerate(storage.records):
                 if k == 0:
-                    self._default(record.root, block, 0, blank=storage.section == "FILE")
+                    self._default(record.root, block, 0)
                 self._values(record.root, block, 0)
         finally:
             self.inst = previous  # type: ignore[assignment]
 
-    def _default(self, item: Item, block: Block, base: int, blank: bool = False) -> None:
+    def _default(self, item: Item, block: Block, base: int) -> None:
         for k in range(item.entry.occurs or 1):
             at = base + k * item.size
             if item.type.kind == GROUP:
                 block.data[at + item.offset : at + item.offset + item.size] = bytes(item.size)
                 for child in item.children:
                     if not child.entry.redefines:
-                        self._default(child, block, at, blank)
+                        self._default(child, block, at)
             else:
                 block.data[at + item.offset : at + item.offset + item.size] = default_bytes(item.type, item.size)
 
@@ -390,10 +390,12 @@ class Machine:
         if found is None:
             found = self.inst.layout.find_index(ref.name)
         if found is None and ref.name in self.registers:
-            found = self.registers[ref.name]
+            ref.item = ref.name  # looked up at each use: a tree outlives its machine
+            return self.registers[ref.name]
         if found is None and ref.name == "LINAGE-COUNTER":
             names = [ref.quals[0]] if ref.quals else [f.name for f in self.inst.program.files.values() if f.linage]
-            found = self.inst.linage.get(names[0]) if names else None
+            if names and names[0] in self.inst.linage:
+                return self.inst.linage[names[0]]
         if found is None:
             raise Fault("name", f"{ref.name} is not defined", self.stmt)
         ref.item = found
@@ -424,6 +426,8 @@ class Machine:
         item = ref.item
         if item is None:
             item = self.resolve(ref)
+        elif type(item) is str:
+            item = self.registers[item]
         if type(item) is Field:
             return self._refmod(item, ref.refmod) if ref.refmod else item
         if type(item) is IndexName:
@@ -1148,7 +1152,7 @@ class Machine:
     def x_exit(self, s: Stmt) -> Any:
         what = s.a["what"]
         if what == "PROGRAM":
-            return LEAVE if len(self.stack) > 1 else None
+            return LEAVE if len(self.stack) > 1 or self.inst.program.using else None
         if what == "PERFORM":
             return CYCLE if s.a["cycle"] else EXIT_PERFORM
         if what == "PARAGRAPH":
@@ -1346,12 +1350,14 @@ class Machine:
             args.append(f)
         program = self.lookup(name)
         if program is not None:
+            self.put(self.registers["RETURN-CODE"], bytes(4))
             signal = self.call_program(program, args)
             self.stmt = s
             if signal == STOP:
                 return STOP
         elif name in self.hooks:
             self.hooks[name](self, args)
+            self.put(self.registers["RETURN-CODE"], bytes(4))
         else:
             if a["on"] is None:
                 raise Fault("call", f"program {name} not found", s)
@@ -1404,9 +1410,9 @@ class Machine:
         for e in s.a["items"]:
             v = self.value(e)
             if type(v) is Field:
-                out.append(V.shown(v.raw(), v.type))
+                out.append(V.shown(v.raw(), v.type, self.dialect.pretty))
             elif type(v) is Num:
-                out.append(v.text.lstrip("+").encode())
+                out.append((v.text if self.dialect.pretty else v.text.replace(".", "")).lstrip("+").encode())
             elif isinstance(v, tuple):
                 out.append(shown_number(v))
             else:

@@ -452,7 +452,7 @@ def edit_text(raw: bytes, t: Type) -> bytes:
 # --------------------------------------------------------------------------
 
 
-def shown(raw: bytes, t: Type) -> bytes:
+def shown(raw: bytes, t: Type, pretty: bool = True) -> bytes:
     """What DISPLAY prints for a field."""
     if t.kind == NUM:
         if t.usage == "DISPLAY" and not t.signed and not t.scale:
@@ -466,12 +466,13 @@ def shown(raw: bytes, t: Type) -> bytes:
             text = str(abs(value) * pow10(-t.scale)).rjust(digits, "0")
         else:
             text = str(abs(value)).rjust(digits, "0")
-        if t.scale > 0:
+        if t.scale > 0 and pretty:
             text = text.rjust(t.scale, "0")
             text = text[: len(text) - t.scale] + ("," if t.comma else ".") + text[len(text) - t.scale :]
         if t.signed:
             mark = "-" if negative else "+"
-            text = text + mark if t.sign_separate and not t.sign_leading else mark + text
+            trailing = not t.sign_leading and (t.sign_separate or (not pretty and t.usage == "DISPLAY"))
+            text = text + mark if trailing else mark + text
         return text.encode()
     if t.kind == INDEX:
         value = read_number(raw, t)[0]

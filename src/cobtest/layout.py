@@ -25,6 +25,7 @@ class Dialect:
     name: str
     binary_sizes: tuple[tuple[int, int], ...]  # (max digits, bytes)
     binary_truncate: bool = True
+    pretty: bool = True  # DISPLAY shows the sign first and the decimal point
 
     def binary_size(self, digits: int) -> int:
         for limit, size in self.binary_sizes:
@@ -36,7 +37,7 @@ class Dialect:
 # cobc -std=default and -std=cobol85
 GNU = Dialect("gnu", ((2, 1), (4, 2), (9, 4), (18, 8), (38, 16)))
 # cobc -std=ibm, and Enterprise COBOL with TRUNC(BIN)
-IBM = Dialect("ibm", ((4, 2), (9, 4), (18, 8), (38, 16)), binary_truncate=False)
+IBM = Dialect("ibm", ((4, 2), (9, 4), (18, 8), (38, 16)), binary_truncate=False, pretty=False)
 
 
 # --------------------------------------------------------------------------
