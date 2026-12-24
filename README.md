@@ -30,7 +30,7 @@ in three places. We put two of them there. The third was ours, and the tests fou
 ```console
 $ cobolden verify LATEFEE.tests.json java LateFee.java
 case-016 differs (line 98: PM-DAYS-LATE just above 0)
-    LOANS record 3, LN-BALANCE: expected 5.00, got -999999995.00
+    LOANS record 2, LN-BALANCE: expected 5.00, got -999999995.00
 case-017 differs (line 118: WS-FEE >= 5)
     LOANS record 1, LN-BALANCE: expected -98750.97, got -98750.98
     ...
@@ -134,7 +134,7 @@ GnuCOBOL disagree is dropped and reported, never published.
 
 - [Zeus](https://github.com/ykwyuta/Zeus) runs z/OS applications on Linux and Windows, and its
   `ztestgen` also generates tests by concolic execution. It covers far more of the mainframe than
-  this project does. It records the results of its own runtime, and stops at branch coverage.
+  this project does. It records the results of its own runtime, and its goal is branch coverage.
 - IBM researchers described the idea for watsonx Code Assistant for Z in
   [Automated Testing of COBOL to Java Transformation](https://arxiv.org/abs/2504.10548).
 - [COBOL Check](https://github.com/openmainframeproject/cobol-check) and

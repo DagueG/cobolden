@@ -155,7 +155,8 @@ def write_report(suite: dict[str, Any], project: Project, path: Path) -> None:
     facts = [f"{len(suite['cases'])} tests run {c['lines_hit']} of its {c['lines']} statement lines ({share:.0f} %) "
              f"and take {c['branches_hit']} of its {c['branches']} branches."]
     if m and m["total"]:
-        facts.append(f"Of {m['total']} small mistakes slipped into the program, {m['caught']} make a test fail.")
+        facts.append(f"Of {m['total']} small mistakes slipped into the program, {m['caught']} make a test fail."
+                     + (f" This is a sample: {m['tried']} were tried out of {m['possible']}." if m["tried"] < m["possible"] else ""))
     if suite["findings"]:
         facts.append(f"{len(suite['findings'])} line{'s' if len(suite['findings']) > 1 else ''} deserve a look, marked in red.")
     if suite["disagreements"]:

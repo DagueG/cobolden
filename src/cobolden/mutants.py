@@ -8,6 +8,7 @@ published case.
 
 from __future__ import annotations
 
+import random
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
@@ -43,6 +44,7 @@ class Score:
     killed: int = 0
     survivors: list[Mutant] = field(default_factory=list)
     unreached: int = 0
+    possible: int = 0  # more than total when time ran out
 
 
 def _swap(holder: Any, name: str, new: Any) -> tuple[Callable[[], None], Callable[[], None]]:
@@ -239,19 +241,21 @@ def score(bench: Bench, statements: list[Stmt], cases: list[Case], deadline: flo
         expected, covered, steps = bench.run(case)
         base.append((case, expected, covered, steps))
     base.sort(key=lambda x: x[3])
-    for s in statements:
-        reaching = [x for x in base if s.id in x[2]]
+    every = [m for s in statements for m in mutants_of(s)]
+    out.possible = len(every)
+    random.Random(1).shuffle(every)  # so that a part of them is a fair sample
+    for mutant in every:
         if time.time() > deadline:
             break
-        for mutant in list(mutants_of(s)):
-            out.total += 1
-            if not reaching:
-                out.unreached += 1
-                continue
-            if kill(bench, mutant, reaching):
-                out.killed += 1
-            else:
-                out.survivors.append(mutant)
+        out.total += 1
+        reaching = [x for x in base if mutant.stmt.id in x[2]]
+        if not reaching:
+            out.unreached += 1
+        elif kill(bench, mutant, reaching):
+            out.killed += 1
+        else:
+            out.survivors.append(mutant)
+    out.survivors.sort(key=lambda m: m.stmt.id)
     return out
 
 

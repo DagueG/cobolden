@@ -42,7 +42,8 @@ def _generate(a: argparse.Namespace, work: Path) -> int:
     print(f"  lines     {c['lines_hit']}/{c['lines']}  ({100 * c['lines_hit'] / max(1, c['lines']):.1f} %, from GnuCOBOL's trace)")
     print(f"  branches  {c['branches_hit']}/{c['branches']}  ({100 * c['branches_hit'] / max(1, c['branches']):.1f} %)")
     if m and m["total"]:
-        print(f"  mistakes  {m['caught']}/{m['total']} small changes to the program make a test fail  ({100 * m['caught'] / m['total']:.0f} %)")
+        print(f"  mistakes  {m['caught']}/{m['total']} small changes to the program make a test fail  ({100 * m['caught'] / m['total']:.0f} %)"
+              + (f", from a sample of {m['tried']} out of {m['possible']}" if m["tried"] < m["possible"] else ""))
     for f in suite["findings"]:
         print(f"  look at line {f['line']}: {f['text']}")
     if suite["stubs"]:

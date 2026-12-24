@@ -38,7 +38,7 @@ def one(root: str, work: str, path: str, seconds: float) -> dict:
         c, m = suite["coverage"], suite["mutants"]
         out |= {k: c[k] for k in ("lines", "lines_hit", "branches", "branches_hit", "missing", "missed_lines")}
         out |= {"online": "COMMAREA" in suite["layouts"], "cases": len(suite["cases"]) + len(suite["disagreements"]),
-                "same": len(suite["cases"]), "different": suite["disagreements"], "mutants": m["total"], "caught": m["caught"],
+                "same": len(suite["cases"]), "different": suite["disagreements"], "mutants": m["total"], "possible": m["possible"], "tried": m["tried"], "caught": m["caught"],
                 "findings": suite["findings"], "stubs": suite["stubs"]}
     except (ParseError, SourceError, NotModelled) as x:
         out |= {"status": "refused", "detail": str(x).replace(root, "")}

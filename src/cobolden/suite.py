@@ -307,7 +307,7 @@ def generate(project: Project, work: Path, seconds: float = 60, strong: bool = T
         "sha256": hashlib.sha256(project.source.read_bytes()).hexdigest(),
         "coverage": {"lines": len(lines), "lines_hit": len(lines & seen), "missed_lines": sorted(lines - seen),
                      "branches": len(report.all_branches), "branches_hit": len(ways & report.all_branches), "missing": missing},
-        "mutants": {"total": tested, "caught": tested - len(result.survivors),
+        "mutants": {"possible": result.possible, "tried": result.total, "total": tested, "caught": tested - len(result.survivors),
                     "survivors": [{"line": m.stmt.line, "verb": m.stmt.verb, "what": m.what} for m in result.survivors]} if strong else None,
         "findings": [{"kind": k[0], "line": ex.statements[k[1]].line, "text": text, "case": shown.get(k, "")} for k, (text, _) in report.findings.items()],
         "layouts": {**{name: [[o, s, n or "FILLER", picture(t)] for o, s, t, n in shape.fields] for name, shape in sorted(ex.shapes.items())},

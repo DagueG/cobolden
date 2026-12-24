@@ -746,13 +746,15 @@ class Machine:
                 return V.write_number(number, size, t, negative=negative)  # type: ignore[return-value]
             raw = source.raw()
             number = V.read_number(raw, source.type)
-            if not raw.isdigit() and not V.valid(raw, source.type):
-                self.undefined = True
+            broken = not raw.isdigit() and not V.valid(raw, source.type)
             negative = V.is_negative(raw, source.type) if number[0] == 0 or sk == NUM else number[0] < 0
             if kind == NUM and source.type.symbols == t.symbols and source.type.usage == t.usage == "DISPLAY" and size == source.size \
                     and source.type.sign_leading == t.sign_leading and source.type.sign_separate == t.sign_separate \
                     and source.type.signed == t.signed:
+                if broken:
+                    self.warn("data", f"{source.item.label() if source.item else 'a field'} is moved as a number but may hold none")
                 return raw
+            self.undefined |= broken
             return V.write_number(number, size, t, negative=negative)  # type: ignore[return-value]
         if st is Str:
             data = source.value.encode("latin-1")

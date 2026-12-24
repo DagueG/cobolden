@@ -17,6 +17,9 @@ Records are the bytes of the COBOL record, in ASCII. A packed field is a packed 
 **Output files** are read back from the same folder in the same formats and compared field by
 field. Indexed and relative files must be in key order.
 
+A zero with a minus sign (`X'...0D'` in a packed field) differs from a plain zero. COBOL really
+writes both, and the comparison says so. Decide whether it matters to whoever reads the file.
+
 **The rest**
 
 - `ACCEPT` lines come on standard input. What `DISPLAY` prints is compared with standard output;
