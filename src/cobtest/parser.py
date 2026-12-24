@@ -47,6 +47,18 @@ RESERVED = VERBS | frozenset(
     "USING VARYING WHEN WITH EXTEND REEL UNIT RETURNING ANY SEQUENCE".split()
 )
 
+# Second word of two-word CICS commands.
+CICS_SECOND = {
+    "SEND": ("MAP", "TEXT", "CONTROL", "PAGE"), "RECEIVE": ("MAP",), "HANDLE": ("ABEND", "CONDITION", "AID"),
+    "IGNORE": ("CONDITION",), "WRITEQ": ("TS", "TD"), "READQ": ("TS", "TD"), "DELETEQ": ("TS", "TD"), "INQUIRE": ("PROGRAM",),
+}
+RESPONSES = {
+    "NORMAL": 0, "ERROR": 1, "RDATT": 2, "EOF": 4, "EODS": 5, "NOTFND": 13, "DUPREC": 14, "DUPKEY": 15, "INVREQ": 16, "IOERR": 17,
+    "NOSPACE": 18, "NOTOPEN": 19, "ENDFILE": 20, "ILLOGIC": 21, "LENGERR": 22, "QZERO": 23, "ITEMERR": 26, "PGMIDERR": 27,
+    "TRANSIDERR": 28, "ENDDATA": 29, "MAPFAIL": 36, "QIDERR": 44, "QBUSY": 25, "SYSIDERR": 53, "ENQBUSY": 55, "NOTAUTH": 70,
+    "DISABLED": 84,
+}
+
 RELATIONAL_WORDS = frozenset(("EQUAL", "EQUALS", "GREATER", "LESS", "UNEQUAL", "EXCEEDS"))
 RELATIONAL_OPS = frozenset(("=", "<", ">", "<=", ">=", "<>"))
 NEGATED = {"=": "<>", "<>": "=", "<": ">=", ">=": "<", ">": "<=", "<=": ">"}
@@ -943,6 +955,13 @@ class Parser:
             self.next()
             self.accept("OF")
             return LengthOf(self.primary())
+        if self.at("DFHRESP") and self.peek().text == "(":
+            self.i += 2
+            name = self.name()
+            self.expect_op(")")
+            if name not in RESPONSES:
+                raise self.unsupported(f"DFHRESP({name}) is not known")
+            return Num(Decimal(RESPONSES[name]), 4, 0, str(RESPONSES[name]))
         if self.at("ADDRESS") and self.peek().text == "OF":
             self.i += 2
             return AddressOf(self.reference())
@@ -1531,7 +1550,66 @@ class Parser:
 
     def s_exec(self, a: dict[str, Any]) -> None:
         a["kind"] = self.next().text
+        start = self.i
         a["tokens"] = self.exec_body()
+        end = self.i
+        a["number"] = next(self.ids)
+        if a["kind"] == "CICS":
+            self.i = start
+            self._cics(a)
+            self.i = end
+        elif a["kind"] == "SQL":
+            self.i = start
+            self._sql(a)
+            self.i = end
+
+    def _cics(self, a: dict[str, Any]) -> None:
+        """``COMMAND option(value) option`` with COBOL values."""
+        words: list[str] = []
+        options: dict[str, Any] = {}
+        while not self.at("END-EXEC"):
+            name = self.name()
+            value = None
+            if self.at_op("("):
+                self.next()
+                if name == "LABEL" or words[:2] == ["HANDLE", "CONDITION"] or words[:2] == ["HANDLE", "AID"]:
+                    value = self.procedure()
+                else:
+                    value = self.expression()
+                self.expect_op(")")
+            if not options and value is None and len(words) < 2 and (not words or name in CICS_SECOND.get(words[0], ())):
+                words.append(name)
+                continue
+            if not options and words and len(words) < 2 and name in CICS_SECOND.get(words[0], ()):
+                words.append(name)
+            options[name] = value
+        a["command"], a["options"] = " ".join(words), options
+
+    def _sql(self, a: dict[str, Any]) -> None:
+        """Only the shape of a statement matters: what goes in, what comes
+        out. ``:NAME`` is a host variable, after INTO it receives."""
+        words: list[str] = []
+        inputs: list[Ref] = []
+        outputs: list[Ref] = []
+        into = False
+        while not self.at("END-EXEC"):
+            t = self.next()
+            if t.kind == OP and t.text == ":" and self.t.kind == WORD:
+                line = self.t.line
+                names = [self.next().text]
+                while self.at_op(".") and self.peek().kind == WORD:
+                    self.next()
+                    names.append(self.next().text)
+                (outputs if into else inputs).append(Ref(names[-1], tuple(reversed(names[:-1])), line=line, file=t.file))
+                continue
+            if t.kind == WORD:
+                words.append(t.text)
+                if t.text == "INTO" and words[0] != "INSERT":
+                    into = True
+                elif t.text in ("FROM", "WHERE", "USING"):
+                    into = False
+        a["command"] = " ".join(words[:2]) if words[0] in ("OPEN", "CLOSE", "FETCH", "DECLARE") else words[0]
+        a["inputs"], a["outputs"] = inputs, outputs
 
     def exec_body(self) -> list[Token]:
         out = []
@@ -1960,5 +2038,12 @@ def _float_literal(text: str) -> bool:
     return bool(e) and head.replace(".", "", 1).isdigit() and (not tail or tail.isdigit())
 
 
+def read_tokens(path: Path | str, copy_dirs: list[Path] = (), fmt: str = "auto") -> list[Token]:
+    """Tokens of a program, with the CICS interface added when it is used."""
+    from .online import add_interface
+
+    return add_interface(Preprocessor(list(copy_dirs), fmt).file(path))
+
+
 def parse_file(path: Path | str, copy_dirs: list[Path] = (), fmt: str = "auto") -> list[Program]:
-    return Parser(Preprocessor(list(copy_dirs), fmt).file(path)).source()
+    return Parser(read_tokens(path, copy_dirs, fmt)).source()

@@ -25,6 +25,10 @@ _COMMENT_ENTRIES = ("AUTHOR", "INSTALLATION", "DATE-WRITTEN", "DATE-COMPILED", "
 _COPY_SUFFIXES = ("", ".cpy", ".CPY", ".cbl", ".CBL", ".cob", ".COB")
 
 
+# Members IBM ships with CICS and DB2, for programs that need them.
+IBM_MEMBERS = Path(__file__).parent / "ibm"
+
+
 class SourceError(Exception):
     def __init__(self, message: str, file: str = "", line: int = 0):
         super().__init__(f"{file}:{line}: {message}" if file else message)
@@ -329,7 +333,7 @@ class Preprocessor:
     # -- COPY --------------------------------------------------------------
 
     def _find(self, name: str, library: str) -> Path | None:
-        for base in self.copy_dirs:
+        for base in (*self.copy_dirs, IBM_MEMBERS):
             for folder in ([base / library, base / library.lower(), base] if library else [base]):
                 for stem in dict.fromkeys((name, name.upper(), name.lower())):
                     for suffix in _COPY_SUFFIXES:
@@ -343,6 +347,13 @@ class Preprocessor:
         i, n = 0, len(tokens)
         while i < n:
             t = tokens[i]
+            if t.kind == WORD and t.text == "EXEC" and [x.text for x in tokens[i + 1 : i + 3]] == ["SQL", "INCLUDE"]:
+                name = tokens[i + 3].text
+                i += 5
+                if i < n and tokens[i].kind == DOT:
+                    i += 1
+                out.extend(self._member(name, "", t, [], stack))
+                continue
             if t.kind != WORD or t.text != "COPY" or not _starts_copy(tokens, i):
                 out.append(t)
                 i += 1
@@ -363,18 +374,21 @@ class Preprocessor:
             if i >= n or tokens[i].kind != DOT:
                 raise SourceError("COPY is not ended by a period", t.file, t.line)
             i += 1
-            path = self._find(name, library)
-            if path is None:
-                self.missing.append(name)
-                raise SourceError(f"copybook {name} not found", t.file, t.line)
-            if path in stack:
-                raise SourceError(f"copybook {name} copies itself", t.file, t.line)
-            self.used.append(path)
-            raw = path.read_text(encoding="latin-1")
-            inner = lex(strip_format(raw, str(path), self.fmt if self.fmt != "auto" else "auto", self.debugging))
-            inner = self._copy(inner, (*stack, path))
-            out.extend(apply_rules(inner, rules) if rules else inner)
+            out.extend(self._member(name, library, t, rules, stack))
         return out
+
+    def _member(self, name: str, library: str, t: Token, rules: list["Rule"], stack: tuple[Path, ...]) -> list[Token]:
+        path = self._find(name, library)
+        if path is None:
+            self.missing.append(name)
+            raise SourceError(f"copybook {name} not found", t.file, t.line)
+        if path in stack:
+            raise SourceError(f"copybook {name} copies itself", t.file, t.line)
+        self.used.append(path)
+        raw = path.read_text(encoding="latin-1")
+        inner = lex(strip_format(raw, str(path), "fixed" if path.parent == IBM_MEMBERS else self.fmt, self.debugging))
+        inner = self._copy(inner, (*stack, path))
+        return apply_rules(inner, rules) if rules else inner
 
     # -- REPLACE -----------------------------------------------------------
 
