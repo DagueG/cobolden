@@ -9,9 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from cobolden.cli import _split
+from cobolden.cli import _split, main
+from cobolden.cobj import Translated
 from cobolden.mcp_server import handle
-from cobolden.migration import verify
+from cobolden.migration import reading, verify
 from cobolden.report import describe_case, write_report
 from cobolden.runner import NotRun
 from cobolden.suite import Project, check, gaps, generate, load, save
@@ -262,3 +263,67 @@ def test_agent_is_told_what_is_wrong_before_any_work(tmp_path):
     assert "no tool nothing" in answer("nothing", {})[1]
     failed, text = answer("verify_translation", {"suite": str(LOAN / "LATEFEE.tests.json"), "command": f"python3 {LOAN / 'late_fee.py'}"})
     assert not failed and text.startswith("23 of 23") or "tests give the recorded result" in text
+
+
+def test_numbers_read_the_same_in_every_form():
+    assert reading(b"TOTAL 01234-") == reading(b"TOTAL -012.34") == reading(b"TOTAL -0000001234") != reading(b"TOTAL 012.34")
+    assert reading(b"ID A1 0") == reading(b"ID A1 000")
+
+
+def test_command_or_cobj(capsys):
+    suite = str(LOAN / "LATEFEE.tests.json")
+    assert main(["verify", suite]) == 2
+    assert main(["verify", suite, "--cobj", str(LOAN / "LATEFEE.cbl"), "java", "X"]) == 2
+    assert capsys.readouterr().err.count("--cobj") == 2
+
+
+JAVA = pytest.mark.skipif(shutil.which("cobj") is None, reason="needs opensource COBOL 4J")
+
+
+@JAVA
+def test_the_java_of_opensource_cobol_4j(tmp_path):
+    """Indexed files go there and back, the clock is the one of the tests."""
+    source = LOAN / "LATEFEE.cbl"
+    suite = load(LOAN / "LATEFEE.tests.json")
+    java = Translated(Project(source, [], []).load(), suite, tmp_path)
+    failures, _, ran = verify(suite, [], tmp_path, 60, java)
+    assert ran == 24
+    assert {f.case for f in failures} <= {"case-006"}  # ON SIZE ERROR is not seen by releases before their #947
+    changed = tmp_path / "LATEFEE.cbl"
+    changed.write_text(source.read_text().replace("ADD 1.50", "ADD 1.05"))
+    java = Translated(Project(changed, [], []).load(), suite, tmp_path / "changed")
+    assert len(verify(suite, [], tmp_path / "changed", 60, java)[0]) > 1
+
+
+@JAVA
+def test_java_parameters_dates_and_subprograms(tmp_path):
+    (tmp_path / "PARM.cbl").write_text("""       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PARM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN TO OUTFILE ORGANIZATION INDEXED
+               ACCESS SEQUENTIAL RECORD KEY OUT-KEY.
+       DATA DIVISION.
+       FILE SECTION.
+       FD OUT-FILE.
+       01 OUT-REC.
+          05 OUT-KEY PIC X(8).
+          05 OUT-TIME PIC X(8).
+       LINKAGE SECTION.
+       01 P-CODE PIC X(3).
+       PROCEDURE DIVISION USING P-CODE.
+           OPEN OUTPUT OUT-FILE.
+           ACCEPT OUT-KEY FROM DATE YYYYMMDD.
+           ACCEPT OUT-TIME FROM TIME.
+           WRITE OUT-REC.
+           CLOSE OUT-FILE.
+           IF P-CODE = 'ABC' DISPLAY 'YES' ELSE DISPLAY 'NO'.
+           GOBACK.
+""")
+    project = Project(tmp_path / "PARM.cbl", [], []).load()
+    suite = generate(project, tmp_path / "w", seconds=5, strong=False)
+    save(suite, tmp_path / "s.json")
+    suite = load(tmp_path / "s.json")
+    failures, _, ran = verify(suite, [], tmp_path / "j", 60, Translated(project, suite, tmp_path / "j"))
+    assert ran >= 2 and failures == []

@@ -46,3 +46,21 @@ place to start.
 When every test passes, `verify` lists what the tests say nothing about: branches never taken, table
 entries never used, small mistakes in the COBOL program that no test would notice. The report that
 `generate` wrote shows them on the listing.
+
+## Java made by opensource COBOL 4J
+
+`cobolden verify SUITE --cobj PROGRAM.cbl -I copybooks` translates the program itself, so there is no
+command to write. `cobj` must be on the `PATH`. If its `libcobj.jar` is not in `lib/opensourcecobol4j`
+next to it, add the file to `CLASSPATH`. `-L` gives the folder of the programs it calls.
+
+- The translation uses `-std=ibm`, or the default settings for a suite made with `--dialect gnu`.
+- Indexed and relative files have a format of their own there. They are filled before each test and
+  read back after it by small COBOL programs, translated in the same way.
+- The clock stands at the date and time of the test (on Linux).
+- Parameters come from a small calling program. What the program leaves in them is not compared.
+- A subprogram without source does nothing. `CEE3ABD` and `ILBOABN0`, which make a program abend, end it
+  with `STOP RUN` and code 16.
+- `DISPLAY` writes signed and packed numbers differently from one compiler to another: `01234-`,
+  `-012.34`. Lines that only differ in that way count as the same.
+
+`bench/cobj/run.py` does this for the batch programs of CardDemo.

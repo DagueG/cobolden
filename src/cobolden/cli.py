@@ -81,7 +81,14 @@ def _verify(a: argparse.Namespace, work: Path) -> int:
     from .migration import verify
 
     suite = load(Path(a.tests))
-    failures, skipped, ran = verify(suite, a.command, work, a.timeout)
+    if bool(a.command) == bool(a.cobj):
+        raise ValueError("give the command that runs the translation, or the COBOL program with --cobj")
+    java = None
+    if a.cobj:
+        from .cobj import Translated
+
+        java = Translated(Project(Path(a.cobj), _folders(a.copy), _folders(a.library), suite.get("dialect", "ibm"), a.format).load(), suite, work)
+    failures, skipped, ran = verify(suite, a.command, work, a.timeout, java)
     for f in failures[: a.show]:
         print(f"{f.case} differs ({made_for(f.reason)})")
         for text in f.differences:
@@ -184,7 +191,7 @@ def _split(argv: list[str]) -> list[str]:
         return argv
     k, seen = 1, False
     while k < len(argv):
-        if argv[k] in ("--timeout", "--show"):
+        if argv[k] in ("--timeout", "--show", "--cobj", "-I", "--copy", "-L", "--library", "--format"):
             k += 2
         elif argv[k].startswith("-"):
             k += 1
@@ -212,7 +219,11 @@ def main(argv: list[str] | None = None) -> int:
     c.set_defaults(run=_check)
     v = sub.add_parser("verify", help="run a translation, in any language, on the suite of the original")
     v.add_argument("tests")
-    v.add_argument("command", nargs="+", help="command that runs the translation, with its own options")
+    v.add_argument("command", nargs="*", help="command that runs the translation, with its own options")
+    v.add_argument("--cobj", metavar="PROGRAM", help="translate this COBOL program to Java with opensource COBOL 4J, and check the result")
+    v.add_argument("-I", "--copy", action="append", default=[], metavar="DIR", help="copybook folder, for --cobj")
+    v.add_argument("-L", "--library", action="append", default=[], metavar="DIR", help="folder of the programs it calls, for --cobj")
+    v.add_argument("--format", choices=("auto", "fixed", "free"), default="auto", help="of the source, for --cobj")
     v.add_argument("--timeout", type=float, default=20)
     v.add_argument("--show", type=int, default=5, metavar="N", help="failures to detail (default: 5)")
     v.set_defaults(run=_verify)
@@ -243,7 +254,7 @@ def main(argv: list[str] | None = None) -> int:
     except NotRun as x:
         print(f"cobolden: {x}", file=sys.stderr)
     except BuildError as x:
-        print(f"cobolden: GnuCOBOL rejects the program\n{x}", file=sys.stderr)
+        print(f"cobolden: {'opensource COBOL 4J' if type(x).__name__ == 'Rejected' else 'GnuCOBOL'} rejects the program\n{x}", file=sys.stderr)
     except Fault as x:
         print(f"cobolden: {x}", file=sys.stderr)
     except (OSError, ValueError) as x:

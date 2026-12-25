@@ -596,7 +596,7 @@ def _count(records: list[bytes]) -> str:
 
 def error_line(error: str) -> str:
     """The line of an error output that says what happened, not where."""
-    lines = error.strip().splitlines()
+    lines = [x for x in error.strip().splitlines() if not x.startswith("Picked up ")]  # java talking about its options
     return next((x for x in lines if re.match(r"\s*(Exception in thread|Caused by:|[\w.$]+(Error|Exception)\b)", x)), lines[-1] if lines else "").strip()[:200]
 
 

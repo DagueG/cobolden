@@ -86,6 +86,73 @@ def _run(command: list[str], cwd: Path, **options: Any) -> subprocess.CompletedP
     return subprocess.run(command, cwd=cwd, capture_output=True, check=False, **options)
 
 
+def loader(f: FileInput, names: tuple[str, str]) -> list[str]:
+    """COBOL programs that fill and empty an indexed or relative file."""
+    texts = []
+    select, records = [], [f"       01 R.\n           05 R-DATA PIC X({f.high})."]
+    if f.organization == "INDEXED":
+        for k, (offset, size) in enumerate(f.keys):
+            skip = f"           05 FILLER PIC X({offset}).\n" if offset else ""
+            records.append(f"       01 R{k}.\n{skip}           05 KEY{k} PIC X({size}).")
+            if k == 0:
+                select.append("           RECORD KEY IS KEY0")
+            else:
+                select.append(f"           ALTERNATE RECORD KEY IS KEY{k}" + (" WITH DUPLICATES" if f.duplicates[k] else ""))
+        organization = "INDEXED"
+    else:
+        organization = "RELATIVE"
+    for name, dump in zip(names, (False, True)):
+        text = f"""       IDENTIFICATION DIVISION.
+       PROGRAM-ID. {name}.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F ASSIGN TO WS-F ORGANIZATION IS {organization}
+           ACCESS MODE IS SEQUENTIAL
+{chr(10).join(select)}
+           FILE STATUS IS WS-S.
+           SELECT G ASSIGN TO WS-G ORGANIZATION IS SEQUENTIAL
+           FILE STATUS IS WS-T.
+       DATA DIVISION.
+       FILE SECTION.
+       FD F.
+{chr(10).join(records)}
+       FD G.
+       01 G-R PIC X({f.high}).
+       WORKING-STORAGE SECTION.
+       01 WS-F PIC X(200).
+       01 WS-G PIC X(200).
+       01 WS-S PIC XX.
+       01 WS-T PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           ACCEPT WS-F FROM ENVIRONMENT "INDEXED_FILE".
+           ACCEPT WS-G FROM ENVIRONMENT "PLAIN_FILE".
+"""
+        if dump:
+            text += """           OPEN INPUT F.
+           IF WS-S NOT = "00" MOVE 1 TO RETURN-CODE STOP RUN.
+           OPEN OUTPUT G.
+       NEXT-P.
+           READ F NEXT RECORD AT END GO TO LAST-P.
+           WRITE G-R FROM R.
+           GO TO NEXT-P.
+"""
+        else:
+            text += """           OPEN OUTPUT F.
+           OPEN INPUT G.
+       NEXT-P.
+           READ G AT END GO TO LAST-P.
+           WRITE R FROM G-R.
+           IF WS-S NOT = "00" AND NOT = "02"
+              DISPLAY "LOAD " WS-S MOVE 1 TO RETURN-CODE STOP RUN.
+           GO TO NEXT-P.
+"""
+        text += "       LAST-P.\n           CLOSE F G.\n           STOP RUN.\n"
+        texts.append(text)
+    return texts
+
+
 class Runner:
     def __init__(self, sources: list[Path], programs: list[Program], work: Path, copy_dirs: list[Path] = (), dialect: Dialect = IBM,
                  shapes: dict[str, Any] | None = None, stubs: set[str] = frozenset(), fmt: str = "fixed",
@@ -213,72 +280,12 @@ class Runner:
         return [p.name for p in self.programs if Path(p.file).resolve() == source.resolve()]
 
     def _loader(self, f: FileInput) -> tuple[str, str]:
-        """COBOL programs that fill and empty an indexed or relative file."""
         key = (f.organization, f.high, f.keys, f.duplicates)
         if key in self.loaders:
             return self.loaders[key]
         n = len(self.loaders) + 1
         names = f"LOAD{n:03}", f"DUMP{n:03}"
-        select, records = [], [f"       01 R.\n           05 R-DATA PIC X({f.high})."]
-        if f.organization == "INDEXED":
-            for k, (offset, size) in enumerate(f.keys):
-                skip = f"           05 FILLER PIC X({offset}).\n" if offset else ""
-                records.append(f"       01 R{k}.\n{skip}           05 KEY{k} PIC X({size}).")
-                if k == 0:
-                    select.append("           RECORD KEY IS KEY0")
-                else:
-                    select.append(f"           ALTERNATE RECORD KEY IS KEY{k}" + (" WITH DUPLICATES" if f.duplicates[k] else ""))
-            organization = "INDEXED"
-        else:
-            organization = "RELATIVE"
-        for name, dump in zip(names, (False, True)):
-            text = f"""       IDENTIFICATION DIVISION.
-       PROGRAM-ID. {name}.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT F ASSIGN TO WS-F ORGANIZATION IS {organization}
-           ACCESS MODE IS SEQUENTIAL
-{chr(10).join(select)}
-           FILE STATUS IS WS-S.
-           SELECT G ASSIGN TO WS-G ORGANIZATION IS SEQUENTIAL
-           FILE STATUS IS WS-T.
-       DATA DIVISION.
-       FILE SECTION.
-       FD F.
-{chr(10).join(records)}
-       FD G.
-       01 G-R PIC X({f.high}).
-       WORKING-STORAGE SECTION.
-       01 WS-F PIC X(200).
-       01 WS-G PIC X(200).
-       01 WS-S PIC XX.
-       01 WS-T PIC XX.
-       PROCEDURE DIVISION.
-       MAIN-P.
-           ACCEPT WS-F FROM ENVIRONMENT "INDEXED_FILE".
-           ACCEPT WS-G FROM ENVIRONMENT "PLAIN_FILE".
-"""
-            if dump:
-                text += """           OPEN INPUT F.
-           IF WS-S NOT = "00" MOVE 1 TO RETURN-CODE STOP RUN.
-           OPEN OUTPUT G.
-       NEXT-P.
-           READ F NEXT RECORD AT END GO TO LAST-P.
-           WRITE G-R FROM R.
-           GO TO NEXT-P.
-"""
-            else:
-                text += """           OPEN OUTPUT F.
-           OPEN INPUT G.
-       NEXT-P.
-           READ G AT END GO TO LAST-P.
-           WRITE R FROM G-R.
-           IF WS-S NOT = "00" AND NOT = "02"
-              DISPLAY "LOAD " WS-S MOVE 1 TO RETURN-CODE STOP RUN.
-           GO TO NEXT-P.
-"""
-            text += "       LAST-P.\n           CLOSE F G.\n           STOP RUN.\n"
+        for name, text in zip(names, loader(f, names)):
             (self.bin / f"{name}.cob").write_text(text)
             done = _run(["cobc", "-x", "-std=default", "-frelax-syntax-checks", "-o", name, f"{name}.cob"], self.bin)
             if done.returncode:

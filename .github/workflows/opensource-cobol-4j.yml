@@ -1,0 +1,32 @@
+name: opensource COBOL 4J
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  java:
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: v2.1.0-hotfix1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y gnucobol3 default-jdk bison flex gettext texinfo libgmp-dev autoconf
+      - uses: actions/cache@v4
+        id: cobj
+        with:
+          path: ~/4j
+          key: cobj-${{ env.VERSION }}
+      - if: steps.cobj.outputs.cache-hit != 'true'
+        run: |
+          curl -sL https://github.com/opensourcecobol/opensourcecobol4j/archive/refs/tags/$VERSION.tar.gz | tar xz -C /tmp
+          cd /tmp/opensourcecobol4j-${VERSION#v}
+          ./configure --prefix="$HOME/4j"
+          make
+          make install
+      - run: echo "$HOME/4j/bin" >> "$GITHUB_PATH"
+      - run: pip install -e ".[dev]"
+      - run: cobolden verify examples/loan/LATEFEE.tests.json --cobj examples/loan/LATEFEE.cbl || true
+      - run: pytest -q -k java
