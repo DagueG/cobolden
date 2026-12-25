@@ -219,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
     c.set_defaults(run=_check)
     v = sub.add_parser("verify", help="run a translation, in any language, on the suite of the original")
     v.add_argument("tests")
-    v.add_argument("command", nargs="*", help="command that runs the translation, with its own options")
+    v.add_argument("command", nargs="*", metavar="COMMAND", help="what runs the translation, with its own options")
     v.add_argument("--cobj", metavar="PROGRAM", help="translate this COBOL program to Java with opensource COBOL 4J, and check the result")
     v.add_argument("-I", "--copy", action="append", default=[], metavar="DIR", help="copybook folder, for --cobj")
     v.add_argument("-L", "--library", action="append", default=[], metavar="DIR", help="folder of the programs it calls, for --cobj")
@@ -239,7 +239,12 @@ def main(argv: list[str] | None = None) -> int:
     d.set_defaults(run=_diff)
     s = sub.add_parser("mcp", help="serve these commands to an AI agent (Model Context Protocol)")
     s.set_defaults(run=lambda a, work: __import__("cobolden.mcp_server", fromlist=["serve"]).serve())
-    a = p.parse_args(_split(list(sys.argv[1:] if argv is None else argv)))
+    given = _split(list(sys.argv[1:] if argv is None else argv))
+    command = []
+    if given[:1] == ["verify"] and "--" in given:  # argparse of Python 3.11 loses it after an option
+        given, command = given[: given.index("--")], given[given.index("--") + 1 :]
+    a = p.parse_args(given)
+    a.command = command
     missing = [x for x in ("cobc", "gcc") if a.action in ("generate", "check", "diff") and shutil.which(x) is None]
     if missing:
         print(f"cobolden: {' and '.join(missing)} not found; install GnuCOBOL 3 and a C compiler", file=sys.stderr)
