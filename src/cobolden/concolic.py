@@ -21,11 +21,15 @@ from typing import Any
 from . import terms as z3
 from . import values as V
 from .ast import And, Fig, IsClass, Not, Num, Or, Rel, Stmt, Str
+from .functions import is_number
 from .layout import AEDIT, ALNUM, ALPHA, FLOAT, GROUP, NEDIT, NUM, TEXT, Type
 from .machine import Block, Field, Machine
 
 INT = z3.IntVal
 MAX_ORDER = 40  # bytes compared symbolically by < and >
+
+
+LENGTHS = 6  # digits typed for NUMVAL, at most
 
 
 class Sym(tuple):
@@ -263,6 +267,19 @@ class Layer:
         """Input bytes that can only be one of a few codes."""
         cells = self.input_cells(source, data)
         self.definitions.append(z3.Or([z3.And([cells[k] == code[k] for k in cells]) for code in allowed]))
+        return cells
+
+    def coded(self, number: V.Number, data: bytes, codes: dict[int, bytes]) -> dict[int, Any] | None:
+        """Bytes that say the same thing as a number."""
+        if type(number) is not Sym:
+            return None
+        cells: dict[int, Any] = {}
+        for k, byte in enumerate(data):
+            others = [(code, text[k]) for code, text in codes.items() if text[k] != byte]
+            if others:
+                cells[k] = INT(byte)
+                for code, other in others:
+                    cells[k] = z3.If(number.num == code, INT(other), cells[k])
         return cells
 
     def typed(self, cells: dict[int, Any]) -> None:
@@ -876,6 +893,23 @@ class Layer:
                     self.decide(z3.And([d if 48 <= c <= 57 else v == c for d, v, c in zip(digit, values, raw)]),
                                 ("number", _operand(f)), True)
         elif name in ("NUMVAL", "NUMVAL-C") and isinstance(result, tuple):
+            text = raw.rstrip(b" ")
+            if name == "NUMVAL" and len(raw) <= 60 and (text.isdigit() and len(text) <= LENGTHS or not is_number(raw)):
+                values = [self.byte_formula(cells[k]) if k in cells else c for k, c in enumerate(raw)]
+                if all(v is not None for v in values):
+                    # Digits then spaces: any number of them, up to a limit.
+                    digit = [z3.And(v >= 48, v <= 57) if not isinstance(v, int) else 48 <= v <= 57 for v in values]
+                    blank = [v == 32 for v in values]
+                    sizes = range(1, min(LENGTHS, len(values)) + 1)
+                    self.decide(z3.Or([z3.And([*digit[:k], *blank[k:]]) for k in sizes]), ("number", _operand(f)), text.isdigit())
+                    if not text.isdigit():
+                        return result
+                    total = INT(0)
+                    value = INT(0)
+                    for k in sizes:
+                        value = value * 10 + (values[k - 1] - 48)
+                        total = z3.If(digit[k - 1], value, total) if k == 1 else z3.If(z3.And(digit[:k]), value, total)
+                    return Sym(result, total)
             # The layout of the text is held fixed: a digit stays a digit.
             digits, places, seen = [], 0, False
             for k, c in enumerate(raw):
@@ -891,7 +925,7 @@ class Layer:
                     seen = seen or c == 46
                     if not isinstance(b, int):
                         self.decide(b == c, ("numval", k), True, "assume")
-            if digits:
+            if 0 < len(digits) <= 38:
                 total = z3.Sum([INT(0), *(d * V.pow10(len(digits) - 1 - k) for k, d in enumerate(digits))])
                 return Sym(result, -total if b"-" in raw else total, V.pow10(places))
         return result

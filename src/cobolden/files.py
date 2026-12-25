@@ -7,6 +7,7 @@ its expected result is the disk afterwards. ``export`` and ``load`` in
 
 from __future__ import annotations
 
+import re
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field
 from functools import cmp_to_key
@@ -23,15 +24,78 @@ class Dataset:
     records: list[Any] = field(default_factory=list)  # sequential: bytes; relative: (number, bytes); indexed: bytes
     keys: tuple[tuple[int, int], ...] = ()  # (offset, size), primary first
     duplicates: tuple[bool, ...] = ()
-    text: list[bytes] = field(default_factory=list)  # printed lines
+    text: list[bytes] = field(default_factory=list)  # printed lines, see ``lines``
     maximum: int = 0
     minimum: int = 0
     serial: dict[tuple[int, bytes], int] = field(default_factory=dict)  # order of duplicate alternate keys
     clock: int = 0
+    unfinished: bool = False  # the last printed line has no end yet
+    owed: bool = False  # CLOSE will end it
 
     def copy(self) -> Dataset:
         return Dataset(self.organization, list(self.records), self.keys, self.duplicates, list(self.text), self.maximum, self.minimum,
-                       dict(self.serial), self.clock)
+                       dict(self.serial), self.clock, self.unfinished, self.owed)
+
+    # A report is what the printer gets: lines, where a new page or a line
+    # printed over the one before counts as a line of its own.
+
+    def new_line(self) -> None:
+        if not self.unfinished:
+            self.text.append(b"")
+        self.unfinished = False
+
+    def advance(self, by: Any) -> None:
+        if by in ("PAGE", 0):
+            self.text.append(PAGE if by == "PAGE" else OVER)
+            self.unfinished = False
+        for _ in range(by if by != "PAGE" else 0):
+            self.new_line()
+
+    def print(self, data: bytes) -> None:
+        if self.unfinished:
+            self.text[-1] = bytes(self.text[-1]) + bytes(data)
+        else:
+            self.text.append(data)
+        self.unfinished = True
+
+    def finish(self) -> None:
+        if self.owed:
+            self.new_line()
+        self.owed = False
+
+
+PAGE, OVER = b"\f", b"\r"
+
+
+def lines(raw: bytes, organization: str = "", low: int = 0, high: int = 0) -> list[bytes]:
+    """The lines of a report, from the file. GnuCOBOL gives the records of a
+    SEQUENTIAL one their whole size, with their length first if it varies."""
+    parts, at = [], 0
+    if organization == "SEQUENTIAL":
+        while at < len(raw):
+            size = 1 if raw[at] in b"\n\f\r" else high if low == high else int.from_bytes(raw[at : at + 2], "big")
+            at += 4 if size != 1 and low != high else 0
+            parts.append(raw[at : at + max(size, 1)])
+            at += max(size, 1)
+    else:
+        parts = [x for x in re.split(rb"([\n\f\r])", raw) if x]
+    printed = Dataset("")
+    for x in parts:
+        if x == b"\n":
+            printed.new_line()
+        elif x in (PAGE, OVER):
+            printed.advance("PAGE" if x == PAGE else 0)
+        else:
+            printed.print(x)
+    return [x.rstrip(b" ") for x in printed.text]
+
+
+def settle(disk: Disk, reports: set[str]) -> None:
+    """At the end of a run, a report is its lines."""
+    for name, data in disk.files.items():
+        if name in reports and (data.text or not data.records):
+            data.finish()
+            data.records = [x.rstrip(b" ") for x in data.text]
 
 
 class Disk:
@@ -127,6 +191,8 @@ class Handle:
             largest = max(e.varying[1], largest) if e.varying[1] else largest
         elif e.record_size and e.record_size[0] != e.record_size[1]:
             smallest, largest = min(e.record_size[0], smallest), max(e.record_size[1], largest)
+        elif e.record_size and largest < e.record_size[1] and e.organization == "SEQUENTIAL":
+            largest = e.record_size[1]  # GnuCOBOL then takes the records for variable ones
         return smallest, largest
 
     def variable(self, m: Any) -> bool:
@@ -184,6 +250,9 @@ class Handle:
         self.moved = None
         if mode == "EXTEND":
             self.at = len(data.records)
+            if not data.text and data.records and organization in ("SEQUENTIAL", "LINE SEQUENTIAL"):
+                data.unfinished = organization == "SEQUENTIAL"
+                data.text = [b"".join(map(bytes, data.records))] if data.unfinished else list(data.records)
             if organization == "RELATIVE" and data.records:
                 self.last_key = data.records[-1][0]
             if organization == "INDEXED" and data.records:
@@ -198,11 +267,13 @@ class Handle:
             return "42"
         if option == "REEL":
             return "07"
-        self.mode = ""
+        self.shut(m)
         self.locked = option == "LOCK"
         return "00"
 
     def shut(self, m: Any) -> None:
+        if self.mode in ("OUTPUT", "EXTEND") and self.data is not None:
+            self.data.finish()
         self.mode = ""
 
     # -- keys --------------------------------------------------------------
@@ -424,7 +495,10 @@ class Handle:
             if advancing is not None or e.linage:
                 page = self._print(m, data, advancing)
             else:
-                self.data.text.append(data)  # type: ignore[union-attr]
+                self.data.print(data)  # type: ignore[union-attr]
+                if e.organization == "LINE SEQUENTIAL":
+                    self.data.new_line()  # type: ignore[union-attr]
+                    self.data.owed = False  # type: ignore[union-attr]
             records.append(data)
             return "00", page
         if e.organization == "RELATIVE":
@@ -477,11 +551,10 @@ class Handle:
 
     def _print(self, m: Any, data: bytes, advancing: Any) -> bool:
         """Printed output. Returns True at end of page."""
-        text = self.data.text  # type: ignore[union-attr]
         e = self.entry
         when, amount = advancing if advancing is not None else ("AFTER", None)
-        page_break = amount == "PAGE"
-        lines = 1 if amount in (None, "MNEMONIC") else 0 if page_break else m.integer(amount)
+        page_break = amount in ("PAGE", "MNEMONIC")
+        lines = 1 if amount is None else 0 if page_break else m.integer(amount)
         end = False
         if e.linage:
             size = m.integer(e.linage[0])
@@ -497,12 +570,14 @@ class Handle:
                 elif footing and now >= footing:
                     end = True
             m.store((now, 0), counter, False, False)
+        by = "PAGE" if page_break else lines
         if when == "AFTER":
-            text.extend([b"\f"] if page_break else [b""] * (lines - 1))
-            text.append(data)
+            self.data.advance(by)  # type: ignore[union-attr]
+            self.data.print(data)  # type: ignore[union-attr]
         else:
-            text.append(data)
-            text.extend([b"\f"] if page_break else [b""] * (lines - 1))
+            self.data.print(data)  # type: ignore[union-attr]
+            self.data.advance(by)  # type: ignore[union-attr]
+        self.data.owed = when == "AFTER"  # type: ignore[union-attr]
         return end
 
     @operation("REWRITE")

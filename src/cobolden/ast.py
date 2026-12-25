@@ -178,6 +178,7 @@ class FileEntry:
     is_global: bool = False
     same_area: int = 0
     code_set: str = ""
+    printed: bool = False  # a report: WRITE ... ADVANCING
 
 
 # -- procedure division ----------------------------------------------------

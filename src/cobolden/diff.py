@@ -12,7 +12,7 @@ import re
 import time
 from collections import defaultdict
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from fractions import Fraction
 from itertools import chain, zip_longest
 from pathlib import Path
@@ -21,13 +21,13 @@ from typing import Any
 from . import terms
 from . import values as V
 from .align import Change, Version, apply, changes, every_program, names_in, renamed, same_lines, touched, units
-from .ast import And, CondName, IsClass, IsSign, Not, Num, Or, Ref, Rel, Stmt
+from .ast import And, CondName, Fig, IsClass, IsSign, Not, Num, Or, ProcRef, Program, Ref, Rel, Stmt, Str
 from .cases import Case, Result
 from .cics import NAMED
 from .concolic import Inputs, Layer
 from .explorer import Explorer, _elementary, ways
-from .layout import GROUP, NUM, Type
-from .machine import Machine, all_statements, sub_blocks
+from .layout import GNU, GROUP, IBM, NUM, Type
+from .machine import Fault, Machine, NotModelled, all_statements, sub_blocks
 from .mutants import Bench
 from .runner import BuildError, NotRun, Outcome, compare
 from .suite import (
@@ -123,12 +123,14 @@ class Side:
             self.ex.aim_at(changed)
             self.ex.explore()
         self.bench = Bench(project.programs, self.ex.dialect, self.ex.hooks, self.ex.online)
+        self.bench.reports = self.ex.reports
         self.bench.prepare = self._watch
         self.bench.prints = True
         self.nodes = {id(x): (s, x) for s in self.ex.statements.values() if s.id in changed for c in conditions(s) for x in leaves(c)}
         self.seen: dict[Any, set[bool]] = defaultdict(set)  # condition -> values it took, over all the runs
         self.taken: set[tuple[int, Any]] = set()
         self.reached: set[int] = set()
+        self.dead = unreachable(project)
         self.rivals: set[int] | None = None
 
     def _watch(self, m: Machine) -> None:
@@ -234,6 +236,7 @@ class Pair:
         self.hits: list[Hit] = []
         self.looks: list[Look] = []
         self.dropped = 0
+        self.broken = False  # one version uses a name that only the other has
         self.refuted = 0  # differences on our machine that GnuCOBOL does not show
         self.longest = 0
         self.whole: Pair | None = None  # every change together, when this is one of several
@@ -257,6 +260,7 @@ class Pair:
         undefined |= self.new.bench.undefined and not endless
         if undefined or _impossible(a) or _impossible(b) or _outside(a):
             self.dropped += remember
+            self.broken |= _impossible(b)
             return None
         ways_b = self.new.bench.branches
         reached = bool(covered_a & self.old.changed or covered_b & self.new.changed)
@@ -618,7 +622,7 @@ class Pair:
         path = b.path or a.path
         if not targets or not path:
             return
-        both = replace(b, layer=_Both(a.layer, b.layer), defaults={**a.defaults, **b.defaults})
+        both = replace(b, layer=_Both(a.layer, b.layer), defaults=_longest(a.defaults, b.defaults, len))
         done = 0
         terms.patience(300)  # many of these have no answer, and are hard to refuse
         found: list[Case] = []
@@ -757,9 +761,14 @@ class _Both:
         self.shapes = {**a.shapes, **b.shapes}
         self.typed_names = a.typed_names | b.typed_names
         self.variables = Inputs()
-        self.variables.areas = {**a.variables.areas, **b.variables.areas}
+        self.variables.areas = _longest(a.variables.areas, b.variables.areas, lambda x: len(x[2]))
         self.variables.single = {**a.variables.single, **b.variables.single}
         self.script = terms.Script()
+
+
+def _longest(a: dict[Any, Any], b: dict[Any, Any], size: Callable[[Any], int]) -> dict[Any, Any]:
+    """Both together. A field that changed size keeps the larger one."""
+    return {**a, **{k: v if k not in a or size(v) >= size(a[k]) else a[k] for k, v in b.items()}}
 
 
 def _outputs(a: Result, b: Result) -> Iterator[tuple[Any, Any]]:
@@ -955,6 +964,7 @@ class Unit:
     open: list[str] = field(default_factory=list)  # what was never seen
     tried: int = 0  # inputs that ran the change
     dead: bool = False  # touches no statement
+    nowhere: bool = False  # only statements that nothing leads to
     undone: bool = False  # would change the result alone, but the other changes make up for it
 
 
@@ -986,28 +996,148 @@ class Diff:
         return "unsettled" if any(u.open for u in self.units) else "none"
 
 
-def after_the_end(project: Project) -> set[int]:
-    """Statements that follow a GOBACK or the like, which nothing reaches."""
+class Constants:
+    """Conditions on fields that no statement of the program can change, such
+    as a switch that is only set by its VALUE."""
+
+    def __init__(self, project: Project):
+        self.programs = {id(p): p for p in every_program(project.programs)}
+        self.machine = Machine(project.programs, IBM if project.dialect == "ibm" else GNU)
+        self.fixed: dict[int, bool] = {}  # item -> it keeps its first value
+        self.named: set[str] = set()  # every name used outside a condition
+        self.alone = len(self.programs) == 1 and not project.programs[0].sql
+        if not self.alone:
+            return
+        program = project.programs[0]
+        inst = self.machine.instance(program)
+        self.machine.inst = inst
+        self.machine._initialise(inst)
+        self.layout = inst.layout
+
+        def walk(x: Any) -> None:
+            if isinstance(x, Ref):
+                self.named.add(x.name)
+                walk(x.subs)
+            elif isinstance(x, (Rel, And, Or, Not, CondName, IsClass, IsSign, Stmt)):
+                return
+            elif isinstance(x, dict):
+                walk(list(x.values()))
+            elif isinstance(x, (list, tuple)):
+                for y in x:
+                    walk(y)
+            elif is_dataclass(x) and not isinstance(x, type):
+                walk([getattr(x, f.name) for f in fields(x) if f.name != "item"])
+
+        for q in program.paragraphs:
+            for sentence in q.sentences:
+                for s in all_statements(sentence.body):
+                    walk(s.a)
+
+    def _constant(self, item: Any) -> bool:
+        if item is None or item.record.file or item.record.storage.section != "WORKING-STORAGE" or len(item.record.storage.records) > 1:
+            return False
+        if {e.name for e in item.entry.children if e.level == 88} & self.named:
+            return False  # SET ... TO TRUE
+        while item is not None:
+            if item.name in self.named or item.entry.redefines or item.entry.external or item.entry.occurs or any(x.entry.redefines for x in item.children):
+                return False
+            item = item.parent
+        return True
+
+    def test(self, c: Any) -> bool | None:
+        """What it always gives, or None."""
+        if not self.alone:
+            return None
+        if isinstance(c, (And, Or)):
+            a, b = self.test(c.left), self.test(c.right)
+            strong = isinstance(c, Or)
+            return strong if strong in (a, b) else None if None in (a, b) else not strong
+        if isinstance(c, Not):
+            got = self.test(c.value)
+            return None if got is None else not got
+        refs = [c.ref] if isinstance(c, CondName) else [c.left, c.right] if isinstance(c, Rel) else []
+        if not refs or not all(isinstance(x, (Ref, Str, Num, Fig)) for x in refs):
+            return None
+        refs = [x for x in refs if isinstance(x, Ref)]
+        if any(x.subs or x.refmod for x in refs):
+            return None
+        try:
+            items = [self.machine.condition_entry(x)[1].item if isinstance(c, CondName) else self.layout.find(x) for x in refs]
+            return bool(self.machine.test(c)) if items and all(self._constant(x) for x in items) else None
+        except (Fault, NotModelled):
+            return None
+
+
+def unreachable(project: Project) -> set[int]:
+    """Statements that no path from the start of the program leads to, going
+    by its jumps alone. Where a jump is not known, everything is reachable."""
     out: set[int] = set()
+
+    constants = Constants(project)
 
     def ends(s: Stmt) -> bool:
         return s.verb in ("GOBACK", "GO") and s.a.get("depending") is None or s.verb == "STOP" or (
             s.verb == "EXEC" and s.a["kind"] == "CICS" and s.a["command"] in ("RETURN", "ABEND"))
 
-    def walk(body: list[Stmt], over: bool) -> bool:
+    def walk(body: list[Stmt], over: bool, alive: list[Stmt]) -> bool:
         for s in body:
             if over:
                 out.update(x.id for x in all_statements([s]))
+            else:
+                alive.append(s)
+            fixed = constants.test(s.a["cond"]) if s.verb == "IF" else None
             for inner in sub_blocks(s):
-                walk(inner, over)
+                never = fixed is not None and inner is s.a["else" if fixed else "then"]
+                walk(inner, over or never, alive)
             over = over or ends(s)
         return over
 
+    def refs(x: Any) -> list[ProcRef]:
+        if isinstance(x, ProcRef):
+            return [x]
+        if isinstance(x, dict):
+            x = list(x.values())
+        return [r for y in x for r in refs(y)] if isinstance(x, (list, tuple)) else []
+
     for p in every_program(project.programs):
+        alive: list[list[Stmt]] = []
+        passes = []  # does its end lead to the next paragraph?
         for q in p.paragraphs:
+            here: list[Stmt] = []
             over = False
             for sentence in q.sentences:
-                over = walk(sentence.body, over)
+                over = walk(sentence.body, over, here)
+            alive.append(here)
+            passes.append(not over)
+        if any(s.verb in ("ALTER", "ENTRY") for body in alive for s in body):
+            continue
+
+        def spans(ref: ProcRef, p: Program = p) -> list[tuple[int, int]]:
+            found = [(k, k) for k, q in enumerate(p.paragraphs) if q.name == ref.name and ref.section in ("", q.section)]
+            return found + [(x.first, x.last) for x in p.sections if x.name == ref.name]
+
+        flowing: set[int] = set()  # reached, and what follows it too
+        performed: set[int] = set()
+        pending = [(0, None), *((x.first, None) for x in p.sections if x.declarative)]
+        while pending:
+            at, last = pending.pop()  # last: where a PERFORM comes back, None for a jump
+            while at < len(alive) and (last is None or at <= last) and at not in flowing:
+                known = at in performed
+                (flowing if last is None else performed).add(at)
+                if not known:
+                    for s in alive[at]:
+                        if s.verb == "PERFORM" and s.a["target"] is not None:
+                            ends_at = spans(s.a["thru"]) if s.a["thru"] is not None else []
+                            for first, own in spans(s.a["target"]):
+                                pending.append((first, max([own, *(e for _, e in ends_at)])))
+                        else:
+                            pending += [(first, None) for r in refs(s.a) for first, _ in spans(r)]
+                if not passes[at]:
+                    break
+                at += 1
+        for k, q in enumerate(p.paragraphs):
+            if k not in flowing and k not in performed:
+                out.update(x.id for sentence in q.sentences for x in all_statements(sentence.body))
     return out
 
 
@@ -1016,21 +1146,21 @@ def ways_open(side: Side, other: Side) -> list[str]:
     elsewhere = {(s.line, wording(x)): other.seen.get(k, set()) for k, (s, x) in other.nodes.items()}
     texts = {text for _, text in elsewhere}
     main = side.project.source.resolve()
+    dead = side.dead
 
     def line(s: Stmt) -> str:
         return f"line {s.line}" + ("" if Path(s.file).resolve() == main or not Path(s.file).name else f" of {Path(s.file).name}")
 
     for k, (s, x) in side.nodes.items():
         text = wording(x)
-        if text in texts:
-            continue  # in both versions
+        if text in texts or s.id in dead:
+            continue  # in both versions, or nowhere
         got = side.seen.get(k, set())
         for value in (True, False):
             if value not in got:
                 out.append(f"{line(s)}: {text} was never {str(value).lower()}" if got else f"{line(s)}: {text} was never tested")
                 if not got:
                     break
-    dead = after_the_end(side.project)
     for s in side.ex.statements.values():
         if s.id in side.changed and s.id not in side.reached and s.verb not in ("EXIT", "CONTINUE", "ENTRY") and s.id not in dead:
             out.append(f"{line(s)}: {s.verb} was never run")
@@ -1096,13 +1226,17 @@ def diff(old: Project, new: Project, work: Path, seconds: float = 60, say: Say =
             unit.dead = True
             standing.append(pair)
             continue
+        if not pair.hits and pair.old.changed <= pair.old.dead and pair.new.changed <= pair.new.dead:
+            unit.nowhere = True
+            standing.append(pair)
+            continue
         until = time.time() + left / (len(pairs) - n)
         pair.hunt(until - time.time(), min(6.0, seconds / 10))
         if not pair.hits and until - time.time() > 2:
             pair.explore(until)
         left = max(seconds * 0.1, seconds * 0.85 - (time.time() - started))
         unit.tried = len(pair.looks)
-        if not unit.tried and pair is not whole:  # it cannot run without the others
+        if pair is not whole and not pair.hits and (not unit.tried or pair.broken):  # it cannot run without the others
             out.units.pop()
             continue
         say(f"change {n + 1}: {len(pair.hits)} of {len(pair.looks)} inputs that run it differ")
@@ -1119,6 +1253,11 @@ def diff(old: Project, new: Project, work: Path, seconds: float = 60, say: Say =
             unit.undone = pair.undone
             unit.open = [] if pair.undone else list(dict.fromkeys(ways_open(pair.new, pair.old) + ways_open(pair.old, pair.new)))
     if len(standing) < len(picked):
+        until = time.time() + max(left, seconds * 0.1) / 2
+        for case in sorted((x.case for _, p in pairs if p is not whole for x in p.looks if x.news), key=Case.weight):
+            whole.look(case)  # what was found for a part serves for the rest
+            if time.time() > until:
+                break
         whole.hunt(left, min(6.0, seconds / 10))
     if whole not in standing and whole.hits:
         together = [h for h in sorted(whole.hits, key=Hit.order)[:200] if not any(_differs(p, h.case) for p in standing)]
@@ -1243,7 +1382,7 @@ class Judge:
             outcomes.append(theirs)
             wrong += [f"GnuCOBOL does not give the same result as our machine: {x}" for x in compare(ours, theirs, case.files)]
         calls = results[0].execs
-        suite = {"layouts": layouts(self.pair.new.ex), "resized": resized(self.pair)}
+        suite = {"layouts": layouts(self.pair.new.ex), "resized": resized(self.pair), "files": {x: ["REPORT"] for x in self.pair.new.ex.reports}}
         a, b = outcomes
         texts = differences(a, b, suite, calls, self.pair.old.project, ("before", "after"))
         if len(results[0].execs) != len(results[1].execs) or [c.command for c in results[0].execs] != [c.command for c in results[1].execs]:
@@ -1287,7 +1426,7 @@ def ours(pair: Pair, case: Case) -> list[str]:
         r = side.ex.run(case)
         outcomes.append(Outcome(r.ending, r.code, r.stdout, {k: [bytes(x[1] if isinstance(x, tuple) else x) for x in d.records] for k, d in r.files.items()},
                                 [bytes(x) for x in r.args], seen=[b"".join(c.before) for c in r.execs]))
-    return differences(*outcomes, {"layouts": layouts(pair.new.ex), "resized": resized(pair)}, side.ex.run(case).execs, pair.old.project, ("before", "after"))
+    return differences(*outcomes, {"layouts": layouts(pair.new.ex), "resized": resized(pair), "files": {x: ["REPORT"] for x in pair.new.ex.reports}}, side.ex.run(case).execs, pair.old.project, ("before", "after"))
 
 
 def exec_changes(a: list[Any], b: list[Any], old: Project, new: Project) -> list[str]:
@@ -1512,8 +1651,9 @@ def given(pair: Pair, case: Case, deadline: float) -> list[Any]:
                 out.append([f"Parameter {item.name}", rows + amounts(_elementary(item, -item.offset), case.args[k], put_arg, rows)])
     for n, line in enumerate(case.stdin):
         out.append([f"Input line {n + 1}: {show(line.rstrip())}", []])
-    for (path, verb, n), status in sorted(case.faults.items()) if not ex.has_execs else ():
-        out.append([f"{verb} {n} of {path} answers {status}", []])
+    for (path, verb, n), status in sorted(case.faults.items()) if not ex.cics else ():
+        out.append([f"SQL {path.replace('-', ' ')} {n} answers {status}" if verb == "SQL" else f"SQL {path.replace('-', ' ')} {n} gives SQLERRD(3) = {status}" if verb == "SQLERRD" else
+                    f"{verb} {n} of {path} answers {status}", []])
     if ex.cics:
         from .report import describe
 

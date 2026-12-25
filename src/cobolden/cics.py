@@ -36,12 +36,14 @@ SURPRISES = {
 }
 SQL_CODES = {
     "SELECT": (100, -911, -811), "FETCH": (100, -911), "INSERT": (-803, -911), "UPDATE": (100, -911), "DELETE": (100, -532, -911),
-    "OPEN": (-911,), "CLOSE": (-501,),
+    "OPEN": (-911,), "CLOSE": (-501,), "CONNECT": (-30081,), "COMMIT": (-911,),
 }
+SQL_STATES = {0: b"00000", 100: b"02000", -803: b"23505", -811: b"21000", -532: b"23504", -911: b"40001", -501: b"24501", -30081: b"08001"}
 # Status codes of DL/I, on top of blanks.
 DLI_CODES = {"GU": ("GE", "AI"), "GN": ("GB", "GE", "AI"), "GNP": ("GE", "GB", "AI"), "ISRT": ("II", "AI"), "REPL": ("DA", "AI"),
              "DLET": ("DA", "AI"), "CHKP": ("AI",), "SCHD": ("TC", "TE"), "TERM": ("TG",)}
 ENDLESS = 60  # the same EXEC of a run
+ROWS = 2  # a cursor gives, to begin with
 MOST = 250_000  # bytes given to one run
 AIDS = {"ENTER": b"'", "CLEAR": b"_", "PA1": b"%", "PA2": b">", "PA3": b",", **{f"PF{n}": c.encode() for n, c in enumerate("123456789:#@ABCDEFGHI[.<", 1)}}
 NAMED = ("PROGRAM", "TRANSID", "MAP", "DATASET", "FILE", "QUEUE")
@@ -139,6 +141,7 @@ class Online:
         self.conditions: dict[str, Any] = {}
         self.aids: dict[str, Any] = {}
         self.ending = ""
+        self.rows: dict[str, int] = defaultdict(int)  # cursor -> rows given since it was opened
         self.received = 0  # bytes
 
     # -- one statement -----------------------------------------------------
@@ -527,12 +530,25 @@ class Online:
 
     def sql(self, s: Stmt, command: str) -> Any:
         m = self.m
+        verb = command.split()[0]
+        if verb == "OPEN":
+            for cursor in (command.split()[-1], "NEXT", "FROM", "PRIOR", "FIRST", "LAST"):
+                self.rows[cursor] = 0
+        elif verb == "FETCH":
+            cursor = command.split()[-1]
+            key = (command.replace(" ", "-"), "SQL", self.counts[command])
+            if self.rows[cursor] >= ROWS and key not in m.faults:  # the data has an end, unless the case says otherwise
+                m.faults[key] = m.case.faults[key] = "100"  # type: ignore[attr-defined]
+            self.rows[cursor] += 1
         code, number = self.answer(s, "SQL", 0, SQL_CODES.get(command.split()[0], ()))
         if code == 0:
             for k, ref in enumerate(s.a["outputs"]):
                 f = m.field(ref)
                 self.receive("SQL " + command, self.counts[command], k, f, sample(f))
         m.store(number, m.field(Ref("SQLCODE")), False, False)
+        if s.a.get("state"):
+            data = SQL_STATES.get(code, b"58004")
+            m.put(m.field(Ref("SQLSTATE")), data, m.symbolic.coded(number, data, SQL_STATES) if m.symbolic is not None else None)
         if s.a.get("details"):
             why = self.answer(s, "SQLERRD", 0, s.a["details"])[1] if code < 0 else (0, 0)
             m.store(why, m.field(Ref("SQLERRD", subs=(Num(Decimal(3), 1, 0, "3"),))), False, False)

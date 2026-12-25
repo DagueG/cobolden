@@ -14,8 +14,9 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from .files import lines as printed_lines
 from .runner import Outcome
-from .suite import Failure, case_from_json, error_line, outcome_from_json, record_differences, show
+from .suite import Failure, case_from_json, error_line, line_differences, outcome_from_json, record_differences, show
 
 NOW = "2026-12-24T10:30:15"
 
@@ -29,6 +30,8 @@ def flat(records: list[bytes], low: int, high: int, organization: str) -> bytes:
 
 
 def unflat(data: bytes, low: int, high: int, organization: str) -> list[bytes]:
+    if organization == "REPORT":
+        return printed_lines(data)
     if organization == "LINE SEQUENTIAL":
         return data.split(b"\n")[:-1]
     if low != high and organization == "SEQUENTIAL":
@@ -90,9 +93,9 @@ def _compare(expected: Outcome, done: subprocess.CompletedProcess[bytes], folder
     if expected.ending == "abend":
         if done.returncode == 0:
             out.append(f"ends normally, the original abends with code {expected.code}")
-    elif done.returncode != expected.code:
+    elif done.returncode != expected.code % 256:
         error = error_line(done.stderr.decode("utf-8", "replace"))
-        out.append(f"exit code {done.returncode}, expected {expected.code}" + (f" ({error})" if error else ""))
+        out.append(f"exit code {done.returncode}, expected {expected.code % 256}" + (f" ({error})" if error else ""))
     lines = [x.rstrip() for x in done.stdout.split(b"\n")]
     while lines and not lines[-1]:
         lines.pop()
@@ -111,5 +114,5 @@ def _compare(expected: Outcome, done: subprocess.CompletedProcess[bytes], folder
         got = unflat(path.read_bytes(), low, high, organization) if path.exists() else None
         if records is None and got is None or (records == [] and got is None):
             continue
-        out += record_differences(name, suite["layouts"].get(name, []), records, got)
+        out += line_differences(name, records, got) if organization == "REPORT" else record_differences(name, suite["layouts"].get(name, []), records, got)
     return out

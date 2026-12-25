@@ -1,4 +1,5 @@
 """Generation, replay and verification of a translation, end to end."""
+import contextlib
 import json
 import re
 import shutil
@@ -149,7 +150,23 @@ def test_nothing_is_touched_outside_the_work_folder(tmp_path, call):
     mark = folder / "mark"
     source = tmp_path / "TOUCHES.cbl"
     source.write_text(TOUCHES.format(file="out" if call else mark, command=f"touch {mark}", call=call))
-    with pytest.raises(NotRun):
+    try:
+        suite = generate(Project(source, [], []).load(), tmp_path / "w", seconds=5)
+    except NotRun:
+        assert "ROUTINE" in call  # only the run would tell what it calls
+    else:
+        assert suite["cases"] and "ROUTINE" not in call
+    assert not mark.exists()
+
+
+@pytest.mark.parametrize("how", ["MOVE '{}' TO CMD.", "STRING '/' '{1}' DELIMITED BY SIZE INTO CMD."])
+def test_a_file_named_while_it_runs(tmp_path, how):
+    folder = Path(tempfile.mkdtemp(prefix="c", dir="/tmp"))
+    mark = folder / "mark"
+    source = tmp_path / "TOUCHES.cbl"
+    text = TOUCHES.format(file="out", command="", call="").replace("ASSIGN TO\n           'out'", "ASSIGN TO CMD")
+    source.write_text(text.replace("           OPEN OUTPUT F.", f"           {how.format(mark, str(mark)[1:])}\n           OPEN OUTPUT F."))
+    with contextlib.suppress(NotRun):
         generate(Project(source, [], []).load(), tmp_path / "w", seconds=5)
     assert not mark.exists()
 

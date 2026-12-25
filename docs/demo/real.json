@@ -1,7 +1,7 @@
 {
  "when": "24 December 2026",
  "title": "What real commits changed",
- "text": "Of 538 changes that people made to COBOL programs in 15 public repositories, the tool could compare 449, from 13 of them, with 25 seconds for each. It found a difference in 200, 129 of them confirmed in GnuCOBOL. In 13 only names had changed, in 145 it found no difference, and 91 it could not settle. The others were refused: 74 for a statement it does not know or a record that changed size, and 15 because one version uses a name that is not defined. Nobody had written the right answers down, so this shows what it is like to use, not how often it is right.",
+ "text": "Of 538 changes that people made to COBOL programs in 15 public repositories, the tool could compare 438, from 13 of them, with 25 seconds for each. It found a difference in 251, 229 of them confirmed in GnuCOBOL. In 13 only names had changed, in 153 it found no difference, and 21 it could not settle. The others were refused: 74 for a statement it does not know or a record that changed size, and 26 because one version uses a name that is not defined. These same changes served to improve the tool: at first it found 200 differences, 129 of them confirmed, and could not settle 91. Nobody had written the right answers down, so this shows what it is like to use, not how often it is right.",
  "rows": [
   {
    "link": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo/commit/70e49cef8c54dc0157f8f3c93fe661fecc6ba738",

@@ -11,6 +11,7 @@ gives a file called `LOANS`). A file that does not exist in the test is not ther
 |---|---|
 | sequential, fixed length | records one after the other, without separator |
 | sequential, variable length | each record after its length on 2 bytes (big endian) and 2 zero bytes |
+| printed with `ADVANCING` | text: lines ended by a newline, a form feed before each new page |
 | line sequential | lines ended by a newline, trailing spaces removed |
 | indexed, relative | records one after the other, in key order |
 

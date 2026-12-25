@@ -172,9 +172,25 @@ class Project:
                       IBM if self.dialect == "ibm" else GNU, shapes, stubs | set(self.unknown), self.fmt, own)
 
 
+PROGRAM_NAME = re.compile(r"[A-Z0-9$#@_-]+")
+
+
 def called(programs: list[Program]) -> set[str]:
-    return {s.a["program"].value.strip().upper() for s in program_statements(programs)
-            if s.verb == "CALL" and isinstance(s.a["program"], Str)}
+    """Programs named in a CALL, or in a field that a CALL uses."""
+    statements = program_statements(programs)
+    calls = [s.a["program"] for s in statements if s.verb == "CALL"]
+    fields = {x.name for x in calls if isinstance(x, Ref)}
+    names = {x.value for x in calls if isinstance(x, Str)}
+    if fields:
+        names |= {s.a["value"].value for s in statements if s.verb == "MOVE" and isinstance(s.a["value"], Str)
+                  and any(isinstance(t, Ref) and t.name in fields for t in s.a["targets"])}
+        entries = [e for p in programs for e in p.data]
+        while entries:
+            e = entries.pop()
+            entries += e.children
+            if e.name in fields and isinstance(e.value, Str):
+                names.add(e.value.value)
+    return {x for name in names if PROGRAM_NAME.fullmatch(x := name.strip().upper())}
 
 
 # --------------------------------------------------------------------------
@@ -313,6 +329,7 @@ def generate(project: Project, work: Path, seconds: float = 60, strong: bool = T
     report = ex.explore()
     statements = list(ex.statements.values())
     bench = Bench(project.programs, ex.dialect, ex.hooks, ex.online)
+    bench.reports = ex.reports
     cases = [c for c, _ in report.kept]
     say(f"{len(cases)} cases cover {len(report.branches & report.all_branches)} of {len(report.all_branches)} branches")
 
@@ -391,7 +408,7 @@ def generate(project: Project, work: Path, seconds: float = 60, strong: bool = T
         "layouts": {**{name: [[o, s, n or "FILLER", picture(t)] for o, s, t, n in shape.fields] for name, shape in sorted(ex.shapes.items())},
                     **online_layouts(ex)},
         "aid": ex.aid, "areas": areas_shown(project, rows),
-        "files": {name: [shape.entry.organization, shape.low, shape.high] for name, shape in sorted(ex.shapes.items())},
+        "files": {name: ["REPORT" if shape.entry.printed else shape.entry.organization, shape.low, shape.high] for name, shape in sorted(ex.shapes.items())},
         "stubs": sorted(stubs), "cases": rows, "disagreements": disagreements,
     }
 
@@ -583,6 +600,12 @@ def error_line(error: str) -> str:
     return next((x for x in lines if re.match(r"\s*(Exception in thread|Caused by:|[\w.$]+(Error|Exception)\b)", x)), lines[-1] if lines else "").strip()[:200]
 
 
+def _said(error: str) -> str:
+    rows = error.strip().splitlines()
+    row = next((x for x in rows if "error" in x), rows[-1])
+    return re.sub(r"^.*?error: ", "", row).strip()[:160]
+
+
 def record_differences(name: str, layout: list[Any], expected: list[bytes] | None, got: list[bytes] | None, limit: int = 4,
                        words: tuple[str, str] = WORDS) -> list[str]:
     if expected == got:
@@ -628,6 +651,34 @@ def record_differences(name: str, layout: list[Any], expected: list[bytes] | Non
     return out
 
 
+def line_differences(name: str, expected: list[bytes] | None, got: list[bytes] | None, words: tuple[str, str] = WORDS, limit: int = 4) -> list[str]:
+    """The same for a report, which has lines and pages."""
+    if expected == got:
+        return []
+    if expected is None or got is None:
+        return record_differences(name, [], expected, got, words=words)
+
+    def told(line: bytes | None, start: int = 0) -> str:
+        if line is None:
+            return "no such line"
+        if line in (b"\f", b"\r"):
+            return "a new page" if line == b"\f" else "back to the start of the line"
+        return "a blank line" if not line.strip() else show(line[start : start + 60].rstrip())
+
+    out = []
+    if len(expected) != len(got):
+        out.append(f"{name}: {words[0]} {len(expected)} line{'s' * (len(expected) != 1)}, {words[1]} {len(got)}")
+    steps = SequenceMatcher(None, expected, got, False).get_opcodes() if len(expected) + len(got) < 2000 else [("replace", 0, len(expected), 0, len(got))]
+    for tag, i1, i2, j1, j2 in steps:
+        for k in range(max(i2 - i1, j2 - j1) if tag != "equal" else 0):
+            a, b = expected[i1 + k] if i1 + k < i2 else None, got[j1 + k] if j1 + k < j2 else None
+            if len(out) < limit and a != b:
+                same = next((n for n, (x, y) in enumerate(zip(a, b)) if x != y), 0) if a and b else 0
+                start = 0 if same < 40 else same - 20
+                out.append(f"{name} line {(i1 if a is not None else j1) + k + 1}: {words[0]} {told(a, start)}, {words[1]} {told(b, start)}")
+    return out
+
+
 def differences(expected: Outcome, got: Outcome, suite: dict[str, Any], calls: list[Call], project: Project | None = None,
                 words: tuple[str, str] = WORDS) -> list[str]:
     out = []
@@ -640,7 +691,7 @@ def differences(expected: Outcome, got: Outcome, suite: dict[str, Any], calls: l
             out.append((f"ends with {got.ending} {got.code}, expected {expected.ending} {expected.code}" if words == WORDS else
                         f"return code: before {expected.code}, after {got.code}" if expected.ending == got.ending == "normal" else
                         f"ending: before {expected.ending} {expected.code}, after {got.ending} {got.code}")
-                       + (f" ({got.stderr.strip().splitlines()[-1][:160]})" if got.stderr.strip() and got.ending == "fault" else ""))
+                       + (f" ({_said(got.stderr)})" if got.stderr.strip() and got.ending == "fault" else ""))
     if expected.stdout != got.stdout:
         n = next((k for k, (a, b) in enumerate(zip(expected.stdout, got.stdout)) if a != b), min(len(expected.stdout), len(got.stdout)))
         a = show(expected.stdout[n]) if n < len(expected.stdout) else "nothing"
@@ -650,7 +701,10 @@ def differences(expected: Outcome, got: Outcome, suite: dict[str, Any], calls: l
         if name in suite.get("resized", {}) and records and got.files.get(name):
             out += _resized(name, suite["resized"][name], records, got.files[name] or [], words)
             continue
-        out += record_differences(name, suite["layouts"].get(name, []), records, got.files.get(name), words=words)
+        if suite.get("files", {}).get(name, [""])[0] == "REPORT":
+            out += line_differences(name, records, got.files.get(name), words)
+        else:
+            out += record_differences(name, suite["layouts"].get(name, []), records, got.files.get(name), words=words)
     for n, (a, b) in enumerate(zip(expected.seen, got.seen)):
         if a == b:
             continue

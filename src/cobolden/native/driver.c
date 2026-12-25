@@ -10,10 +10,17 @@
  * File operations reach cobolden_fh because programs are compiled with
  * -fcallfh=cobolden_fh.
  */
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <limits.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
 #include <gmp.h>
@@ -51,6 +58,58 @@ time_t time(time_t *t)
     if (t) *t = now;
     return now;
 }
+
+/* Nothing is written, moved or started outside the folder of the test,
+ * whatever the program does: libcob finds these before those of libc. */
+static char root[4096]; /* the folder that holds CASEDIR */
+
+static int inside(const char *path)
+{
+    char folder[PATH_MAX], full[PATH_MAX], *end;
+    size_t size = strlen(root);
+    int before = errno; /* libcob looks at it after a success too */
+    if (!size) return 1; /* not started yet */
+    if (!path || snprintf(folder, sizeof folder, "%s", path) >= (int)sizeof folder) return 0;
+    end = strrchr(folder, '/');
+    if (end) end[end == folder] = 0;
+    if (!realpath(end ? folder : ".", full)) return 0;
+    errno = before;
+    return !strncmp(full, root, size) && (!full[size] || full[size] == '/');
+}
+
+#define REAL(NAME) ((__typeof__(&NAME))dlsym(RTLD_NEXT, #NAME))
+#define REFUSE(PATH, RESULT) if (!inside(PATH)) { errno = EACCES; return RESULT; }
+
+#define FOPEN(NAME)                                                                                           \
+    FILE *NAME(const char *path, const char *mode)                                                            \
+    {                                                                                                         \
+        if (strpbrk(mode, "wa+")) REFUSE(path, NULL)                                                          \
+        return REAL(NAME)(path, mode);                                                                        \
+    }
+FOPEN(fopen)
+FOPEN(fopen64)
+
+#define OPEN(NAME)                                                                                            \
+    int NAME(const char *path, int flags, ...)                                                                \
+    {                                                                                                         \
+        va_list rest;                                                                                         \
+        int mode;                                                                                             \
+        va_start(rest, flags);                                                                                \
+        mode = va_arg(rest, int);                                                                             \
+        va_end(rest);                                                                                         \
+        if ((flags & O_ACCMODE) != O_RDONLY || flags & (O_CREAT | O_TRUNC)) REFUSE(path, -1)                  \
+        return REAL(NAME)(path, flags, mode);                                                                 \
+    }
+OPEN(open)
+OPEN(open64)
+
+int unlink(const char *path) { REFUSE(path, -1) return REAL(unlink)(path); }
+int rmdir(const char *path) { REFUSE(path, -1) return REAL(rmdir)(path); }
+int mkdir(const char *path, mode_t mode) { REFUSE(path, -1) return REAL(mkdir)(path, mode); }
+int rename(const char *from, const char *to) { REFUSE(from, -1) REFUSE(to, -1) return REAL(rename)(from, to); }
+int system(const char *command) { (void)command; errno = EPERM; return -1; }
+FILE *popen(const char *command, const char *mode) { (void)command; (void)mode; errno = EPERM; return NULL; }
+pid_t fork(void) { errno = EPERM; return -1; }
 
 static int count_of(const char *key)
 {
@@ -248,6 +307,11 @@ int main(int argc, char **argv)
     int code;
     if (argc != 3) return 2;
     snprintf(dir, sizeof dir, "%s", argv[2]);
+    {
+        char parent[4200];
+        snprintf(parent, sizeof parent, "%s/..", dir);
+        if (!realpath(parent, root)) return 2;
+    }
     while (args < MAX_ARGS) {
         snprintf(name, sizeof name, "arg.%d", args);
         if (!(arg[args] = slurp(name, &arg_size[args]))) break;

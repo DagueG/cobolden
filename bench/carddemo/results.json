@@ -28,7 +28,7 @@
   "stubs": [
    "COBDATFT"
   ],
-  "seconds": 11.0
+  "seconds": 12.7
  },
  {
   "program": "CBACT02C",
@@ -57,7 +57,7 @@
   "caught": 71,
   "findings": [],
   "stubs": [],
-  "seconds": 2.4
+  "seconds": 2.9
  },
  {
   "program": "CBACT03C",
@@ -86,7 +86,7 @@
   "caught": 72,
   "findings": [],
   "stubs": [],
-  "seconds": 3.0
+  "seconds": 3.1
  },
  {
   "program": "CBACT04C",
@@ -136,7 +136,7 @@
    }
   ],
   "stubs": [],
-  "seconds": 73.2
+  "seconds": 66.8
  },
  {
   "program": "CBCUS01C",
@@ -165,21 +165,21 @@
   "caught": 72,
   "findings": [],
   "stubs": [],
-  "seconds": 3.0
+  "seconds": 4.0
  },
  {
   "program": "CBEXPORT",
   "folder": "app",
   "status": "cobc",
   "detail": "/app/cbl/CBEXPORT.cbl:68: error: 'EXPORT-SEQUENCE-NUM' is not defined\n",
-  "seconds": 18.8
+  "seconds": 24.4
  },
  {
   "program": "CBIMPORT",
   "folder": "app",
   "status": "cobc",
   "detail": "/app/cbl/CBIMPORT.cbl:40: error: 'EXPORT-SEQUENCE-NUM' is not defined\n",
-  "seconds": 156.1
+  "seconds": 161.1
  },
  {
   "program": "CBPAUP0C",
@@ -203,7 +203,7 @@
   "caught": 119,
   "findings": [],
   "stubs": [],
-  "seconds": 72.2
+  "seconds": 85.6
  },
  {
   "program": "CBSTM03A",
@@ -249,7 +249,7 @@
   "caught": 34,
   "findings": [],
   "stubs": [],
-  "seconds": 2.3
+  "seconds": 3.1
  },
  {
   "program": "CBTRN01C",
@@ -291,7 +291,7 @@
    }
   ],
   "stubs": [],
-  "seconds": 48.9
+  "seconds": 66.9
  },
  {
   "program": "CBTRN02C",
@@ -336,14 +336,20 @@
    },
    {
     "kind": "data",
-    "line": 427,
+    "line": 507,
     "text": "DALYTRAN-CAT-CD is moved as a number but may hold none",
     "case": "case-003"
    },
    {
     "kind": "data",
-    "line": 505,
-    "text": "XREF-ACCT-ID is moved as a number but may hold none",
+    "line": 471,
+    "text": "DALYTRAN-CAT-CD is moved as a number but may hold none",
+    "case": "case-003"
+   },
+   {
+    "kind": "data",
+    "line": 427,
+    "text": "DALYTRAN-CAT-CD is moved as a number but may hold none",
     "case": "case-003"
    },
    {
@@ -354,19 +360,13 @@
    },
    {
     "kind": "data",
-    "line": 507,
-    "text": "DALYTRAN-CAT-CD is moved as a number but may hold none",
-    "case": "case-003"
-   },
-   {
-    "kind": "data",
-    "line": 471,
-    "text": "DALYTRAN-CAT-CD is moved as a number but may hold none",
+    "line": 505,
+    "text": "XREF-ACCT-ID is moved as a number but may hold none",
     "case": "case-003"
    }
   ],
   "stubs": [],
-  "seconds": 88.7
+  "seconds": 83.4
  },
  {
   "program": "CBTRN03C",
@@ -386,13 +386,13 @@
   ],
   "missed_lines": [],
   "online": false,
-  "cases": 24,
-  "same": 24,
+  "cases": 25,
+  "same": 25,
   "different": [],
   "mutants": 429,
   "possible": 429,
   "tried": 429,
-  "caught": 328,
+  "caught": 334,
   "findings": [
    {
     "kind": "data",
@@ -408,7 +408,7 @@
    }
   ],
   "stubs": [],
-  "seconds": 147.4
+  "seconds": 135.4
  },
  {
   "program": "COACCT01",
@@ -422,15 +422,27 @@
   "folder": "app",
   "status": "ok",
   "lines": 1166,
-  "lines_hit": 944,
+  "lines_hit": 906,
   "branches": 670,
-  "branches_hit": 525,
+  "branches_hit": 505,
   "missing": [
    {
     "line": 18,
     "file": "CSSETATY.cpy",
     "verb": "IF",
     "way": "true"
+   },
+   {
+    "line": 23,
+    "file": "CSSETATY.cpy",
+    "verb": "IF",
+    "way": "false"
+   },
+   {
+    "line": 23,
+    "file": "CSSETATY.cpy",
+    "verb": "IF",
+    "way": "false"
    },
    {
     "line": 23,
@@ -463,19 +475,13 @@
     "way": "false"
    },
    {
-    "line": 213,
+    "line": 218,
     "file": "CSUTLDPY.cpy",
     "verb": "IF",
     "way": "true"
    },
    {
-    "line": 218,
-    "file": "CSUTLDPY.cpy",
-    "verb": "IF",
-    "way": "false"
-   },
-   {
-    "line": 218,
+    "line": 228,
     "file": "CSUTLDPY.cpy",
     "verb": "IF",
     "way": "true"
@@ -487,10 +493,52 @@
     "way": "false"
    },
    {
+    "line": 233,
+    "file": "CSUTLDPY.cpy",
+    "verb": "IF",
+    "way": "true"
+   },
+   {
+    "line": 243,
+    "file": "CSUTLDPY.cpy",
+    "verb": "IF",
+    "way": "true"
+   },
+   {
+    "line": 245,
+    "file": "CSUTLDPY.cpy",
+    "verb": "IF",
+    "way": "false"
+   },
+   {
+    "line": 245,
+    "file": "CSUTLDPY.cpy",
+    "verb": "IF",
+    "way": "true"
+   },
+   {
+    "line": 256,
+    "file": "CSUTLDPY.cpy",
+    "verb": "IF",
+    "way": "false"
+   },
+   {
+    "line": 256,
+    "file": "CSUTLDPY.cpy",
+    "verb": "IF",
+    "way": "true"
+   },
+   {
     "line": 263,
     "file": "CSUTLDPY.cpy",
     "verb": "IF",
     "way": "false"
+   },
+   {
+    "line": 263,
+    "file": "CSUTLDPY.cpy",
+    "verb": "IF",
+    "way": "true"
    },
    {
     "line": 318,
@@ -545,6 +593,24 @@
     "file": "COACTUPC.cbl",
     "verb": "IF",
     "way": "false"
+   },
+   {
+    "line": 1684,
+    "file": "COACTUPC.cbl",
+    "verb": "IF",
+    "way": "true"
+   },
+   {
+    "line": 1708,
+    "file": "COACTUPC.cbl",
+    "verb": "IF",
+    "way": "false"
+   },
+   {
+    "line": 1708,
+    "file": "COACTUPC.cbl",
+    "verb": "IF",
+    "way": "true"
    },
    {
     "line": 1791,
@@ -757,6 +823,18 @@
     "way": "true"
    },
    {
+    "line": 2450,
+    "file": "COACTUPC.cbl",
+    "verb": "IF",
+    "way": "true"
+   },
+   {
+    "line": 2454,
+    "file": "COACTUPC.cbl",
+    "verb": "IF",
+    "way": "false"
+   },
+   {
     "line": 2454,
     "file": "COACTUPC.cbl",
     "verb": "IF",
@@ -833,6 +911,12 @@
     "file": "COACTUPC.cbl",
     "verb": "EVALUATE",
     "way": "choice 6"
+   },
+   {
+    "line": 2563,
+    "file": "COACTUPC.cbl",
+    "verb": "EVALUATE",
+    "way": "WHEN OTHER"
    },
    {
     "line": 2577,
@@ -983,6 +1067,12 @@
     "file": "COACTUPC.cbl",
     "verb": "EVALUATE",
     "way": "choice 17"
+   },
+   {
+    "line": 3009,
+    "file": "COACTUPC.cbl",
+    "verb": "EVALUATE",
+    "way": "choice 18"
    },
    {
     "line": 3009,
@@ -1189,10 +1279,34 @@
     "way": "true"
    },
    {
+    "line": 3713,
+    "file": "COACTUPC.cbl",
+    "verb": "EVALUATE",
+    "way": "false"
+   },
+   {
+    "line": 3713,
+    "file": "COACTUPC.cbl",
+    "verb": "EVALUATE",
+    "way": "WHEN OTHER"
+   },
+   {
     "line": 3720,
     "file": "COACTUPC.cbl",
     "verb": "IF",
     "way": "false"
+   },
+   {
+    "line": 3763,
+    "file": "COACTUPC.cbl",
+    "verb": "EVALUATE",
+    "way": "WHEN OTHER"
+   },
+   {
+    "line": 3772,
+    "file": "COACTUPC.cbl",
+    "verb": "IF",
+    "way": "true"
    },
    {
     "line": 3907,
@@ -1294,6 +1408,12 @@
     "line": 4205,
     "file": "COACTUPC.cbl",
     "verb": "IF",
+    "way": "false"
+   },
+   {
+    "line": 4205,
+    "file": "COACTUPC.cbl",
+    "verb": "IF",
     "way": "true"
    }
   ],
@@ -1304,6 +1424,11 @@
    1600,
    1667,
    1674,
+   1701,
+   1708,
+   1769,
+   1771,
+   1772,
    1815,
    1816,
    1839,
@@ -1359,7 +1484,11 @@
    2376,
    2394,
    2408,
+   2451,
+   2452,
+   2454,
    2455,
+   2462,
    2494,
    2495,
    2496,
@@ -1388,11 +1517,18 @@
    2611,
    2612,
    2614,
+   2620,
    2621,
+   2625,
    2626,
    2627,
    2629,
    2631,
+   2634,
+   2635,
+   2636,
+   2637,
+   2639,
    2722,
    2967,
    2969,
@@ -1412,6 +1548,7 @@
    3068,
    3072,
    3076,
+   3080,
    3084,
    3088,
    3092,
@@ -1454,6 +1591,22 @@
    3691,
    3692,
    3693,
+   3715,
+   3737,
+   3738,
+   3739,
+   3740,
+   3741,
+   3742,
+   3743,
+   3773,
+   3786,
+   3787,
+   3788,
+   3789,
+   3790,
+   3791,
+   3792,
    3908,
    3919,
    3921,
@@ -1518,30 +1671,23 @@
    4189,
    4190,
    4194,
+   4205,
    4206,
+   4209,
+   4211,
+   4218,
+   4222,
    4227
   ],
   "online": true,
-  "cases": 129,
-  "same": 129,
+  "cases": 124,
+  "same": 124,
   "different": [],
-  "mutants": 328,
+  "mutants": 236,
   "possible": 1615,
-  "tried": 399,
-  "caught": 272,
+  "tried": 310,
+  "caught": 192,
   "findings": [
-   {
-    "kind": "data",
-    "line": 213,
-    "text": "WS-EDIT-DATE-MM-N is compared as a number but may hold none",
-    "case": "case-006"
-   },
-   {
-    "kind": "data",
-    "line": 228,
-    "text": "WS-EDIT-DATE-MM-N is compared as a number but may hold none",
-    "case": "case-006"
-   },
    {
     "kind": "data",
     "line": 213,
@@ -1562,57 +1708,69 @@
    },
    {
     "kind": "data",
+    "line": 213,
+    "text": "WS-EDIT-DATE-MM-N is compared as a number but may hold none",
+    "case": "case-006"
+   },
+   {
+    "kind": "data",
     "line": 2703,
     "text": "CC-ACCT-ID-N is compared as a number but may hold none",
-    "case": "case-003"
+    "case": "case-001"
+   },
+   {
+    "kind": "data",
+    "line": 228,
+    "text": "WS-EDIT-DATE-MM-N is compared as a number but may hold none",
+    "case": "case-006"
    },
    {
     "kind": "data",
     "line": 111,
     "text": "WS-EDIT-DATE-MM-N is compared as a number but may hold none",
-    "case": "case-029"
-   },
-   {
-    "kind": "data",
-    "line": 228,
-    "text": "WS-EDIT-DATE-DD-N is compared as a number but may hold none",
-    "case": "case-043"
+    "case": "case-031"
    },
    {
     "kind": "data",
     "line": 243,
     "text": "WS-EDIT-DATE-DD-N is compared as a number but may hold none",
-    "case": "case-043"
+    "case": "case-032"
+   },
+   {
+    "kind": "data",
+    "line": 228,
+    "text": "WS-EDIT-DATE-DD-N is compared as a number but may hold none",
+    "case": "case-032"
    },
    {
     "kind": "data",
     "line": 3666,
     "text": "XREF-CUST-ID is moved as a number but may hold none",
-    "case": "case-125"
-   },
-   {
-    "kind": "data",
-    "line": 3631,
-    "text": "CDEMO-CUST-ID is moved as a number but may hold none",
-    "case": "case-125"
+    "case": "case-120"
    },
    {
     "kind": "data",
     "line": 3852,
     "text": "CUST-ID is moved as a number but may hold none",
-    "case": "case-125"
+    "case": "case-120"
+   },
+   {
+    "kind": "data",
+    "line": 3631,
+    "text": "CDEMO-CUST-ID is moved as a number but may hold none",
+    "case": "case-120"
    },
    {
     "kind": "data",
     "line": 3806,
     "text": "CUST-ID is moved as a number but may hold none",
-    "case": "case-125"
+    "case": "case-120"
    }
   ],
   "stubs": [
    "CEEDAYS"
   ],
-  "seconds": 308.0
+  "seconds": 306.6
  },
  {
   "program": "COACTVWC",
@@ -1722,19 +1880,19 @@
   "findings": [
    {
     "kind": "data",
-    "line": 739,
-    "text": "XREF-CUST-ID is moved as a number but may hold none",
+    "line": 708,
+    "text": "CDEMO-CUST-ID is moved as a number but may hold none",
     "case": "case-035"
    },
    {
     "kind": "data",
-    "line": 708,
-    "text": "CDEMO-CUST-ID is moved as a number but may hold none",
+    "line": 739,
+    "text": "XREF-CUST-ID is moved as a number but may hold none",
     "case": "case-035"
    }
   ],
   "stubs": [],
-  "seconds": 100.2
+  "seconds": 92.9
  },
  {
   "program": "COADM01C",
@@ -1812,7 +1970,7 @@
   "caught": 86,
   "findings": [],
   "stubs": [],
-  "seconds": 4.7
+  "seconds": 5.0
  },
  {
   "program": "COBIL00C",
@@ -1863,7 +2021,7 @@
   "caught": 238,
   "findings": [],
   "stubs": [],
-  "seconds": 72.8
+  "seconds": 81.6
  },
  {
   "program": "COBSWAIT",
@@ -2023,13 +2181,13 @@
    1453
   ],
   "online": true,
-  "cases": 63,
-  "same": 63,
+  "cases": 62,
+  "same": 62,
   "different": [],
   "mutants": 595,
   "possible": 618,
   "tried": 618,
-  "caught": 499,
+  "caught": 498,
   "findings": [
    {
     "kind": "subscript",
@@ -2081,7 +2239,7 @@
    }
   ],
   "stubs": [],
-  "seconds": 198.7
+  "seconds": 189.6
  },
  {
   "program": "COCRDSLC",
@@ -2222,7 +2380,7 @@
    }
   ],
   "stubs": [],
-  "seconds": 60.0
+  "seconds": 52.8
  },
  {
   "program": "COCRDUPC",
@@ -2416,13 +2574,13 @@
    1555
   ],
   "online": true,
-  "cases": 65,
-  "same": 65,
+  "cases": 66,
+  "same": 66,
   "different": [],
   "mutants": 585,
   "possible": 616,
   "tried": 616,
-  "caught": 506,
+  "caught": 507,
   "findings": [
    {
     "kind": "data",
@@ -2438,14 +2596,14 @@
    },
    {
     "kind": "data",
-    "line": 898,
-    "text": "CARD-MONTH-CHECK-N is compared as a number but may hold none",
+    "line": 934,
+    "text": "CARD-YEAR-CHECK-N is compared as a number but may hold none",
     "case": "case-034"
    },
    {
     "kind": "data",
-    "line": 934,
-    "text": "CARD-YEAR-CHECK-N is compared as a number but may hold none",
+    "line": 898,
+    "text": "CARD-MONTH-CHECK-N is compared as a number but may hold none",
     "case": "case-034"
    },
    {
@@ -2462,19 +2620,19 @@
    },
    {
     "kind": "data",
-    "line": 1463,
-    "text": "CC-ACCT-ID-N is moved as a number but may hold none",
+    "line": 1465,
+    "text": "CARD-CVV-CD-N is moved as a number but may hold none",
     "case": "case-058"
    },
    {
     "kind": "data",
-    "line": 1465,
-    "text": "CARD-CVV-CD-N is moved as a number but may hold none",
+    "line": 1463,
+    "text": "CC-ACCT-ID-N is moved as a number but may hold none",
     "case": "case-058"
    }
   ],
   "stubs": [],
-  "seconds": 187.6
+  "seconds": 184.1
  },
  {
   "program": "CODATE01",
@@ -2561,7 +2719,7 @@
    }
   ],
   "stubs": [],
-  "seconds": 10.9
+  "seconds": 15.3
  },
  {
   "program": "COPAUA0C",
@@ -2661,7 +2819,7 @@
    }
   ],
   "stubs": [],
-  "seconds": 147.2
+  "seconds": 127.0
  },
  {
   "program": "COPAUS1C",
@@ -2683,7 +2841,7 @@
   "caught": 215,
   "findings": [],
   "stubs": [],
-  "seconds": 5.4
+  "seconds": 6.4
  },
  {
   "program": "COPAUS2C",
@@ -2705,7 +2863,7 @@
   "caught": 64,
   "findings": [],
   "stubs": [],
-  "seconds": 1.1
+  "seconds": 1.3
  },
  {
   "program": "CORPT00C",
@@ -2818,7 +2976,7 @@
   "stubs": [
    "CEEDAYS"
   ],
-  "seconds": 66.5
+  "seconds": 64.1
  },
  {
   "program": "COSGN00C",
@@ -2840,7 +2998,7 @@
   "caught": 92,
   "findings": [],
   "stubs": [],
-  "seconds": 7.4
+  "seconds": 10.7
  },
  {
   "program": "COTRN00C",
@@ -2934,7 +3092,7 @@
   "caught": 435,
   "findings": [],
   "stubs": [],
-  "seconds": 100.1
+  "seconds": 99.0
  },
  {
   "program": "COTRN01C",
@@ -2965,7 +3123,7 @@
   "caught": 119,
   "findings": [],
   "stubs": [],
-  "seconds": 4.0
+  "seconds": 5.9
  },
  {
   "program": "COTRN02C",
@@ -3022,28 +3180,22 @@
   "stubs": [
    "CEEDAYS"
   ],
-  "seconds": 115.6
+  "seconds": 120.9
  },
  {
   "program": "COTRTLIC",
   "folder": "app-transaction-type-db2",
   "status": "ok",
   "lines": 619,
-  "lines_hit": 503,
+  "lines_hit": 512,
   "branches": 275,
-  "branches_hit": 214,
+  "branches_hit": 221,
   "missing": [
    {
     "line": 67,
     "file": "CSDB2RPY.cpy",
     "verb": "IF",
     "way": "false"
-   },
-   {
-    "line": 698,
-    "file": "COTRTLIC.cbl",
-    "verb": "EVALUATE",
-    "way": "choice 4"
    },
    {
     "line": 698,
@@ -3199,18 +3351,6 @@
     "line": 1506,
     "file": "COTRTLIC.cbl",
     "verb": "EVALUATE",
-    "way": "choice 7"
-   },
-   {
-    "line": 1506,
-    "file": "COTRTLIC.cbl",
-    "verb": "EVALUATE",
-    "way": "choice 8"
-   },
-   {
-    "line": 1506,
-    "file": "COTRTLIC.cbl",
-    "verb": "EVALUATE",
     "way": "WHEN OTHER"
    },
    {
@@ -3220,40 +3360,16 @@
     "way": "false"
    },
    {
-    "line": 1543,
-    "file": "COTRTLIC.cbl",
-    "verb": "IF",
-    "way": "true"
-   },
-   {
-    "line": 1546,
+    "line": 1685,
     "file": "COTRTLIC.cbl",
     "verb": "IF",
     "way": "false"
    },
    {
-    "line": 1546,
+    "line": 1770,
     "file": "COTRTLIC.cbl",
     "verb": "IF",
     "way": "true"
-   },
-   {
-    "line": 1677,
-    "file": "COTRTLIC.cbl",
-    "verb": "IF",
-    "way": "true"
-   },
-   {
-    "line": 1698,
-    "file": "COTRTLIC.cbl",
-    "verb": "IF",
-    "way": "true"
-   },
-   {
-    "line": 1783,
-    "file": "COTRTLIC.cbl",
-    "verb": "IF",
-    "way": "false"
    },
    {
     "line": 1854,
@@ -3397,17 +3513,11 @@
     "line": 2040,
     "file": "COTRTLIC.cbl",
     "verb": "IF",
-    "way": "false"
+    "way": "true"
    }
   ],
   "missed_lines": [
    690,
-   768,
-   770,
-   771,
-   773,
-   774,
-   776,
    814,
    817,
    818,
@@ -3454,14 +3564,9 @@
    1455,
    1508,
    1510,
-   1539,
-   1543,
-   1544,
-   1546,
-   1548,
    1554,
-   1679,
-   1700,
+   1771,
+   1772,
    1839,
    1841,
    1843,
@@ -3513,49 +3618,45 @@
    1931,
    1934,
    1939,
+   2041,
+   2044,
    2067,
    2074,
    2078,
    2097
   ],
   "online": true,
-  "cases": 64,
-  "same": 64,
+  "cases": 57,
+  "same": 57,
   "different": [],
-  "mutants": 696,
+  "mutants": 708,
   "possible": 824,
   "tried": 824,
-  "caught": 521,
+  "caught": 536,
   "findings": [
    {
     "kind": "quotient",
     "line": 1566,
     "text": "a quotient goes into a further calculation; IBM compilers cut its decimals first, GnuCOBOL does not",
-    "case": "case-004"
-   },
-   {
-    "kind": "refmod",
-    "line": 1569,
-    "text": "reference modification of WS-INFO-MSG has length zero",
-    "case": "case-004"
+    "case": "case-001"
    },
    {
     "kind": "refmod",
     "line": 1569,
     "text": "reference modification of WS-STRING-OUT has length zero",
-    "case": "case-004"
+    "case": "case-006"
    },
    {
-    "kind": "data",
-    "line": 1646,
-    "text": "WS-CA-SCREEN-NUM is compared as a number but may hold none",
-    "case": "case-042"
+    "kind": "refmod",
+    "line": 1569,
+    "text": "reference modification of WS-INFO-MSG has length zero",
+    "case": "case-006"
    }
   ],
   "stubs": [
    "DSNTIAC"
   ],
-  "seconds": 253.1
+  "seconds": 210.5
  },
  {
   "program": "COTRTUPC",
@@ -3782,13 +3883,13 @@
    1700
   ],
   "online": true,
-  "cases": 54,
-  "same": 54,
+  "cases": 56,
+  "same": 56,
   "different": [],
   "mutants": 573,
   "possible": 596,
   "tried": 596,
-  "caught": 486,
+  "caught": 488,
   "findings": [
    {
     "kind": "quotient",
@@ -3798,7 +3899,7 @@
    }
   ],
   "stubs": [],
-  "seconds": 180.0
+  "seconds": 176.7
  },
  {
   "program": "COUSR00C",
@@ -3883,16 +3984,16 @@
    509
   ],
   "online": true,
-  "cases": 57,
-  "same": 57,
+  "cases": 58,
+  "same": 58,
   "different": [],
   "mutants": 472,
   "possible": 495,
   "tried": 495,
-  "caught": 430,
+  "caught": 431,
   "findings": [],
   "stubs": [],
-  "seconds": 65.5
+  "seconds": 61.7
  },
  {
   "program": "COUSR01C",
@@ -3923,7 +4024,7 @@
   "caught": 142,
   "findings": [],
   "stubs": [],
-  "seconds": 2.7
+  "seconds": 3.5
  },
  {
   "program": "COUSR02C",
@@ -3964,7 +4065,7 @@
   "caught": 214,
   "findings": [],
   "stubs": [],
-  "seconds": 15.9
+  "seconds": 18.2
  },
  {
   "program": "COUSR03C",
@@ -4005,7 +4106,7 @@
   "caught": 145,
   "findings": [],
   "stubs": [],
-  "seconds": 5.8
+  "seconds": 8.0
  },
  {
   "program": "CSUTLDTC",
@@ -4029,7 +4130,7 @@
   "stubs": [
    "CEEDAYS"
   ],
-  "seconds": 0.7
+  "seconds": 0.9
  },
  {
   "program": "DBUNLDGS",
@@ -4055,7 +4156,7 @@
   "stubs": [
    "CBLTDLI"
   ],
-  "seconds": 14.9
+  "seconds": 16.4
  },
  {
   "program": "PAUDBLOD",
@@ -4091,7 +4192,7 @@
   "stubs": [
    "CBLTDLI"
   ],
-  "seconds": 77.6
+  "seconds": 82.6
  },
  {
   "program": "PAUDBUNL",
@@ -4117,6 +4218,6 @@
   "stubs": [
    "CBLTDLI"
   ],
-  "seconds": 11.9
+  "seconds": 15.8
  }
 ]

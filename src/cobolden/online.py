@@ -129,6 +129,7 @@ def notice(statements: list[Stmt], tokens: list[Token]) -> None:
         if tokens[k].text == "DECLARE" and tokens[k - 1].text == "SQL" and tokens[k].kind == WORD:
             end = next((n for n in range(k, len(tokens)) if tokens[n].text == "END-EXEC"), len(tokens))
             cursors[tokens[k + 1].text] = _one_line(tokens[k:end], set())
+    state = any(t.text == "SQLSTATE" and t.kind == WORD and tokens[k - 1].kind != NUM for k, t in enumerate(tokens))
     for s in statements:
         if s.verb == "EXEC":
             s.a["text"] = statement_text(s)
@@ -143,6 +144,7 @@ def notice(statements: list[Stmt], tokens: list[Token]) -> None:
             s.a["details"] = tuple(sorted(looked[second.name] - {0})) if isinstance(second, Ref) else ()
         elif s.verb == "EXEC" and s.a["kind"] == "SQL":
             s.a["details"] = tuple(sorted(looked["SQLERRD"] - {0}))
+            s.a["state"] = state
 
 
 def is_called(statements: Any) -> bool:
@@ -179,6 +181,8 @@ def areas(s: Stmt) -> list[tuple[str, Any, bool]]:
         out += [("out", r, True) for r in a["outputs"]]
         if a["command"].split()[0] != "DECLARE":
             out.append(("SQLCODE", Ref("SQLCODE"), True))
+            if a.get("state"):
+                out.append(("SQLSTATE", Ref("SQLSTATE"), True))
             if a.get("details"):
                 out.append(("SQLERRD", Ref("SQLERRD", subs=(Num(Decimal(3), 1, 0, "3"),)), True))
         return out

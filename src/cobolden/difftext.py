@@ -106,6 +106,8 @@ def limits(d: Diff) -> list[str]:
 def quiet(d: Diff, u: Unit) -> list[str]:
     if u.dead:
         return ["No statement uses it."]
+    if u.nowhere:
+        return ["No path of the program leads there."]
     if u.undone:
         return ["On its own it would change the result; with the other changes no difference was found."]
     if u.open:

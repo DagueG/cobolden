@@ -254,3 +254,93 @@ def test_branch_is_compared_with_where_it_started(tmp_path: Path) -> None:
     there = past.programs[0]
     old = as_of(Project(there, [], []), past.start, tmp_path / "before", past.moved[there]).load()
     assert old.source.name == "MOVED.cbl"
+
+
+PRINT = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LETTER
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F ASSIGN TO "/tmp/cobolden-never-written.txt"
+               ORGANIZATION IS {}.
+       DATA DIVISION.
+       FILE SECTION.
+       FD F.
+       01 R PIC X(20).
+       WORKING-STORAGE SECTION.
+       01 WS-TRACE PIC X VALUE "N".
+       01 WS-ANSWER PIC X(8).
+       PROCEDURE DIVISION.
+           OPEN OUTPUT F.
+           WRITE R FROM "Dear customer" AFTER ADVANCING PAGE.
+           WRITE R FROM "You owe us" AFTER ADVANCING 2 LINES.
+           IF WS-TRACE EQUALS "Y"
+               DISPLAY "traced"
+           END-IF.
+           CALL "SYSTEM" USING WS-ANSWER.
+           CLOSE F.
+           STOP RUN.
+       NEVER-USED.
+           DISPLAY "old".
+"""
+
+
+@pytest.mark.parametrize("organization", ["SEQUENTIAL", "LINE SEQUENTIAL"])
+def test_printed_page(tmp_path: Path, organization: str) -> None:
+    result = compare(tmp_path, ("ADVANCING 2", "ADVANCING 3"), base=PRINT.format(organization), seconds=5)
+    shown = text(result)
+    assert "line 3: before no such line, after a blank line" in shown or "line 4: before no such line, after a blank line" in shown
+    assert result.findings[0].confirmed  # neither the file nor the call touched this computer
+    assert not Path("/tmp/cobolden-never-written.txt").exists()
+
+
+@pytest.mark.parametrize("edit", [('"old"', '"new"'), ('"traced"', '"followed"')])
+def test_nothing_leads_there(tmp_path: Path, edit: tuple[str, str]) -> None:
+    result = compare(tmp_path, edit, base=PRINT.format("SEQUENTIAL"), seconds=5)
+    assert result.status == "none" and "No path of the program leads there." in text(result)
+
+
+CURSOR = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LIST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+       01 WS-TYPED PIC X(10).
+       01 WS-LIMIT PIC 9(4).
+       01 WS-AMOUNT PIC 9(4).
+       PROCEDURE DIVISION.
+           ACCEPT WS-TYPED.
+           MOVE FUNCTION NUMVAL(WS-TYPED) TO WS-LIMIT.
+           EXEC SQL DECLARE C CURSOR FOR SELECT AMOUNT FROM T END-EXEC.
+           EXEC SQL OPEN C END-EXEC.
+           IF SQLSTATE NOT = ZERO
+               DISPLAY "no table" STOP RUN
+           END-IF.
+           EXEC SQL FETCH C INTO :WS-AMOUNT END-EXEC.
+           PERFORM UNTIL SQLSTATE NOT = ZERO
+               IF WS-AMOUNT > WS-LIMIT
+                   DISPLAY WS-AMOUNT
+               END-IF
+               EXEC SQL FETCH C INTO :WS-AMOUNT END-EXEC
+           END-PERFORM.
+           IF SQLSTATE NOT = "02000"
+               DISPLAY "lost"
+           END-IF.
+           IF WS-LIMIT > 120
+               DISPLAY "high limit"
+           END-IF.
+           STOP RUN.
+"""
+
+
+@pytest.mark.parametrize("edit", [('"no table"', '"no such table"'), ('"lost"', '"gone"'), ("> 120", "> 130")])
+def test_database_answers(tmp_path: Path, edit: tuple[str, str]) -> None:
+    result = compare(tmp_path, edit, base=CURSOR, seconds=10)
+    assert result.status == "differs" and result.findings[0].confirmed
+
+
+def test_code_of_a_called_program(tmp_path: Path) -> None:
+    """Jumps are followed in every program of the source."""
+    base = PRINT.format("SEQUENTIAL") + "       END PROGRAM LETTER.\n" + PRINT.format("SEQUENTIAL").replace("LETTER", "SECOND") + "       END PROGRAM SECOND.\n"
+    result = compare(tmp_path, ('"old"', '"new"'), base=base, seconds=5)
+    assert "No path of the program leads there." in text(result)

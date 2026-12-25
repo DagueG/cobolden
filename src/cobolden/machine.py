@@ -2103,10 +2103,13 @@ def copy_block(f: Field) -> Block:
 
 
 def default_bytes(t: Type, size: int) -> bytes:
-    """Contents of an item without VALUE: zero for numbers, else spaces."""
+    """Contents of an item without VALUE: zero for numbers, else spaces, both
+    edited where the picture says so."""
     if t.kind in NUMERIC_KINDS:
         return V.write_number((0, 0), size, t) or bytes(size)
-    return b" " * size
+    if t.kind == NEDIT:
+        return V.edit(0, False, t)
+    return V.edit_text(b"", t) if t.kind == AEDIT else b" " * size
 
 
 def justify(data: bytes, size: int, right: bool) -> bytes:

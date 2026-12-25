@@ -17,7 +17,7 @@ from . import values as V
 from .ast import FileEntry, ProcRef, Program, Ref, Stmt
 from .cases import Case, FileInput, Result
 from .concolic import Decision, Layer, traced
-from .files import Dataset, Disk, Handle
+from .files import Dataset, Disk, Handle, settle
 from .layout import ALNUM, ALPHA, GROUP, IBM, NEDIT, NUM, Dialect, Item, Type
 from .machine import ENDLESS_TEXT, Fault, Machine, StepLimit, all_statements, default_bytes, temp
 from .online import labels
@@ -122,6 +122,7 @@ class Explorer:
         self.cics = any(s.a["kind"] == "CICS" for s in execs)
         self.aid = 0
         self.shapes = self._shapes()
+        self.reports = {path for path, shape in self.shapes.items() if shape.entry.printed}
         if self.cics:
             self._online_shapes(execs)
         self.pool: list[Case] = []  # every case that was run, for mutation testing
@@ -165,6 +166,9 @@ class Explorer:
                         item = inst.layout.find(ref)
                         if item is not None and not ref.subs:
                             into[records[s.a["value"].name].file].append(item)
+                if s.verb == "WRITE" and s.a["advancing"] is not None and s.a["record"].name in records:
+                    f = p.files[records[s.a["record"].name].file]
+                    f.printed = f.linage is None and f.organization in ("SEQUENTIAL", "LINE SEQUENTIAL")
             for f in p.files.values():
                 if f.is_sort:
                     continue
@@ -393,6 +397,7 @@ class Explorer:
             if m._line:
                 m.stdout.append(m._line)
             m.close_all()
+        settle(disk, self.reports)
         self.report.runs += 1
         if online is not None:
             detail = detail or online.ending
@@ -1011,7 +1016,9 @@ class Explorer:
         for name, value in model.items():
             source, offset = result.layer.variables[name]
             if source[0] == "answer":
-                if value == 0:
+                if value == 0 and source[1].startswith("FETCH-") and source[2] == "SQL":
+                    other.faults[source[1:]] = "0"
+                elif value == 0:
                     other.faults.pop(source[1:], None)
                 if value != result.layer.variables.value(name):
                     if value:
@@ -1206,6 +1213,8 @@ class _Hooks:
     def __getitem__(self, name: str) -> Any:
         if name in self.known:
             return self.known[name]
+        if QUIET.fullmatch(name):
+            return lambda m, args: self._wait(name, m, args)
         if name in SYSTEM:
             return SYSTEM[name] or (lambda m, args: self._wait(name, m, args))
         return lambda m, args: self._stub(name, m, args)
@@ -1237,6 +1246,8 @@ def _abend(m: Machine, args: list[Any]) -> None:
     raise Abend(m.field_number(args[0])[0] if args and args[0] is not None else 0)
 
 
+# Routines of GnuCOBOL that act on the computer and leave their arguments alone.
+QUIET = re.compile(r"SYSTEM|C\$(COPY|DELETE|SLEEP|MAKEDIR|CHDIR)|CBL_(COPY|DELETE|RENAME)_FILE|CBL_(CREATE|DELETE|CHANGE)_DIR|CBL_OC_NANOSLEEP")
 SYSTEM = {"CEE3ABD": _abend, "ILBOABN0": _abend, "MVSWAIT": None, "ILBOWAT0": None}
 
 

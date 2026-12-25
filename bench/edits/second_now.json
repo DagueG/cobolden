@@ -8,14 +8,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1454,
+  "inputs": 1446,
   "differences": [
    [
     "DALYREJS record 1, FD-VALIDATION-TRAILER: before '0100INVALID CARD NUMBER FOUND', after '0101ACCOUNT RECORD NOT FOUND'"
    ]
   ],
   "open": [],
-  "seconds": 44.3
+  "seconds": 41.2
  },
  {
   "id": "02",
@@ -26,7 +26,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1456,
+  "inputs": 1334,
   "differences": [
    [
     "ending: before abend 999, after normal 0",
@@ -34,7 +34,7 @@
    ]
   ],
   "open": [],
-  "seconds": 42.9
+  "seconds": 45.3
  },
  {
   "id": "03",
@@ -45,14 +45,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1427,
+  "inputs": 1406,
   "differences": [
    [
     "DALYREJS record 1, FD-VALIDATION-TRAILER: before '0103TRANSACTION RECEIVED AFTER ACCT EXPIRATION', after '0102OVERLIMIT TRANSACTION'"
    ]
   ],
   "open": [],
-  "seconds": 43.6
+  "seconds": 43.9
  },
  {
   "id": "04",
@@ -63,7 +63,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 870,
+  "inputs": 879,
   "differences": [
    [
     "TRANREPT: before 7 records, after 5",
@@ -72,7 +72,7 @@
    ]
   ],
   "open": [],
-  "seconds": 39.3
+  "seconds": 43.4
  },
  {
   "id": "05",
@@ -83,7 +83,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 928,
+  "inputs": 930,
   "differences": [
    [
     "output line 20: before 'WS-PAGE-TOTAL00000001600+', after 'WS-PAGE-TOTAL00000000100+'",
@@ -94,7 +94,7 @@
    ]
   ],
   "open": [],
-  "seconds": 54.8
+  "seconds": 52.7
  },
  {
   "id": "06",
@@ -105,14 +105,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1365,
+  "inputs": 1316,
   "differences": [
    [
-    "TRANSACT record 1, TRAN-AMT: before -334159.09, after -334025.42"
+    "TRANSACT record 1, TRAN-AMT: before 833333.33, after 832999.99"
    ]
   ],
   "open": [],
-  "seconds": 32.6
+  "seconds": 37.7
  },
  {
   "id": "07",
@@ -123,14 +123,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1389,
+  "inputs": 1327,
   "differences": [
    [
     "TRANSACT record 2, TRAN-ID: before '2026-12-24000002', after '2026-12-24000001'"
    ]
   ],
   "open": [],
-  "seconds": 30.9
+  "seconds": 29.8
  },
  {
   "id": "08",
@@ -141,7 +141,7 @@
   "status": "unsettled",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 1140,
+  "inputs": 1091,
   "differences": [],
   "open": [
    "line 189: END-OF-FILE = 'N' was never false",
@@ -158,14 +158,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 393,
+  "inputs": 390,
   "differences": [
    [
     "OUTFILE record 1, OUT-ACCT-CURR-CYC-DEBIT: before X'00000000000000', after 1.00"
    ]
   ],
   "open": [],
-  "seconds": 17.0
+  "seconds": 14.1
  },
  {
   "id": "10",
@@ -176,7 +176,7 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 1340,
+  "inputs": 1241,
   "differences": [],
   "open": [],
   "seconds": 51.1
@@ -190,10 +190,10 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 381,
+  "inputs": 339,
   "differences": [],
   "open": [],
-  "seconds": 5.8
+  "seconds": 6.4
  },
  {
   "id": "12",
@@ -204,7 +204,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 804,
+  "inputs": 832,
   "differences": [
    [
     "TRANREPT: before 8 records, after 10",
@@ -213,7 +213,7 @@
    ]
   ],
   "open": [],
-  "seconds": 44.1
+  "seconds": 45.6
  },
  {
   "id": "13",
@@ -224,14 +224,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1561,
+  "inputs": 1523,
   "differences": [
    [
     "CICS REWRITE, FROM record 1, ACCT-CURR-BAL: before 1000000000.00, after 0.00"
    ]
   ],
   "open": [],
-  "seconds": 39.5
+  "seconds": 39.7
  },
  {
   "id": "14",
@@ -240,16 +240,19 @@
   "what": "The last transaction id of the page is saved for every row filled instead of only for row 10; this helps an incomplete page but breaks backward paging, where rows are filled from 10 down to 1.",
   "difficulty": "medium",
   "status": "differs",
-  "confirmed": 1,
+  "confirmed": 2,
   "extreme": false,
-  "inputs": 1603,
+  "inputs": 1341,
   "differences": [
    [
     "CICS RETURN, COMMAREA record 1, CDEMO-CT00-TRNID-LAST: before 'KELLER', after '0000000000000101'"
+   ],
+   [
+    "CICS RETURN, COMMAREA record 1, CDEMO-CT00-TRNID-LAST: before '0000000000000002', after 'KELLER'"
    ]
   ],
   "open": [],
-  "seconds": 67.6
+  "seconds": 73.3
  },
  {
   "id": "15",
@@ -260,7 +263,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1201,
+  "inputs": 1250,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, TPROCDTL: before 0, after -1",
@@ -269,7 +272,7 @@
    ]
   ],
   "open": [],
-  "seconds": 41.9
+  "seconds": 47.9
  },
  {
   "id": "16",
@@ -280,7 +283,7 @@
   "status": "differs",
   "confirmed": 2,
   "extreme": false,
-  "inputs": 1247,
+  "inputs": 1251,
   "differences": [
    [
     "CICS WRITEQ TD, FROM record 1, JCL-RECORD: before '// NOTIFY=&SYSUID', after \"//TRNRPT00 JOB 'TRAN REPORT',CLASS=A,MSGCLASS=0,\""
@@ -290,7 +293,7 @@
    ]
   ],
   "open": [],
-  "seconds": 39.7
+  "seconds": 43.2
  },
  {
   "id": "17",
@@ -308,7 +311,7 @@
    ]
   ],
   "open": [],
-  "seconds": 14.5
+  "seconds": 19.3
  },
  {
   "id": "18",
@@ -319,7 +322,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1262,
+  "inputs": 1296,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, ACSTTUSO: before ' ', after X'00'",
@@ -331,7 +334,7 @@
    ]
   ],
   "open": [],
-  "seconds": 39.0
+  "seconds": 42.3
  },
  {
   "id": "19",
@@ -342,10 +345,10 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 1609,
+  "inputs": 1566,
   "differences": [],
   "open": [],
-  "seconds": 51.1
+  "seconds": 52.0
  },
  {
   "id": "20",
@@ -356,10 +359,10 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 1302,
+  "inputs": 1092,
   "differences": [],
   "open": [],
-  "seconds": 67.2
+  "seconds": 67.4
  },
  {
   "id": "21",
@@ -370,14 +373,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 757,
+  "inputs": 771,
   "differences": [
    [
     "the area given back to the caller, COMM-FAIL-CODE: before '4', after '3'"
    ]
   ],
   "open": [],
-  "seconds": 27.8
+  "seconds": 31.8
  },
  {
   "id": "22",
@@ -388,7 +391,7 @@
   "status": "differs",
   "confirmed": 2,
   "extreme": false,
-  "inputs": 825,
+  "inputs": 659,
   "differences": [
    [
     "output line 2: before nothing, after 'TIMEOUT DETECTED!'"
@@ -398,7 +401,7 @@
    ]
   ],
   "open": [],
-  "seconds": 52.6
+  "seconds": 50.6
  },
  {
   "id": "23",
@@ -409,7 +412,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 945,
+  "inputs": 925,
   "differences": [
    [
     "before CICS ENQ, after CICS RETURN",
@@ -420,7 +423,7 @@
    ]
   ],
   "open": [],
-  "seconds": 40.4
+  "seconds": 39.8
  },
  {
   "id": "24",
@@ -431,7 +434,7 @@
   "status": "unsettled",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 826,
+  "inputs": 734,
   "differences": [],
   "open": [
    "line 1156: LEAP-YEAR = ZERO was never tested",
@@ -450,7 +453,7 @@
    "line 1165: IF was never run",
    "line 1166: ADD was never run"
   ],
-  "seconds": 51.1
+  "seconds": 51.2
  },
  {
   "id": "25",
@@ -461,7 +464,7 @@
   "status": "differs",
   "confirmed": 2,
   "extreme": false,
-  "inputs": 1319,
+  "inputs": 1276,
   "differences": [
    [
     "the area given back to the caller, COMM-CREDIT-SCORE: before 1, after 0"
@@ -471,7 +474,7 @@
    ]
   ],
   "open": [],
-  "seconds": 63.2
+  "seconds": 65.7
  },
  {
   "id": "26",
@@ -482,7 +485,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1183,
+  "inputs": 1497,
   "differences": [
    [
     "before CICS RETURN, after CICS ENQ",
@@ -490,7 +493,7 @@
    ]
   ],
   "open": [],
-  "seconds": 43.7
+  "seconds": 46.9
  },
  {
   "id": "27",
@@ -501,7 +504,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 358,
+  "inputs": 353,
   "differences": [
    [
     "before SQL DELETE, after nothing more",
@@ -510,7 +513,7 @@
    ]
   ],
   "open": [],
-  "seconds": 13.3
+  "seconds": 13.0
  },
  {
   "id": "28",
@@ -521,7 +524,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 711,
+  "inputs": 648,
   "differences": [
    [
     "the area given back to the caller, COMM-DEL-SUCCESS: before 'Y', after 'N'",
@@ -529,7 +532,7 @@
    ]
   ],
   "open": [],
-  "seconds": 32.1
+  "seconds": 35.4
  },
  {
   "id": "29",
@@ -540,7 +543,7 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 1151,
+  "inputs": 1234,
   "differences": [],
   "open": [],
   "seconds": 51.1
@@ -554,7 +557,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 67,
+  "inputs": 77,
   "differences": [
    [
     "SQL UPDATE, :HV-ACCOUNT-INT-RATE: before X'000010', after 1.00",
@@ -562,7 +565,7 @@
    ]
   ],
   "open": [],
-  "seconds": 3.1
+  "seconds": 3.4
  },
  {
   "id": "31",
@@ -573,14 +576,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 404,
+  "inputs": 385,
   "differences": [
    [
     "the area given back to the caller, INQACC-NEXT-STMT-DT: before 'AAAAAAAA', after X'0000000000000000'"
    ]
   ],
   "open": [],
-  "seconds": 28.9
+  "seconds": 25.6
  },
  {
   "id": "32",
@@ -591,10 +594,10 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 256,
+  "inputs": 344,
   "differences": [],
   "open": [],
-  "seconds": 41.5
+  "seconds": 51.6
  },
  {
   "id": "33",
@@ -605,13 +608,13 @@
   "status": "unsettled",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 2258,
+  "inputs": 2286,
   "differences": [],
   "open": [
    "line 272: COMM-ADDR <> SPACE was never false",
    "line 272: COMM-ADDR <> ' ' was never tested"
   ],
-  "seconds": 51.0
+  "seconds": 51.6
  },
  {
   "id": "34",
@@ -622,7 +625,7 @@
   "status": "differs",
   "confirmed": 2,
   "extreme": false,
-  "inputs": 421,
+  "inputs": 399,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, ACCOUNTO from byte 37: before '1       +1111111111.11  +1111111111.11', after '1        1111111111.11  +1111111111.11'",
@@ -642,7 +645,7 @@
    ]
   ],
   "open": [],
-  "seconds": 60.5
+  "seconds": 57.3
  },
  {
   "id": "35",
@@ -653,14 +656,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1207,
+  "inputs": 1263,
   "differences": [
    [
     "before CICS LINK CREACC, after CICS SEND MAP BNK1CA 'No overdraft allowed with this account type.'"
    ]
   ],
   "open": [],
-  "seconds": 37.8
+  "seconds": 39.6
  },
  {
   "id": "36",
@@ -671,14 +674,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 569,
+  "inputs": 479,
   "differences": [
    [
     "before CICS LINK DBCRFUN, after CICS SEND MAP BNK1CD 'Please supply a non-zero amount.'"
    ]
   ],
   "open": [],
-  "seconds": 32.3
+  "seconds": 32.8
  },
  {
   "id": "37",
@@ -689,14 +692,14 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1263,
+  "inputs": 1240,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, MESSAGEO: before 'The FROM & TO account should be different', after 'Account no 00000000 is not valid'"
    ]
   ],
   "open": [],
-  "seconds": 53.5
+  "seconds": 53.6
  },
  {
   "id": "38",
@@ -707,10 +710,10 @@
   "status": "none",
   "confirmed": 0,
   "extreme": true,
-  "inputs": 823,
+  "inputs": 695,
   "differences": [],
   "open": [],
-  "seconds": 44.8
+  "seconds": 44.6
  },
  {
   "id": "39",
@@ -721,7 +724,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 1457,
+  "inputs": 1463,
   "differences": [
    [
     "CICS LINK, COMMAREA record 1, ABND-DATE: before X'4D4152592000002000', after X'4D41525920414E4E2000'",
@@ -729,7 +732,7 @@
    ]
   ],
   "open": [],
-  "seconds": 41.2
+  "seconds": 40.5
  },
  {
   "id": "40",
@@ -740,7 +743,7 @@
   "status": "differs",
   "confirmed": 1,
   "extreme": false,
-  "inputs": 785,
+  "inputs": 721,
   "differences": [
    [
     "CICS SEND MAP, FROM record 1, SORTCO: before X'000000000000', after ' '",
@@ -752,6 +755,6 @@
    ]
   ],
   "open": [],
-  "seconds": 33.8
+  "seconds": 30.8
  }
 ]

@@ -9,7 +9,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 5.3
+  "seconds": 7.3
  },
  {
   "repository": "aws-mainframe-modernization-carddemo",
@@ -21,7 +21,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 5.1
+  "seconds": 6.0
  },
  {
   "repository": "aws-mainframe-modernization-carddemo",
@@ -33,7 +33,7 @@
   "changes": 11,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 17.1
+  "seconds": 15.1
  },
  {
   "repository": "aws-mainframe-modernization-carddemo",
@@ -45,7 +45,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 6.0
+  "seconds": 8.3
  },
  {
   "repository": "aws-mainframe-modernization-carddemo",
@@ -57,7 +57,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 20.5
+  "seconds": 23.2
  },
  {
   "repository": "aws-mainframe-modernization-carddemo",
@@ -69,7 +69,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 20.9
+  "seconds": 19.8
  },
  {
   "repository": "aws-mainframe-modernization-carddemo",
@@ -81,7 +81,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 20.8
+  "seconds": 20.4
  },
  {
   "repository": "aws-mainframe-modernization-carddemo",
@@ -93,7 +93,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 22.0
+  "seconds": 21.6
  },
  {
   "repository": "aws-mainframe-modernization-carddemo",
@@ -105,7 +105,7 @@
   "changes": 5,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 20.5
+  "seconds": 24.5
  },
  {
   "repository": "aws-mainframe-modernization-carddemo",
@@ -117,7 +117,7 @@
   "changes": 6,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 25.8
+  "seconds": 28.9
  },
  {
   "repository": "aws-mainframe-modernization-carddemo",
@@ -129,7 +129,7 @@
   "changes": 4,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 35.7
+  "seconds": 37.9
  },
  {
   "repository": "aws-mainframe-modernization-carddemo",
@@ -141,7 +141,7 @@
   "changes": 3,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 35.6
+  "seconds": 37.7
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -153,7 +153,7 @@
   "changes": 3,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 30.0
+  "seconds": 30.8
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -165,19 +165,7 @@
   "changes": 3,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 31.8
- },
- {
-  "repository": "cics-banking-sample-application-cbsa",
-  "commit": "2126f9c1b0c9485c2d33add5f13a146b88ac98be",
-  "date": "2025-12-19",
-  "title": "4q 2025 refresh (#29)",
-  "file": "src/base/cobol_src/BNK1CCS.cbl",
-  "status": "differs",
-  "changes": 3,
-  "findings": 2,
-  "confirmed": 2,
-  "seconds": 41.3
+  "seconds": 30.2
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -189,7 +177,19 @@
   "changes": 3,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 25.6
+  "seconds": 28.8
+ },
+ {
+  "repository": "cics-banking-sample-application-cbsa",
+  "commit": "2126f9c1b0c9485c2d33add5f13a146b88ac98be",
+  "date": "2025-12-19",
+  "title": "4q 2025 refresh (#29)",
+  "file": "src/base/cobol_src/BNK1CCS.cbl",
+  "status": "differs",
+  "changes": 3,
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 42.3
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -201,7 +201,7 @@
   "changes": 3,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 29.7
+  "seconds": 30.3
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -213,7 +213,7 @@
   "changes": 3,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 32.2
+  "seconds": 38.8
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -225,7 +225,7 @@
   "changes": 3,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 28.9
+  "seconds": 29.4
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -237,7 +237,7 @@
   "changes": 3,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 9.0
+  "seconds": 11.7
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -249,7 +249,7 @@
   "changes": 3,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 32.6
+  "seconds": 36.1
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -261,7 +261,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 2.0
+  "seconds": 1.9
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -273,7 +273,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 1.3
+  "seconds": 1.7
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -285,7 +285,7 @@
   "changes": 2,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 23.3
+  "seconds": 24.8
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -297,7 +297,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 19.4
+  "seconds": 21.8
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -309,7 +309,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 14.4
+  "seconds": 16.4
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -321,7 +321,7 @@
   "changes": 4,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 3.0
+  "seconds": 4.3
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -333,7 +333,7 @@
   "changes": 3,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 21.4
+  "seconds": 23.7
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -345,7 +345,7 @@
   "changes": 3,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 26.0
+  "seconds": 25.9
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -353,11 +353,11 @@
   "date": "2023-06-21",
   "title": "More validation for create customer",
   "file": "src/base/cobol_src/CRECUST.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 22.3
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 25.1
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -369,19 +369,7 @@
   "changes": 5,
   "findings": 5,
   "confirmed": 5,
-  "seconds": 45.2
- },
- {
-  "repository": "cics-banking-sample-application-cbsa",
-  "commit": "3e87c9aa2346a6ba36df5410fb350df42bbaa809",
-  "date": "2023-06-14",
-  "title": "Update INQACC.cbl",
-  "file": "src/base/cobol_src/INQACC.cbl",
-  "status": "differs",
-  "changes": 6,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 23.2
+  "seconds": 55.5
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -393,7 +381,19 @@
   "changes": 5,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 27.4
+  "seconds": 33.4
+ },
+ {
+  "repository": "cics-banking-sample-application-cbsa",
+  "commit": "3e87c9aa2346a6ba36df5410fb350df42bbaa809",
+  "date": "2023-06-14",
+  "title": "Update INQACC.cbl",
+  "file": "src/base/cobol_src/INQACC.cbl",
+  "status": "differs",
+  "changes": 6,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 26.2
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -405,7 +405,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 2.1
+  "seconds": 3.1
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -417,7 +417,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.1
+  "seconds": 0.7
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -429,7 +429,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.4
+  "seconds": 0.6
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -441,7 +441,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 16.4
+  "seconds": 15.0
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -453,7 +453,7 @@
   "changes": 3,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 25.3
+  "seconds": 25.9
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -465,7 +465,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 14.4
+  "seconds": 15.7
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -477,7 +477,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 16.6
+  "seconds": 17.4
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -489,7 +489,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 12.7
+  "seconds": 14.3
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -501,19 +501,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 11.9
- },
- {
-  "repository": "cics-banking-sample-application-cbsa",
-  "commit": "37deb0e94a279b0233abe7827e792662b304cba9",
-  "date": "2023-02-13",
-  "title": "Update COBOL and BMC source copyright",
-  "file": "src/base/cobol_src/BNK1DCS.cbl",
-  "status": "none",
-  "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 15.2
+  "seconds": 13.2
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -525,7 +513,19 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 13.5
+  "seconds": 14.1
+ },
+ {
+  "repository": "cics-banking-sample-application-cbsa",
+  "commit": "37deb0e94a279b0233abe7827e792662b304cba9",
+  "date": "2023-02-13",
+  "title": "Update COBOL and BMC source copyright",
+  "file": "src/base/cobol_src/BNK1DCS.cbl",
+  "status": "none",
+  "changes": 1,
+  "findings": 0,
+  "confirmed": 0,
+  "seconds": 16.7
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -537,7 +537,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 2.0
+  "seconds": 2.8
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -561,7 +561,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.3
+  "seconds": 0.4
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -585,7 +585,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.5
+  "seconds": 0.4
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -597,7 +597,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.3
+  "seconds": 0.5
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -609,7 +609,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 16.1
+  "seconds": 15.7
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -621,7 +621,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 14.7
+  "seconds": 15.7
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -633,7 +633,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 2.4
+  "seconds": 2.6
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -645,7 +645,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 17.4
+  "seconds": 19.6
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -657,7 +657,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 12.9
+  "seconds": 14.3
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -669,7 +669,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 5.6
+  "seconds": 6.6
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -705,7 +705,7 @@
   "changes": 2,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 13.4
+  "seconds": 13.6
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -717,7 +717,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 18.6
+  "seconds": 18.3
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -729,7 +729,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 5.1
+  "seconds": 6.7
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -741,7 +741,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.8
+  "seconds": 1.0
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -753,7 +753,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 15.8
+  "seconds": 16.4
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -765,7 +765,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 9.1
+  "seconds": 9.8
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -777,7 +777,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 13.7
+  "seconds": 14.9
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -789,7 +789,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 15.9
+  "seconds": 15.6
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -801,7 +801,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 2.9
+  "seconds": 2.7
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -813,19 +813,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 17.7
- },
- {
-  "repository": "cics-banking-sample-application-cbsa",
-  "commit": "a5ed7556f41270f9aa26e1a4f1bf7cd737baed29",
-  "date": "2022-12-14",
-  "title": "11th copyright update",
-  "file": "src/base/cobol_src/DELACC.cbl",
-  "status": "none",
-  "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 5.9
+  "seconds": 19.2
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -837,7 +825,19 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 14.5
+  "seconds": 14.1
+ },
+ {
+  "repository": "cics-banking-sample-application-cbsa",
+  "commit": "a5ed7556f41270f9aa26e1a4f1bf7cd737baed29",
+  "date": "2022-12-14",
+  "title": "11th copyright update",
+  "file": "src/base/cobol_src/DELACC.cbl",
+  "status": "none",
+  "changes": 1,
+  "findings": 0,
+  "confirmed": 0,
+  "seconds": 7.2
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -868,24 +868,24 @@
   "commit": "a5ed7556f41270f9aa26e1a4f1bf7cd737baed29",
   "date": "2022-12-14",
   "title": "11th copyright update",
-  "file": "src/base/cobol_src/INQACC.cbl",
+  "file": "src/base/cobol_src/DELCUS.cbl",
   "status": "none",
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 12.7
+  "seconds": 17.8
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
   "commit": "a5ed7556f41270f9aa26e1a4f1bf7cd737baed29",
   "date": "2022-12-14",
   "title": "11th copyright update",
-  "file": "src/base/cobol_src/DELCUS.cbl",
+  "file": "src/base/cobol_src/INQACC.cbl",
   "status": "none",
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 18.9
+  "seconds": 13.1
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -897,7 +897,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 6.5
+  "seconds": 6.7
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -909,7 +909,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.9
+  "seconds": 1.1
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -921,7 +921,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 15.3
+  "seconds": 15.5
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -933,7 +933,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 9.9
+  "seconds": 10.3
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -945,7 +945,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 14.5
+  "seconds": 15.3
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -957,7 +957,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 15.2
+  "seconds": 15.8
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -969,7 +969,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 14.8
+  "seconds": 15.0
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -981,7 +981,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 17.2
+  "seconds": 17.9
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -1005,7 +1005,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 15.1
+  "seconds": 11.6
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -1017,7 +1017,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 16.3
+  "seconds": 15.7
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -1029,7 +1029,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 13.5
+  "seconds": 14.7
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -1041,7 +1041,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 2.2
+  "seconds": 3.3
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -1105,15 +1105,15 @@
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
-  "commit": "9a64b8fe4aca7a1dc177d9757a44d44f8703d2a7",
+  "commit": "b343e1ee96c5ff7c2f556e39dc09d275da4dd4d3",
   "date": "2022-12-14",
-  "title": "10th copyright update",
-  "file": "src/base/cobol_src/BNK1UAC.cbl",
+  "title": "9th copyright update",
+  "file": "src/base/cobol_src/ABNDPROC.cbl",
   "status": "none",
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 15.8
+  "seconds": 2.4
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -1125,19 +1125,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.3
- },
- {
-  "repository": "cics-banking-sample-application-cbsa",
-  "commit": "b343e1ee96c5ff7c2f556e39dc09d275da4dd4d3",
-  "date": "2022-12-14",
-  "title": "9th copyright update",
-  "file": "src/base/cobol_src/ABNDPROC.cbl",
-  "status": "none",
-  "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 2.3
+  "seconds": 0.2
  },
  {
   "repository": "cics-banking-sample-application-cbsa",
@@ -1152,16 +1140,16 @@
   "seconds": 0.6
  },
  {
-  "repository": "cics-genapp",
-  "commit": "deef25c6d9cbeb6f730246456fab649f0b59a93c",
-  "date": "2023-11-15",
-  "title": "COBOL updates and fixes",
-  "file": "base/src/lgucdb01.cbl",
-  "status": "differs",
+  "repository": "cics-banking-sample-application-cbsa",
+  "commit": "9a64b8fe4aca7a1dc177d9757a44d44f8703d2a7",
+  "date": "2022-12-14",
+  "title": "10th copyright update",
+  "file": "src/base/cobol_src/BNK1UAC.cbl",
+  "status": "none",
   "changes": 1,
-  "findings": 1,
+  "findings": 0,
   "confirmed": 0,
-  "seconds": 3.9
+  "seconds": 15.7
  },
  {
   "repository": "cics-genapp",
@@ -1173,7 +1161,19 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 0,
-  "seconds": 4.7
+  "seconds": 5.0
+ },
+ {
+  "repository": "cics-genapp",
+  "commit": "deef25c6d9cbeb6f730246456fab649f0b59a93c",
+  "date": "2023-11-15",
+  "title": "COBOL updates and fixes",
+  "file": "base/src/lgucdb01.cbl",
+  "status": "differs",
+  "changes": 1,
+  "findings": 1,
+  "confirmed": 0,
+  "seconds": 4.9
  },
  {
   "repository": "cics-genapp",
@@ -1185,7 +1185,7 @@
   "changes": 2,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 2.6
+  "seconds": 3.7
  },
  {
   "repository": "cics-genapp",
@@ -1197,7 +1197,7 @@
   "changes": 3,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 2.0
+  "seconds": 2.1
  },
  {
   "repository": "cics-genapp",
@@ -1209,7 +1209,7 @@
   "changes": 2,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 7.2
+  "seconds": 7.3
  },
  {
   "repository": "cics-genapp",
@@ -1221,7 +1221,7 @@
   "changes": 3,
   "findings": 2,
   "confirmed": 1,
-  "seconds": 17.9
+  "seconds": 17.3
  },
  {
   "repository": "cics-genapp",
@@ -1233,7 +1233,7 @@
   "changes": 7,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 2.3
+  "seconds": 3.0
  },
  {
   "repository": "cics-genapp",
@@ -1245,7 +1245,7 @@
   "changes": 2,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 11.3
+  "seconds": 13.2
  },
  {
   "repository": "cics-genapp",
@@ -1257,19 +1257,7 @@
   "changes": 7,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 20.7
- },
- {
-  "repository": "cics-genapp",
-  "commit": "dc26b265071b7d383167d563ca3e3fe8b772ac9b",
-  "date": "2023-11-01",
-  "title": "COBOL updates and fixes",
-  "file": "base/src/lgdpol01.cbl",
-  "status": "differs",
-  "changes": 3,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 5.7
+  "seconds": 22.0
  },
  {
   "repository": "cics-genapp",
@@ -1281,7 +1269,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 8.1
+  "seconds": 6.8
  },
  {
   "repository": "cics-genapp",
@@ -1293,7 +1281,19 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 1.6
+  "seconds": 1.5
+ },
+ {
+  "repository": "cics-genapp",
+  "commit": "dc26b265071b7d383167d563ca3e3fe8b772ac9b",
+  "date": "2023-11-01",
+  "title": "COBOL updates and fixes",
+  "file": "base/src/lgdpol01.cbl",
+  "status": "differs",
+  "changes": 3,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 6.7
  },
  {
   "repository": "cics-genapp",
@@ -1315,7 +1315,7 @@
   "file": "base/src/lgipdb01.cbl",
   "status": "refused",
   "detail": "SET ADDRESS OF ... TO pointer",
-  "seconds": 0.4
+  "seconds": 0.3
  },
  {
   "repository": "cics-genapp",
@@ -1327,19 +1327,7 @@
   "changes": 5,
   "findings": 2,
   "confirmed": 1,
-  "seconds": 3.0
- },
- {
-  "repository": "cics-genapp",
-  "commit": "dc26b265071b7d383167d563ca3e3fe8b772ac9b",
-  "date": "2023-11-01",
-  "title": "COBOL updates and fixes",
-  "file": "base/src/lgicus01.cbl",
-  "status": "differs",
-  "changes": 6,
-  "findings": 2,
-  "confirmed": 1,
-  "seconds": 8.7
+  "seconds": 3.2
  },
  {
   "repository": "cics-genapp",
@@ -1351,7 +1339,19 @@
   "changes": 2,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.9
+  "seconds": 1.0
+ },
+ {
+  "repository": "cics-genapp",
+  "commit": "dc26b265071b7d383167d563ca3e3fe8b772ac9b",
+  "date": "2023-11-01",
+  "title": "COBOL updates and fixes",
+  "file": "base/src/lgicus01.cbl",
+  "status": "differs",
+  "changes": 6,
+  "findings": 2,
+  "confirmed": 1,
+  "seconds": 9.7
  },
  {
   "repository": "cics-genapp",
@@ -1363,7 +1363,7 @@
   "changes": 4,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 3.2
+  "seconds": 2.5
  },
  {
   "repository": "cics-genapp",
@@ -1375,7 +1375,7 @@
   "changes": 2,
   "findings": 2,
   "confirmed": 1,
-  "seconds": 6.3
+  "seconds": 6.4
  },
  {
   "repository": "cics-genapp",
@@ -1387,7 +1387,7 @@
   "changes": 3,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 2.0
+  "seconds": 1.7
  },
  {
   "repository": "cics-genapp",
@@ -1399,7 +1399,7 @@
   "changes": 4,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 10.0
+  "seconds": 12.6
  },
  {
   "repository": "cics-genapp",
@@ -1409,21 +1409,9 @@
   "file": "base/src/lgtestp4.cbl",
   "status": "differs",
   "changes": 11,
-  "findings": 8,
-  "confirmed": 8,
-  "seconds": 35.3
- },
- {
-  "repository": "cics-genapp",
-  "commit": "dc26b265071b7d383167d563ca3e3fe8b772ac9b",
-  "date": "2023-11-01",
-  "title": "COBOL updates and fixes",
-  "file": "base/src/lgupol01.cbl",
-  "status": "differs",
-  "changes": 6,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 4.9
+  "findings": 7,
+  "confirmed": 7,
+  "seconds": 37.2
  },
  {
   "repository": "cics-genapp",
@@ -1435,7 +1423,19 @@
   "changes": 2,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 19.9
+  "seconds": 20.2
+ },
+ {
+  "repository": "cics-genapp",
+  "commit": "dc26b265071b7d383167d563ca3e3fe8b772ac9b",
+  "date": "2023-11-01",
+  "title": "COBOL updates and fixes",
+  "file": "base/src/lgupol01.cbl",
+  "status": "differs",
+  "changes": 6,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 5.6
  },
  {
   "repository": "cics-async-api-credit-card-application-example",
@@ -1447,7 +1447,7 @@
   "changes": 2,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 3.0
+  "seconds": 3.1
  },
  {
   "repository": "cics-async-api-redbooks",
@@ -1459,7 +1459,7 @@
   "changes": 6,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.8
+  "seconds": 1.0
  },
  {
   "repository": "cics-async-api-credit-card-application-example",
@@ -1471,7 +1471,7 @@
   "changes": 5,
   "findings": 5,
   "confirmed": 5,
-  "seconds": 7.8
+  "seconds": 9.2
  },
  {
   "repository": "cics-async-api-redbooks",
@@ -1483,7 +1483,7 @@
   "changes": 11,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 4.0
+  "seconds": 4.6
  },
  {
   "repository": "cics-async-api-redbooks",
@@ -1495,7 +1495,7 @@
   "changes": 5,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 3.4
+  "seconds": 3.1
  },
  {
   "repository": "dbb-zappbuild",
@@ -1514,24 +1514,12 @@
   "commit": "4ba55c9cdbd9103ea83f85c36c18dd49e476cf26",
   "date": "2026-02-16",
   "title": "Tidying the MortgageApplication sample (#669)",
-  "file": "samples/MortgageApplication/cobol/epscmort.cbl",
-  "status": "none",
-  "changes": 2,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 17.0
- },
- {
-  "repository": "dbb-zappbuild",
-  "commit": "4ba55c9cdbd9103ea83f85c36c18dd49e476cf26",
-  "date": "2026-02-16",
-  "title": "Tidying the MortgageApplication sample (#669)",
   "file": "samples/MortgageApplication/cobol/epsmpmt.cbl",
   "status": "none",
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.3
+  "seconds": 0.4
  },
  {
   "repository": "dbb-zappbuild",
@@ -1543,7 +1531,19 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 1.0
+  "seconds": 1.2
+ },
+ {
+  "repository": "cobol-programming-course",
+  "commit": "f961f3962b581793d9bdbfc6af78c62730e0c9a8",
+  "date": "2022-10-27",
+  "title": "Handling SQL error codes",
+  "file": "COBOL Programming Course #3 - Advanced Topics/Labs/cbl/CBLDB23.cbl",
+  "status": "differs",
+  "changes": 8,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 4.7
  },
  {
   "repository": "dbb-zappbuild",
@@ -1555,43 +1555,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 16.5
- },
- {
-  "repository": "cobol-programming-course",
-  "commit": "f961f3962b581793d9bdbfc6af78c62730e0c9a8",
-  "date": "2022-10-27",
-  "title": "Handling SQL error codes",
-  "file": "COBOL Programming Course #3 - Advanced Topics/Labs/cbl/CBLDB23.cbl",
-  "status": "differs",
-  "changes": 8,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 12.9
- },
- {
-  "repository": "zopeneditor-sample",
-  "commit": "15ec0a1bd6b729a7a44f3f10a38af7906e622cd9",
-  "date": "2021-03-18",
-  "title": "Updates for Z Open Editor v1.2.0",
-  "file": "COBOL/SAM1.cbl",
-  "status": "none",
-  "changes": 2,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 21.4
- },
- {
-  "repository": "cobol-programming-course",
-  "commit": "2e444d9dfd5e7b4edb77484c4f45b6122e5b7586",
-  "date": "2022-10-25",
-  "title": "Handling SQL error codes",
-  "file": "COBOL Programming Course #3 - Advanced Topics/Labs/cbl/CBLDB21.cbl",
-  "status": "differs",
-  "changes": 5,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 4.0
+  "seconds": 16.3
  },
  {
   "repository": "cobol-programming-course",
@@ -1602,32 +1566,20 @@
   "status": "differs",
   "changes": 8,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 18.7
+  "confirmed": 1,
+  "seconds": 4.9
  },
  {
   "repository": "cobol-programming-course",
-  "commit": "0bf1f3590a3566c2c91651f28c91a3c3b2dcf927",
+  "commit": "2e444d9dfd5e7b4edb77484c4f45b6122e5b7586",
   "date": "2022-10-25",
-  "title": "Typo correction",
-  "file": "COBOL Programming Course #3 - Advanced Topics/Challenges/Debugging/cbl/CBL0106C.cbl",
-  "status": "differs",
-  "changes": 1,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 15.0
- },
- {
-  "repository": "cobol-programming-course",
-  "commit": "697cde43f36a0fd13ee7b538a9477105a124e9e1",
-  "date": "2022-10-19",
-  "title": "Error handling after increasing the array index",
-  "file": "COBOL Programming Course #3 - Advanced Topics/Challenges/Debugging/cbl/CBL0106C.cbl",
+  "title": "Handling SQL error codes",
+  "file": "COBOL Programming Course #3 - Advanced Topics/Labs/cbl/CBLDB21.cbl",
   "status": "differs",
   "changes": 5,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 24.4
+  "confirmed": 1,
+  "seconds": 4.8
  },
  {
   "repository": "cobol-programming-course",
@@ -1639,7 +1591,19 @@
   "changes": 2,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 21.3
+  "seconds": 6.1
+ },
+ {
+  "repository": "cobol-programming-course",
+  "commit": "697cde43f36a0fd13ee7b538a9477105a124e9e1",
+  "date": "2022-10-19",
+  "title": "Error handling after increasing the array index",
+  "file": "COBOL Programming Course #3 - Advanced Topics/Challenges/Debugging/cbl/CBL0106C.cbl",
+  "status": "differs",
+  "changes": 5,
+  "findings": 3,
+  "confirmed": 2,
+  "seconds": 22.9
  },
  {
   "repository": "cobol-programming-course",
@@ -1651,7 +1615,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 1.8
+  "seconds": 2.2
  },
  {
   "repository": "cobol-programming-course",
@@ -1663,7 +1627,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 1.5
+  "seconds": 1.8
  },
  {
   "repository": "cobol-programming-course",
@@ -1687,7 +1651,7 @@
   "changes": 0,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.0
+  "seconds": 0.1
  },
  {
   "repository": "cobol-programming-course",
@@ -1711,7 +1675,7 @@
   "changes": 0,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.0
+  "seconds": 0.1
  },
  {
   "repository": "cobol-programming-course",
@@ -1723,7 +1687,7 @@
   "changes": 0,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.1
+  "seconds": 0.0
  },
  {
   "repository": "cobol-programming-course",
@@ -1735,7 +1699,7 @@
   "changes": 0,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.0
+  "seconds": 0.1
  },
  {
   "repository": "cobol-programming-course",
@@ -1771,7 +1735,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 1.5
+  "seconds": 2.1
  },
  {
   "repository": "cobol-programming-course",
@@ -1783,7 +1747,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 1.4
+  "seconds": 1.9
  },
  {
   "repository": "cobol-programming-course",
@@ -1795,7 +1759,7 @@
   "changes": 2,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 22.7
+  "seconds": 12.8
  },
  {
   "repository": "cobol-programming-course",
@@ -1807,7 +1771,7 @@
   "changes": 3,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 16.0
+  "seconds": 18.3
  },
  {
   "repository": "cobol-programming-course",
@@ -1819,7 +1783,7 @@
   "changes": 3,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 18.5
+  "seconds": 20.3
  },
  {
   "repository": "cobol-programming-course",
@@ -1831,7 +1795,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 6.2
+  "seconds": 6.0
  },
  {
   "repository": "cobol-programming-course",
@@ -1841,7 +1805,7 @@
   "file": "COBOL Programming Course #1 - Getting Started/Labs/cbl/CBL0002.cobol",
   "status": "broken",
   "detail": "the old version cannot be run: PRINT-REX is not defined",
-  "seconds": 0.1
+  "seconds": 0.3
  },
  {
   "repository": "cobol-programming-course",
@@ -1853,7 +1817,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 23.7
+  "seconds": 22.9
  },
  {
   "repository": "cobol-programming-course",
@@ -1865,19 +1829,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 7.3
- },
- {
-  "repository": "cobol-programming-course",
-  "commit": "bb1a6f13f8b01a9a9eb80eb15e8350b2668e85d0",
-  "date": "2021-01-27",
-  "title": "Replace STOP RUN with GOBACK",
-  "file": "COBOL Programming Course #1 - Getting Started/Labs/cbl/CBL0005.cobol",
-  "status": "none",
-  "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 6.3
+  "seconds": 6.8
  },
  {
   "repository": "cobol-programming-course",
@@ -1889,7 +1841,19 @@
   "changes": 2,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 24.0
+  "seconds": 24.2
+ },
+ {
+  "repository": "cobol-programming-course",
+  "commit": "bb1a6f13f8b01a9a9eb80eb15e8350b2668e85d0",
+  "date": "2021-01-27",
+  "title": "Replace STOP RUN with GOBACK",
+  "file": "COBOL Programming Course #1 - Getting Started/Labs/cbl/CBL0005.cobol",
+  "status": "none",
+  "changes": 1,
+  "findings": 0,
+  "confirmed": 0,
+  "seconds": 6.7
  },
  {
   "repository": "cobol-programming-course",
@@ -1901,7 +1865,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 9.3
+  "seconds": 8.9
  },
  {
   "repository": "cobol-programming-course",
@@ -1913,7 +1877,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 8.7
+  "seconds": 8.5
  },
  {
   "repository": "cobol-programming-course",
@@ -1923,7 +1887,7 @@
   "file": "COBOL Programming Course #1 - Getting Started/Labs/cbl/CBL0009.cobol",
   "status": "broken",
   "detail": "the old version cannot be run: TLIMIT is not defined",
-  "seconds": 0.3
+  "seconds": 0.2
  },
  {
   "repository": "cobol-programming-course",
@@ -1935,7 +1899,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 9.5
+  "seconds": 9.7
  },
  {
   "repository": "cobol-programming-course",
@@ -1947,7 +1911,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 8.3
+  "seconds": 8.5
  },
  {
   "repository": "cobol-programming-course",
@@ -1993,7 +1957,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 10.4
+  "seconds": 10.0
  },
  {
   "repository": "cobol-programming-course",
@@ -2005,7 +1969,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 11.7
+  "seconds": 12.4
  },
  {
   "repository": "cobol-programming-course",
@@ -2016,8 +1980,8 @@
   "status": "differs",
   "changes": 2,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 2.3
+  "confirmed": 1,
+  "seconds": 2.5
  },
  {
   "repository": "cobol-programming-course",
@@ -2029,7 +1993,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 0,
-  "seconds": 0.5
+  "seconds": 0.6
  },
  {
   "repository": "cobol-programming-course",
@@ -2041,7 +2005,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 11.7
+  "seconds": 13.0
  },
  {
   "repository": "cobol-programming-course",
@@ -2053,7 +2017,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.2
+  "seconds": 0.3
  },
  {
   "repository": "cobol-programming-course",
@@ -2064,8 +2028,8 @@
   "status": "differs",
   "changes": 3,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 2.7
+  "confirmed": 1,
+  "seconds": 2.6
  },
  {
   "repository": "cobol-programming-course",
@@ -2075,7 +2039,7 @@
   "file": "Labs/cbl/CBL0002.cobol",
   "status": "broken",
   "detail": "the old version cannot be run: PRINT-REX is not defined",
-  "seconds": 0.1
+  "seconds": 0.2
  },
  {
   "repository": "cobol-programming-course",
@@ -2087,7 +2051,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.1
+  "seconds": 0.2
  },
  {
   "repository": "cobol-programming-course",
@@ -2099,7 +2063,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.3
+  "seconds": 0.4
  },
  {
   "repository": "cobol-programming-course",
@@ -2133,7 +2097,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.0
+  "seconds": 0.1
  },
  {
   "repository": "cobol-check",
@@ -2155,7 +2119,7 @@
   "changes": 4,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.2
+  "seconds": 0.3
  },
  {
   "repository": "cobol-check",
@@ -2179,7 +2143,7 @@
   "changes": 2,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 7.8
+  "seconds": 10.6
  },
  {
   "repository": "cobol-check",
@@ -2205,15 +2169,15 @@
  },
  {
   "repository": "cobol-check",
-  "commit": "490eb9d70df9029a51e401a269c6f3e90780aace",
-  "date": "2025-03-06",
-  "title": "test updated",
-  "file": "src/main/cobol/GREETING.CBL",
-  "status": "unsettled",
-  "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 2.9
+  "commit": "b346ccb8db571de5cf3354e8b4c572230210beb5",
+  "date": "2025-02-12",
+  "title": "replace",
+  "file": "src/main/cobol/BIPM012.CBL",
+  "status": "differs",
+  "changes": 4,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 1.0
  },
  {
   "repository": "cobol-check",
@@ -2235,7 +2199,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.2
+  "seconds": 0.1
  },
  {
   "repository": "cobol-check",
@@ -2251,15 +2215,15 @@
  },
  {
   "repository": "cobol-check",
-  "commit": "b346ccb8db571de5cf3354e8b4c572230210beb5",
-  "date": "2025-02-12",
-  "title": "replace",
-  "file": "src/main/cobol/BIPM012.CBL",
-  "status": "differs",
-  "changes": 4,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 0.8
+  "commit": "490eb9d70df9029a51e401a269c6f3e90780aace",
+  "date": "2025-03-06",
+  "title": "test updated",
+  "file": "src/main/cobol/GREETING.CBL",
+  "status": "none",
+  "changes": 1,
+  "findings": 0,
+  "confirmed": 0,
+  "seconds": 2.8
  },
  {
   "repository": "cobol-check",
@@ -2271,7 +2235,7 @@
   "changes": 19,
   "findings": 3,
   "confirmed": 3,
-  "seconds": 8.3
+  "seconds": 10.8
  },
  {
   "repository": "cobol-check",
@@ -2295,7 +2259,7 @@
   "changes": 5,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 15.0
+  "seconds": 15.6
  },
  {
   "repository": "cobol-check",
@@ -2319,7 +2283,7 @@
   "changes": 3,
   "findings": 1,
   "confirmed": 0,
-  "seconds": 1.0
+  "seconds": 1.2
  },
  {
   "repository": "cobol-check",
@@ -2331,7 +2295,7 @@
   "changes": 4,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.1
+  "seconds": 0.2
  },
  {
   "repository": "cobol-check",
@@ -2343,7 +2307,7 @@
   "changes": 3,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 4.1
+  "seconds": 4.8
  },
  {
   "repository": "cobol-check",
@@ -2355,7 +2319,7 @@
   "changes": 24,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 13.3
+  "seconds": 15.7
  },
  {
   "repository": "cobol-check",
@@ -2379,19 +2343,7 @@
   "changes": 24,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 2.7
- },
- {
-  "repository": "cobol-check",
-  "commit": "f4c4acda0ebee429b1bd529e57f0ad5d55a9940e",
-  "date": "2022-07-15",
-  "title": "- Updated help info to be up-to-date - excluded cobol check distribution zip from git-ignore - Changed to version 0.2.0 - Fixed Info log about test suite error log, not being the correct message. - Fixed warning messages from GnuCOBOL, due to empty paragraphs. - Updated readme and changelog",
-  "file": "CC##99.CBL",
-  "status": "differs",
-  "changes": 49,
-  "findings": 5,
-  "confirmed": 5,
-  "seconds": 28.5
+  "seconds": 3.6
  },
  {
   "repository": "cobol-check",
@@ -2407,6 +2359,18 @@
  },
  {
   "repository": "cobol-check",
+  "commit": "052b3f2746c185e3645c2e26c89f8ba1921c193a",
+  "date": "2022-02-03",
+  "title": "- Added mocking of call statements - Fixed bug, where the end of a SECTION/PARAGRAPH would be found prematurely, when inserting \"END-EVALUATE\" to end the generated mock EVALUATE. - A mock can now have a list of arguments",
+  "file": "src/main/cobol/MOCKTEST.CBL",
+  "status": "unsettled",
+  "changes": 2,
+  "findings": 0,
+  "confirmed": 0,
+  "seconds": 0.1
+ },
+ {
+  "repository": "cobol-check",
   "commit": "11984e8943b05c34474dccea82d6b32d82659564",
   "date": "2021-12-14",
   "title": "Merged main into this branch",
@@ -2415,7 +2379,7 @@
   "changes": 10,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.1
+  "seconds": 0.2
  },
  {
   "repository": "cobol-check",
@@ -2439,31 +2403,31 @@
   "changes": 7,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.1
+  "seconds": 0.2
  },
  {
   "repository": "cobol-check",
-  "commit": "052b3f2746c185e3645c2e26c89f8ba1921c193a",
-  "date": "2022-02-03",
-  "title": "- Added mocking of call statements - Fixed bug, where the end of a SECTION/PARAGRAPH would be found prematurely, when inserting \"END-EVALUATE\" to end the generated mock EVALUATE. - A mock can now have a list of arguments",
-  "file": "src/main/cobol/MOCKTEST.CBL",
-  "status": "unsettled",
-  "changes": 2,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 0.5
- },
- {
-  "repository": "cobol-check",
-  "commit": "7d957d5a577dee7b9dae587ae1c9cf3163acf2d5",
-  "date": "2021-10-08",
+  "commit": "07969c5d74f0ee0a49b1351c35147353bf45213a",
+  "date": "2021-10-12",
   "title": "item # 146 Refactor Generator and its dependencies to comply with architecture.",
   "file": "CC##99.CBL",
   "status": "differs",
   "changes": 9,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 3.2
+  "seconds": 4.1
+ },
+ {
+  "repository": "cobol-check",
+  "commit": "f4c4acda0ebee429b1bd529e57f0ad5d55a9940e",
+  "date": "2022-07-15",
+  "title": "- Updated help info to be up-to-date - excluded cobol check distribution zip from git-ignore - Changed to version 0.2.0 - Fixed Info log about test suite error log, not being the correct message. - Fixed warning messages from GnuCOBOL, due to empty paragraphs. - Updated readme and changelog",
+  "file": "CC##99.CBL",
+  "status": "differs",
+  "changes": 49,
+  "findings": 5,
+  "confirmed": 5,
+  "seconds": 38.1
  },
  {
   "repository": "cobol-check",
@@ -2479,18 +2443,6 @@
  },
  {
   "repository": "cobol-check",
-  "commit": "07969c5d74f0ee0a49b1351c35147353bf45213a",
-  "date": "2021-10-12",
-  "title": "item # 146 Refactor Generator and its dependencies to comply with architecture.",
-  "file": "CC##99.CBL",
-  "status": "differs",
-  "changes": 9,
-  "findings": 2,
-  "confirmed": 2,
-  "seconds": 3.6
- },
- {
-  "repository": "cobol-check",
   "commit": "07480f896695d3ed30730c79611532be2bc0ecd7",
   "date": "2021-02-08",
   "title": "item #83 simplified config file and cleaned up comments",
@@ -2499,7 +2451,19 @@
   "changes": 0,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.3
+  "seconds": 0.4
+ },
+ {
+  "repository": "cobol-check",
+  "commit": "7d957d5a577dee7b9dae587ae1c9cf3163acf2d5",
+  "date": "2021-10-08",
+  "title": "item # 146 Refactor Generator and its dependencies to comply with architecture.",
+  "file": "CC##99.CBL",
+  "status": "differs",
+  "changes": 9,
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 3.7
  },
  {
   "repository": "cobol-check",
@@ -2511,7 +2475,7 @@
   "changes": 2,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 1.3
+  "seconds": 1.8
  },
  {
   "repository": "cobol-check",
@@ -2535,7 +2499,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.0
+  "seconds": 0.1
  },
  {
   "repository": "cobol-check",
@@ -2547,7 +2511,7 @@
   "changes": 2,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 1.7
+  "seconds": 1.9
  },
  {
   "repository": "cobol-check",
@@ -2559,7 +2523,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.0
+  "seconds": 0.1
  },
  {
   "repository": "cobol-check",
@@ -2571,7 +2535,7 @@
   "changes": 4,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 2.5
+  "seconds": 3.0
  },
  {
   "repository": "cobol-check",
@@ -2583,7 +2547,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.0
+  "seconds": 0.1
  },
  {
   "repository": "cobol-check",
@@ -2595,7 +2559,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 1.1
+  "seconds": 1.4
  },
  {
   "repository": "cobol-check",
@@ -2607,7 +2571,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.2
+  "seconds": 0.3
  },
  {
   "repository": "cobol-check",
@@ -2619,19 +2583,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 1.2
- },
- {
-  "repository": "cobol-check",
-  "commit": "3d6c612dcbfaf8f7859e7ec4f830272090faa487",
-  "date": "2021-01-28",
-  "title": "item #65 alpha and 88-level negative compares supported",
-  "file": "GREETINGT.CBL",
-  "status": "differs",
-  "changes": 1,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 0.3
+  "seconds": 1.3
  },
  {
   "repository": "cobol-check",
@@ -2643,7 +2595,19 @@
   "changes": 31,
   "findings": 5,
   "confirmed": 5,
-  "seconds": 6.7
+  "seconds": 7.6
+ },
+ {
+  "repository": "cobol-check",
+  "commit": "3d6c612dcbfaf8f7859e7ec4f830272090faa487",
+  "date": "2021-01-28",
+  "title": "item #65 alpha and 88-level negative compares supported",
+  "file": "GREETINGT.CBL",
+  "status": "differs",
+  "changes": 1,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 1.5
  },
  {
   "repository": "cobol-check",
@@ -2655,7 +2619,7 @@
   "changes": 2,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 1.4
+  "seconds": 1.6
  },
  {
   "repository": "cobol-check",
@@ -2667,19 +2631,19 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 1.1
+  "seconds": 1.3
  },
  {
   "repository": "cobol-check",
-  "commit": "8edcf8437f8746b24331244da9e0d5d79f22c6f4",
-  "date": "2021-01-27",
-  "title": "closes #59 handle qualified data item names in EXPECT",
-  "file": "GREETINGT.CBL",
+  "commit": "5ecf422e2b48a96238956e0f873c1491d2201509",
+  "date": "2021-01-28",
+  "title": "item #56 KeywordExtractor now handles multi-word tokens",
+  "file": "FILECOPYT.CBL",
   "status": "differs",
-  "changes": 1,
+  "changes": 2,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 0.3
+  "confirmed": 1,
+  "seconds": 1.6
  },
  {
   "repository": "cobol-check",
@@ -2693,27 +2657,27 @@
  },
  {
   "repository": "cobol-check",
-  "commit": "5ecf422e2b48a96238956e0f873c1491d2201509",
-  "date": "2021-01-28",
-  "title": "item #56 KeywordExtractor now handles multi-word tokens",
-  "file": "FILECOPYT.CBL",
+  "commit": "8edcf8437f8746b24331244da9e0d5d79f22c6f4",
+  "date": "2021-01-27",
+  "title": "closes #59 handle qualified data item names in EXPECT",
+  "file": "GREETINGT.CBL",
   "status": "differs",
-  "changes": 2,
+  "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 1.3
+  "seconds": 1.4
  },
  {
   "repository": "cobol-check",
-  "commit": "15012ba67f04298ac950bfd2383319ca89e1628a",
+  "commit": "3a179a07da75aace82fc4baf1bff28d8c4500421",
   "date": "2021-01-24",
-  "title": "closes #57 multiple program names specified on command line",
-  "file": "GREETINGT.CBL",
-  "status": "differs",
-  "changes": 3,
-  "findings": 1,
+  "title": "closes #51 stub all batch file I/O statements",
+  "file": "src/main/cobol/FILECOPY/FILECOPY.CBL",
+  "status": "none",
+  "changes": 1,
+  "findings": 0,
   "confirmed": 0,
-  "seconds": 0.7
+  "seconds": 3.8
  },
  {
   "repository": "cobol-check",
@@ -2727,15 +2691,15 @@
  },
  {
   "repository": "cobol-check",
-  "commit": "3a179a07da75aace82fc4baf1bff28d8c4500421",
+  "commit": "15012ba67f04298ac950bfd2383319ca89e1628a",
   "date": "2021-01-24",
-  "title": "closes #51 stub all batch file I/O statements",
-  "file": "src/main/cobol/FILECOPY/FILECOPY.CBL",
-  "status": "none",
-  "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 3.0
+  "title": "closes #57 multiple program names specified on command line",
+  "file": "GREETINGT.CBL",
+  "status": "differs",
+  "changes": 3,
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 4.1
  },
  {
   "repository": "cobol-check",
@@ -2767,7 +2731,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.2
+  "seconds": 0.3
  },
  {
   "repository": "cobol-check",
@@ -2801,7 +2765,7 @@
   "changes": 0,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.1
+  "seconds": 0.2
  },
  {
   "repository": "cobol-check",
@@ -2811,9 +2775,9 @@
   "file": "GREETINGT.CBL",
   "status": "differs",
   "changes": 6,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 1.0
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 5.1
  },
  {
   "repository": "cobol-check",
@@ -2821,11 +2785,11 @@
   "date": "2021-01-07",
   "title": "Improved pass/fail display formatting in ZUTZCPD and ZUTZCWS",
   "file": "src/main/cobol/GREETING/GREETING.CBL",
-  "status": "unsettled",
+  "status": "none",
   "changes": 3,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 4.4
+  "seconds": 5.4
  },
  {
   "repository": "cobol-check",
@@ -2836,8 +2800,20 @@
   "status": "differs",
   "changes": 5,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 0.2
+  "confirmed": 1,
+  "seconds": 1.4
+ },
+ {
+  "repository": "cobol-check",
+  "commit": "3aaac499eedd35631bae8deb52aac0f484a0acc8",
+  "date": "2021-01-22",
+  "title": "Generator refactoring in prep for Procedure I/O statement processing",
+  "file": "src/main/cobol/FILECOPY/FILECOPY.CBL",
+  "status": "differs",
+  "changes": 11,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 14.8
  },
  {
   "repository": "cobol-check",
@@ -2847,21 +2823,9 @@
   "file": "GREETINGT.CBL",
   "status": "differs",
   "changes": 3,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 0.4
- },
- {
-  "repository": "cobol-check",
-  "commit": "b27cd62eb6a6957dc61787ffb8112db8cee4033c",
-  "date": "2021-01-07",
-  "title": "closes #49 basic equal comparison of numeric result",
-  "file": "src/main/cobol/GREETING/GREETING.CBL",
-  "status": "none",
-  "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 0.7
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 2.5
  },
  {
   "repository": "cobol-check",
@@ -2872,8 +2836,8 @@
   "status": "differs",
   "changes": 1,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 0.3
+  "confirmed": 1,
+  "seconds": 1.3
  },
  {
   "repository": "cobol-check",
@@ -2887,15 +2851,15 @@
  },
  {
   "repository": "cobol-check",
-  "commit": "877ea571c59daebe6900185dc2d585e6f6968127",
-  "date": "2021-01-05",
-  "title": "item #10 incremental progress - not usable yet",
+  "commit": "b27cd62eb6a6957dc61787ffb8112db8cee4033c",
+  "date": "2021-01-07",
+  "title": "closes #49 basic equal comparison of numeric result",
   "file": "src/main/cobol/GREETING/GREETING.CBL",
-  "status": "unsettled",
-  "changes": 4,
+  "status": "none",
+  "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 1.3
+  "seconds": 2.9
  },
  {
   "repository": "cobol-check",
@@ -2905,7 +2869,7 @@
   "file": "src/test/resources/com/neopragma/cobolcheck/testcobolsources/EX1.CBL",
   "status": "broken",
   "detail": "the new version cannot be run: paragraph UT-INITIALIZE is not defined",
-  "seconds": 0.2
+  "seconds": 0.6
  },
  {
   "repository": "cobol-check",
@@ -2929,6 +2893,18 @@
  },
  {
   "repository": "cobol-check",
+  "commit": "877ea571c59daebe6900185dc2d585e6f6968127",
+  "date": "2021-01-05",
+  "title": "item #10 incremental progress - not usable yet",
+  "file": "src/main/cobol/GREETING/GREETING.CBL",
+  "status": "none",
+  "changes": 4,
+  "findings": 0,
+  "confirmed": 0,
+  "seconds": 1.4
+ },
+ {
+  "repository": "cobol-check",
   "commit": "072e3d7475916f2340fb91f67190452a5b04c456",
   "date": "2020-12-12",
   "title": "General design simplification, insert copybooks into source file",
@@ -2940,28 +2916,14 @@
   "seconds": 0.2
  },
  {
-  "repository": "cobol-check",
-  "commit": "3aaac499eedd35631bae8deb52aac0f484a0acc8",
-  "date": "2021-01-22",
-  "title": "Generator refactoring in prep for Procedure I/O statement processing",
-  "file": "src/main/cobol/FILECOPY/FILECOPY.CBL",
-  "status": "differs",
-  "changes": 11,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 12.9
- },
- {
-  "repository": "cobol-check",
-  "commit": "072e3d7475916f2340fb91f67190452a5b04c456",
-  "date": "2020-12-12",
-  "title": "General design simplification, insert copybooks into source file",
-  "file": "src/test/resources/com/neopragma/cobolcheck/testcobolsources/MERGEDSOURCE.CBL",
-  "status": "differs",
-  "changes": 2,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 1.1
+  "repository": "zFAM",
+  "commit": "a516d43aafafadafe68d0dc43df242546540eb3e",
+  "date": "2016-12-08",
+  "title": "Add application/json to media type",
+  "file": "Source/ZFAM004.cbl",
+  "status": "refused",
+  "detail": "EXEC CICS WEB",
+  "seconds": 0.5
  },
  {
   "repository": "zFAM",
@@ -2974,6 +2936,18 @@
   "seconds": 0.2
  },
  {
+  "repository": "cobol-check",
+  "commit": "072e3d7475916f2340fb91f67190452a5b04c456",
+  "date": "2020-12-12",
+  "title": "General design simplification, insert copybooks into source file",
+  "file": "src/test/resources/com/neopragma/cobolcheck/testcobolsources/MERGEDSOURCE.CBL",
+  "status": "differs",
+  "changes": 2,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 0.9
+ },
+ {
   "repository": "zFAM",
   "commit": "a516d43aafafadafe68d0dc43df242546540eb3e",
   "date": "2016-12-08",
@@ -2981,7 +2955,7 @@
   "file": "Source/ZFAM007.cbl",
   "status": "refused",
   "detail": "EXEC CICS GETMAIN",
-  "seconds": 0.3
+  "seconds": 0.2
  },
  {
   "repository": "zFAM",
@@ -2994,16 +2968,6 @@
   "seconds": 0.3
  },
  {
-  "repository": "zFAM",
-  "commit": "a516d43aafafadafe68d0dc43df242546540eb3e",
-  "date": "2016-12-08",
-  "title": "Add application/json to media type",
-  "file": "Source/ZFAM009.cbl",
-  "status": "refused",
-  "detail": "EXEC CICS GETMAIN",
-  "seconds": 0.2
- },
- {
   "repository": "zUID",
   "commit": "ef90d38ff79ad7695c36d36b36b50aff52239d67",
   "date": "2016-11-22",
@@ -3012,6 +2976,16 @@
   "status": "refused",
   "detail": "zUID-a57d9be0acc6/Source/ZUIDPLT.cbl:2: PROGRAM-ID expected, found 'RAM'",
   "seconds": 0.0
+ },
+ {
+  "repository": "zFAM",
+  "commit": "a516d43aafafadafe68d0dc43df242546540eb3e",
+  "date": "2016-12-08",
+  "title": "Add application/json to media type",
+  "file": "Source/ZFAM009.cbl",
+  "status": "refused",
+  "detail": "EXEC CICS GETMAIN",
+  "seconds": 0.1
  },
  {
   "repository": "cobol-samples",
@@ -3026,6 +3000,16 @@
   "seconds": 0.1
  },
  {
+  "repository": "COBOL-Examples",
+  "commit": "9078f516d14fcd7ffa93fa9cdd9f557c4196afa9",
+  "date": "2022-05-02",
+  "title": "Updated accept_from example program's screen size section",
+  "file": "accept/accept_from.cbl",
+  "status": "refused",
+  "detail": "COBOL-Examples-814e5e54dfaa/accept/accept_from.cbl:32: USAGE BINARY-CHAR is not supported",
+  "seconds": 0.0
+ },
+ {
   "repository": "cobol-samples",
   "commit": "9122e286773a9a7cfa5ea10f40f4df0527a566b3",
   "date": "2021-01-20",
@@ -3035,16 +3019,6 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.1
- },
- {
-  "repository": "COBOL-Examples",
-  "commit": "9078f516d14fcd7ffa93fa9cdd9f557c4196afa9",
-  "date": "2022-05-02",
-  "title": "Updated accept_from example program's screen size section",
-  "file": "accept/accept_from.cbl",
-  "status": "refused",
-  "detail": "COBOL-Examples-814e5e54dfaa/accept/accept_from.cbl:32: USAGE BINARY-CHAR is not supported",
   "seconds": 0.0
  },
  {
@@ -3078,16 +3052,6 @@
   "seconds": 0.0
  },
  {
-  "repository": "zFAM",
-  "commit": "a516d43aafafadafe68d0dc43df242546540eb3e",
-  "date": "2016-12-08",
-  "title": "Add application/json to media type",
-  "file": "Source/ZFAM004.cbl",
-  "status": "refused",
-  "detail": "EXEC CICS WEB",
-  "seconds": 2.6
- },
- {
   "repository": "COBOL-Examples",
   "commit": "541a492699278e5de456ce5f4c1fa72218c988a9",
   "date": "2022-04-13",
@@ -3097,7 +3061,7 @@
   "changes": 3,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 1.5
+  "seconds": 1.2
  },
  {
   "repository": "COBOL-Examples",
@@ -3119,7 +3083,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 1.0
+  "seconds": 0.1
  },
  {
   "repository": "COBOL-Examples",
@@ -3131,7 +3095,7 @@
   "changes": 5,
   "findings": 5,
   "confirmed": 5,
-  "seconds": 4.7
+  "seconds": 4.8
  },
  {
   "repository": "Cobol-Projects",
@@ -3155,7 +3119,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 7.6
+  "seconds": 5.7
  },
  {
   "repository": "Cobol-Projects",
@@ -3163,11 +3127,9 @@
   "date": "2020-08-15",
   "title": "Completed Module 19.1a-d.",
   "file": "Mainframe/ZOS/ECBAP/cbl/MAINPGM.cbl",
-  "status": "differs",
-  "changes": 4,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 0.1
+  "status": "broken",
+  "detail": "the old version cannot be run: K is not defined",
+  "seconds": 0.2
  },
  {
   "repository": "Cobol-Projects",
@@ -3208,8 +3170,8 @@
   "status": "differs",
   "changes": 6,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 2.1
+  "confirmed": 1,
+  "seconds": 3.0
  },
  {
   "repository": "Cobol-Projects",
@@ -3265,19 +3227,19 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 12.5
+  "seconds": 14.0
  },
  {
   "repository": "Cobol-Projects",
   "commit": "8a1dff3407d20278ab519510b5b1857a95b737ce",
   "date": "2020-08-12",
   "title": "Updated all LEARN pgms to latest version.",
-  "file": "Mainframe/ZOS/ECBAP/cbl/B37.cbl",
+  "file": "Mainframe/ZOS/ECBAP/cbl/CBL0001.cbl",
   "status": "none",
-  "changes": 1,
+  "changes": 2,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 4.2
+  "seconds": 6.8
  },
  {
   "repository": "Cobol-Projects",
@@ -3289,7 +3251,7 @@
   "changes": 6,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.5
+  "seconds": 0.6
  },
  {
   "repository": "Cobol-Projects",
@@ -3301,7 +3263,7 @@
   "changes": 3,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 0.8
+  "seconds": 1.0
  },
  {
   "repository": "Cobol-Projects",
@@ -3313,7 +3275,7 @@
   "changes": 4,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 0.8
+  "seconds": 1.0
  },
  {
   "repository": "Cobol-Projects",
@@ -3322,7 +3284,7 @@
   "title": "Updated all LEARN pgms to latest version.",
   "file": "Mainframe/ZOS/ECBAP/cbl/FAVRPT.cbl",
   "status": "layout",
-  "detail": "records of FAVIN go from 58 to 56 bytes, so the two versions cannot read the same file",
+  "detail": "records of FAVIN go from 58 to 80 bytes, so the two versions cannot read the same file",
   "seconds": 0.0
  },
  {
@@ -3335,19 +3297,7 @@
   "changes": 2,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 0.7
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "8a1dff3407d20278ab519510b5b1857a95b737ce",
-  "date": "2020-08-12",
-  "title": "Updated all LEARN pgms to latest version.",
-  "file": "Mainframe/ZOS/ECBAP/cbl/CBL0001.cbl",
-  "status": "none",
-  "changes": 2,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 5.0
+  "seconds": 1.0
  },
  {
   "repository": "Cobol-Projects",
@@ -3359,7 +3309,7 @@
   "changes": 3,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 0.9
+  "seconds": 1.1
  },
  {
   "repository": "Cobol-Projects",
@@ -3371,7 +3321,19 @@
   "changes": 2,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 0.8
+  "seconds": 0.9
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "8a1dff3407d20278ab519510b5b1857a95b737ce",
+  "date": "2020-08-12",
+  "title": "Updated all LEARN pgms to latest version.",
+  "file": "Mainframe/ZOS/ECBAP/cbl/HELLOW.cbl",
+  "status": "differs",
+  "changes": 3,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 0.9
  },
  {
   "repository": "Cobol-Projects",
@@ -3388,12 +3350,12 @@
   "commit": "8a1dff3407d20278ab519510b5b1857a95b737ce",
   "date": "2020-08-12",
   "title": "Updated all LEARN pgms to latest version.",
-  "file": "Mainframe/ZOS/ECBAP/cbl/HELLOW.cbl",
+  "file": "Mainframe/ZOS/ECBAP/cbl/INTRSTAT.cbl",
   "status": "differs",
   "changes": 3,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 0.8
+  "seconds": 1.0
  },
  {
   "repository": "Cobol-Projects",
@@ -3410,48 +3372,12 @@
   "commit": "8a1dff3407d20278ab519510b5b1857a95b737ce",
   "date": "2020-08-12",
   "title": "Updated all LEARN pgms to latest version.",
-  "file": "Mainframe/ZOS/ECBAP/cbl/INTRSTAT.cbl",
-  "status": "differs",
-  "changes": 3,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 0.9
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "8a1dff3407d20278ab519510b5b1857a95b737ce",
-  "date": "2020-08-12",
-  "title": "Updated all LEARN pgms to latest version.",
   "file": "Mainframe/ZOS/ECBAP/cbl/MILLARD.cbl",
   "status": "differs",
   "changes": 5,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 0.8
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "8a1dff3407d20278ab519510b5b1857a95b737ce",
-  "date": "2020-08-12",
-  "title": "Updated all LEARN pgms to latest version.",
-  "file": "Mainframe/ZOS/ECBAP/cbl/PAYROL0B.cbl",
-  "status": "differs",
-  "changes": 7,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 1.2
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "8a1dff3407d20278ab519510b5b1857a95b737ce",
-  "date": "2020-08-12",
-  "title": "Updated all LEARN pgms to latest version.",
-  "file": "Mainframe/ZOS/ECBAP/cbl/PAYROL3A.cbl",
-  "status": "differs",
-  "changes": 1,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 1.7
+  "seconds": 0.9
  },
  {
   "repository": "Cobol-Projects",
@@ -3462,8 +3388,32 @@
   "status": "differs",
   "changes": 1,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 3.5
+  "confirmed": 1,
+  "seconds": 1.8
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "8a1dff3407d20278ab519510b5b1857a95b737ce",
+  "date": "2020-08-12",
+  "title": "Updated all LEARN pgms to latest version.",
+  "file": "Mainframe/ZOS/ECBAP/cbl/PAYROL0B.cbl",
+  "status": "differs",
+  "changes": 7,
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 2.2
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "8a1dff3407d20278ab519510b5b1857a95b737ce",
+  "date": "2020-08-12",
+  "title": "Updated all LEARN pgms to latest version.",
+  "file": "Mainframe/ZOS/ECBAP/cbl/PAYROL3A.cbl",
+  "status": "differs",
+  "changes": 1,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 1.8
  },
  {
   "repository": "Cobol-Projects",
@@ -3511,7 +3461,19 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 0.8
+  "seconds": 1.1
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "8a1dff3407d20278ab519510b5b1857a95b737ce",
+  "date": "2020-08-12",
+  "title": "Updated all LEARN pgms to latest version.",
+  "file": "Mainframe/ZOS/ECBAP/cbl/TABLES01.cbl",
+  "status": "differs",
+  "changes": 12,
+  "findings": 7,
+  "confirmed": 7,
+  "seconds": 31.0
  },
  {
   "repository": "Cobol-Projects",
@@ -3540,12 +3502,12 @@
   "commit": "8a1dff3407d20278ab519510b5b1857a95b737ce",
   "date": "2020-08-12",
   "title": "Updated all LEARN pgms to latest version.",
-  "file": "Mainframe/ZOS/ECBAP/cbl/WRITEFIL.cbl",
-  "status": "unsettled",
+  "file": "Mainframe/ZOS/ECBAP/cbl/B37.cbl",
+  "status": "none",
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 19.7
+  "seconds": 72.3
  },
  {
   "repository": "Cobol-Projects",
@@ -3605,7 +3567,7 @@
   "file": "OpenCobol/ECBAP/cbl/TABLENA.cbl",
   "status": "broken",
   "detail": "the new version cannot be run: WS-STATE-ELEMENT-CNT is not defined",
-  "seconds": 0.3
+  "seconds": 0.5
  },
  {
   "repository": "Cobol-Projects",
@@ -3617,31 +3579,7 @@
   "changes": 14,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 5.0
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "8a1dff3407d20278ab519510b5b1857a95b737ce",
-  "date": "2020-08-12",
-  "title": "Updated all LEARN pgms to latest version.",
-  "file": "Mainframe/ZOS/ECBAP/cbl/TABLES01.cbl",
-  "status": "differs",
-  "changes": 12,
-  "findings": 7,
-  "confirmed": 7,
-  "seconds": 28.8
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "39519047ce613f9afd6601a882947ff9165ae990",
-  "date": "2020-08-10",
-  "title": "Update TABLENA.",
-  "file": "OpenCobol/ECBAP/cbl/TABLENA.cbl",
-  "status": "differs",
-  "changes": 6,
-  "findings": 3,
-  "confirmed": 3,
-  "seconds": 4.2
+  "seconds": 5.3
  },
  {
   "repository": "Cobol-Projects",
@@ -3653,7 +3591,31 @@
   "changes": 6,
   "findings": 6,
   "confirmed": 6,
-  "seconds": 9.7
+  "seconds": 10.9
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "8a1dff3407d20278ab519510b5b1857a95b737ce",
+  "date": "2020-08-12",
+  "title": "Updated all LEARN pgms to latest version.",
+  "file": "Mainframe/ZOS/ECBAP/cbl/WRITEFIL.cbl",
+  "status": "unsettled",
+  "changes": 1,
+  "findings": 0,
+  "confirmed": 0,
+  "seconds": 33.0
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "39519047ce613f9afd6601a882947ff9165ae990",
+  "date": "2020-08-10",
+  "title": "Update TABLENA.",
+  "file": "OpenCobol/ECBAP/cbl/TABLENA.cbl",
+  "status": "differs",
+  "changes": 6,
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 4.8
  },
  {
   "repository": "Cobol-Projects",
@@ -3665,19 +3627,7 @@
   "changes": 4,
   "findings": 1,
   "confirmed": 0,
-  "seconds": 3.7
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "762870182e1949c2136f876bc7e702299dbe9532",
-  "date": "2020-08-09",
-  "title": "More work on TABLES1, 2 and 3.",
-  "file": "Mainframe/ZOS/ECBAP/cbl/TABLE1.cbl",
-  "status": "differs",
-  "changes": 11,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 24.4
+  "seconds": 4.0
  },
  {
   "repository": "Cobol-Projects",
@@ -3689,7 +3639,19 @@
   "changes": 2,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 21.8
+  "seconds": 21.6
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "762870182e1949c2136f876bc7e702299dbe9532",
+  "date": "2020-08-09",
+  "title": "More work on TABLES1, 2 and 3.",
+  "file": "Mainframe/ZOS/ECBAP/cbl/TABLE1.cbl",
+  "status": "differs",
+  "changes": 11,
+  "findings": 1,
+  "confirmed": 0,
+  "seconds": 30.7
  },
  {
   "repository": "Cobol-Projects",
@@ -3713,7 +3675,7 @@
   "changes": 10,
   "findings": 1,
   "confirmed": 0,
-  "seconds": 14.5
+  "seconds": 13.2
  },
  {
   "repository": "Cobol-Projects",
@@ -3724,8 +3686,8 @@
   "status": "differs",
   "changes": 15,
   "findings": 3,
-  "confirmed": 0,
-  "seconds": 41.0
+  "confirmed": 1,
+  "seconds": 37.4
  },
  {
   "repository": "Cobol-Projects",
@@ -3755,9 +3717,9 @@
   "file": "OpenCobol/dastagg/cbl/ODS0001.cbl",
   "status": "differs",
   "changes": 10,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 5.1
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 4.2
  },
  {
   "repository": "Cobol-Projects",
@@ -3768,8 +3730,8 @@
   "status": "differs",
   "changes": 8,
   "findings": 2,
-  "confirmed": 0,
-  "seconds": 18.5
+  "confirmed": 2,
+  "seconds": 18.3
  },
  {
   "repository": "Cobol-Projects",
@@ -3781,7 +3743,7 @@
   "changes": 14,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 19.3
+  "seconds": 16.8
  },
  {
   "repository": "Cobol-Projects",
@@ -3793,7 +3755,7 @@
   "changes": 14,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 27.6
+  "seconds": 28.2
  },
  {
   "repository": "Cobol-Projects",
@@ -3826,8 +3788,8 @@
   "status": "differs",
   "changes": 22,
   "findings": 17,
-  "confirmed": 1,
-  "seconds": 45.7
+  "confirmed": 16,
+  "seconds": 43.2
  },
  {
   "repository": "Cobol-Projects",
@@ -3847,9 +3809,9 @@
   "file": "OpenCobol/dastagg/cbl/BDS1001.cbl",
   "status": "differs",
   "changes": 7,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 21.5
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 18.5
  },
  {
   "repository": "Cobol-Projects",
@@ -3871,7 +3833,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 21.6
+  "seconds": 21.7
  },
  {
   "repository": "Cobol-Projects",
@@ -3882,32 +3844,8 @@
   "status": "differs",
   "changes": 1,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 35.1
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "667cdcdc0cdf3630f937ae2890176995dbf40498",
-  "date": "2020-08-02",
-  "title": "Completed Workshop 16.2 - a, b and e.",
-  "file": "OpenCobol/ECBAP/cbl/HOSPEDIT.cbl",
-  "status": "differs",
-  "changes": 22,
-  "findings": 5,
-  "confirmed": 5,
-  "seconds": 144.8
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "4515437e231b2a5b69a99def150dcd60a3115ebc",
-  "date": "2020-07-21",
-  "title": "Finish Workshop 7.2+ Optional.",
-  "file": "OpenCobol/ECBAP/cbl/ws72o.cbl",
-  "status": "differs",
-  "changes": 13,
-  "findings": 3,
-  "confirmed": 0,
-  "seconds": 25.2
+  "confirmed": 1,
+  "seconds": 34.0
  },
  {
   "repository": "Cobol-Projects",
@@ -3919,31 +3857,31 @@
   "changes": 5,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 36.5
+  "seconds": 34.0
  },
  {
   "repository": "Cobol-Projects",
-  "commit": "2cb44e91e1d49145687db159a4534907f09ea557",
-  "date": "2020-07-19",
-  "title": "Setup for completing workshops.",
-  "file": "OpenCobol/dastagg/cbl/BDS0702.cbl",
+  "commit": "4515437e231b2a5b69a99def150dcd60a3115ebc",
+  "date": "2020-07-21",
+  "title": "Finish Workshop 7.2+ Optional.",
+  "file": "OpenCobol/ECBAP/cbl/ws72o.cbl",
   "status": "differs",
-  "changes": 1,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 2.2
+  "changes": 13,
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 24.0
  },
  {
   "repository": "Cobol-Projects",
-  "commit": "2cb44e91e1d49145687db159a4534907f09ea557",
-  "date": "2020-07-19",
-  "title": "Setup for completing workshops.",
-  "file": "OpenCobol/dastagg/cbl/BDS0801.cbl",
+  "commit": "667cdcdc0cdf3630f937ae2890176995dbf40498",
+  "date": "2020-08-02",
+  "title": "Completed Workshop 16.2 - a, b and e.",
+  "file": "OpenCobol/ECBAP/cbl/HOSPEDIT.cbl",
   "status": "differs",
-  "changes": 1,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 1.7
+  "changes": 22,
+  "findings": 9,
+  "confirmed": 8,
+  "seconds": 188.1
  },
  {
   "repository": "Cobol-Projects",
@@ -3954,8 +3892,32 @@
   "status": "differs",
   "changes": 4,
   "findings": 2,
+  "confirmed": 2,
+  "seconds": 10.9
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "2cb44e91e1d49145687db159a4534907f09ea557",
+  "date": "2020-07-19",
+  "title": "Setup for completing workshops.",
+  "file": "OpenCobol/dastagg/cbl/BDS0801.cbl",
+  "status": "differs",
+  "changes": 1,
+  "findings": 1,
   "confirmed": 1,
-  "seconds": 13.4
+  "seconds": 2.0
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "2cb44e91e1d49145687db159a4534907f09ea557",
+  "date": "2020-07-19",
+  "title": "Setup for completing workshops.",
+  "file": "OpenCobol/dastagg/cbl/BDS0702.cbl",
+  "status": "differs",
+  "changes": 1,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 4.2
  },
  {
   "repository": "Cobol-Projects",
@@ -3967,7 +3929,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.4
+  "seconds": 0.6
  },
  {
   "repository": "Cobol-Projects",
@@ -3977,9 +3939,9 @@
   "file": "OpenCobol/ECBAP/cbl/PAYROL0B.cbl",
   "status": "differs",
   "changes": 6,
-  "findings": 2,
-  "confirmed": 2,
-  "seconds": 2.5
+  "findings": 4,
+  "confirmed": 4,
+  "seconds": 4.9
  },
  {
   "repository": "Cobol-Projects",
@@ -3991,7 +3953,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 21.9
+  "seconds": 23.3
  },
  {
   "repository": "Cobol-Projects",
@@ -4003,7 +3965,7 @@
   "changes": 2,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 20.4
+  "seconds": 21.7
  },
  {
   "repository": "Cobol-Projects",
@@ -4013,9 +3975,9 @@
   "file": "Mainframe/ZOS/Normal/cbl/ODS0106.cbl",
   "status": "differs",
   "changes": 10,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 24.5
+  "findings": 5,
+  "confirmed": 5,
+  "seconds": 22.6
  },
  {
   "repository": "Cobol-Projects",
@@ -4026,8 +3988,20 @@
   "status": "differs",
   "changes": 13,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 3.7
+  "confirmed": 1,
+  "seconds": 2.6
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "5721a92849d8db12e544050af4c62a1c426d420c",
+  "date": "2020-06-19",
+  "title": "Fixed CBL0106.cbl",
+  "file": "Mainframe/ZOS/Normal/cbl/CBL0106.cbl",
+  "status": "differs",
+  "changes": 5,
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 22.7
  },
  {
   "repository": "Cobol-Projects",
@@ -4038,8 +4012,8 @@
   "status": "differs",
   "changes": 1,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 1.3
+  "confirmed": 1,
+  "seconds": 2.2
  },
  {
   "repository": "Cobol-Projects",
@@ -4050,20 +4024,8 @@
   "status": "differs",
   "changes": 1,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 1.3
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "5721a92849d8db12e544050af4c62a1c426d420c",
-  "date": "2020-06-19",
-  "title": "Fixed CBL0106.cbl",
-  "file": "Mainframe/ZOS/Normal/cbl/CBL0106.cbl",
-  "status": "differs",
-  "changes": 5,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 24.8
+  "confirmed": 1,
+  "seconds": 2.2
  },
  {
   "repository": "Cobol-Projects",
@@ -4074,8 +4036,8 @@
   "status": "differs",
   "changes": 1,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 1.7
+  "confirmed": 1,
+  "seconds": 2.0
  },
  {
   "repository": "Cobol-Projects",
@@ -4087,7 +4049,7 @@
   "changes": 8,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 4.0
+  "seconds": 2.1
  },
  {
   "repository": "Cobol-Projects",
@@ -4098,8 +4060,8 @@
   "status": "differs",
   "changes": 1,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 1.5
+  "confirmed": 1,
+  "seconds": 1.2
  },
  {
   "repository": "Cobol-Projects",
@@ -4111,7 +4073,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 15.4
+  "seconds": 15.3
  },
  {
   "repository": "Cobol-Projects",
@@ -4123,7 +4085,7 @@
   "changes": 7,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 7.1
+  "seconds": 6.1
  },
  {
   "repository": "Cobol-Projects",
@@ -4135,51 +4097,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 15.9
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "759ceec24dc93ce13ef02a955322880ca131d263",
-  "date": "2020-05-23",
-  "title": "Updated Blue, now with mixed-case.",
-  "file": "Extra-Stuff/Blue/test.cbl",
-  "status": "differs",
-  "changes": 1,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 0.7
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "31518f4c27c4b233d829259c0a8900ab2a3a6652",
-  "date": "2020-05-21",
-  "title": "Changes to pgm to run on MVS",
-  "file": "Mainframe/MVS/herc03/cbl/hello.cbl",
-  "status": "none",
-  "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 0.0
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "8e8028b937c50e2c2783f79dd0eccdac95e4c30c",
-  "date": "2020-05-21",
-  "title": "Remove pass argument code",
-  "file": "OpenCobol/dastagg/cbl/prtrpt1.cbl",
-  "status": "refused",
-  "detail": "ACCEPT FROM ARGUMENT-VALUE",
-  "seconds": 0.1
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "53bfc750c799f422b4b3003bc3cc5d09b139e526",
-  "date": "2020-05-20",
-  "title": "Remove gnuCobol code for ZOS",
-  "file": "OpenCobol/dastagg/cbl/prtrpt1.cbl",
-  "status": "refused",
-  "detail": "ACCEPT FROM ARGUMENT-VALUE",
-  "seconds": 0.1
+  "seconds": 14.5
  },
  {
   "repository": "Cobol-Projects",
@@ -4191,7 +4109,63 @@
   "changes": 7,
   "findings": 2,
   "confirmed": 1,
-  "seconds": 6.4
+  "seconds": 3.3
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "759ceec24dc93ce13ef02a955322880ca131d263",
+  "date": "2020-05-23",
+  "title": "Updated Blue, now with mixed-case.",
+  "file": "Extra-Stuff/Blue/test.cbl",
+  "status": "differs",
+  "changes": 1,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 2.7
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "31518f4c27c4b233d829259c0a8900ab2a3a6652",
+  "date": "2020-05-21",
+  "title": "Changes to pgm to run on MVS",
+  "file": "Mainframe/MVS/herc03/cbl/hello.cbl",
+  "status": "none",
+  "changes": 1,
+  "findings": 0,
+  "confirmed": 0,
+  "seconds": 0.4
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "8e8028b937c50e2c2783f79dd0eccdac95e4c30c",
+  "date": "2020-05-21",
+  "title": "Remove pass argument code",
+  "file": "OpenCobol/dastagg/cbl/prtrpt1.cbl",
+  "status": "refused",
+  "detail": "ACCEPT FROM ARGUMENT-VALUE",
+  "seconds": 0.3
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "53bfc750c799f422b4b3003bc3cc5d09b139e526",
+  "date": "2020-05-20",
+  "title": "Remove gnuCobol code for ZOS",
+  "file": "OpenCobol/dastagg/cbl/prtrpt1.cbl",
+  "status": "refused",
+  "detail": "ACCEPT FROM ARGUMENT-VALUE",
+  "seconds": 0.5
+ },
+ {
+  "repository": "Cobol-Projects",
+  "commit": "db9f4c08578037fd7f885ad8e0cd45aa6e636543",
+  "date": "2020-05-20",
+  "title": "Add copybook for file-status.",
+  "file": "OpenCobol/dastagg/cbl/prtrpt1.cbl",
+  "status": "none",
+  "changes": 1,
+  "findings": 0,
+  "confirmed": 0,
+  "seconds": 2.8
  },
  {
   "repository": "Cobol-Projects",
@@ -4203,7 +4177,7 @@
   "changes": 4,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 2.9
+  "seconds": 3.5
  },
  {
   "repository": "openjensen",
@@ -4235,19 +4209,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 0.9
- },
- {
-  "repository": "Cobol-Projects",
-  "commit": "db9f4c08578037fd7f885ad8e0cd45aa6e636543",
-  "date": "2020-05-20",
-  "title": "Add copybook for file-status.",
-  "file": "OpenCobol/dastagg/cbl/prtrpt1.cbl",
-  "status": "none",
-  "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 2.7
+  "seconds": 1.7
  },
  {
   "repository": "openjensen",
@@ -4255,11 +4217,11 @@
   "date": "2014-02-24",
   "title": "Fixed typo",
   "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.6
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 16.7
  },
  {
   "repository": "openjensen",
@@ -4267,11 +4229,11 @@
   "date": "2014-02-24",
   "title": "fix",
   "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 2,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.4
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 16.3
  },
  {
   "repository": "openjensen",
@@ -4279,11 +4241,11 @@
   "date": "2014-02-24",
   "title": "fix",
   "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 19.4
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 14.8
  },
  {
   "repository": "openjensen",
@@ -4291,11 +4253,11 @@
   "date": "2014-02-24",
   "title": "Ny fix",
   "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 19.4
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 16.2
  },
  {
   "repository": "openjensen",
@@ -4303,11 +4265,11 @@
   "date": "2014-02-24",
   "title": "More fixes",
   "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 19.1
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 16.0
  },
  {
   "repository": "openjensen",
@@ -4315,11 +4277,11 @@
   "date": "2014-02-24",
   "title": "More fixes",
   "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 3,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 21.0
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 14.8
  },
  {
   "repository": "openjensen",
@@ -4331,7 +4293,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.2
+  "seconds": 0.0
  },
  {
   "repository": "openjensen",
@@ -4343,7 +4305,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 1.7
+  "seconds": 1.3
  },
  {
   "repository": "openjensen",
@@ -4367,7 +4329,7 @@
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 0.1
+  "seconds": 0.0
  },
  {
   "repository": "openjensen",
@@ -4387,11 +4349,11 @@
   "date": "2014-02-24",
   "title": "Fix to cgi-list-users",
   "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 2,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 19.8
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 15.0
  },
  {
   "repository": "openjensen",
@@ -4403,7 +4365,7 @@
   "changes": 3,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 22.0
+  "seconds": 22.7
  },
  {
   "repository": "openjensen",
@@ -4411,11 +4373,11 @@
   "date": "2014-02-24",
   "title": "Justerat kÃ¤llkoden sÃ¥ att den blir enhetlig",
   "file": "src/cgi-remove-user.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 2,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 8.6
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 13.2
  },
  {
   "repository": "openjensen",
@@ -4423,11 +4385,11 @@
   "date": "2014-02-24",
   "title": "re-initilize",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
+  "status": "none",
   "changes": 8,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 21.0
+  "seconds": 21.3
  },
  {
   "repository": "openjensen",
@@ -4445,11 +4407,23 @@
   "date": "2014-02-24",
   "title": "re-initilize",
   "file": "src/cgi-list-betygelev.cbl",
-  "status": "unsettled",
+  "status": "none",
   "changes": 6,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 20.6
+  "seconds": 21.3
+ },
+ {
+  "repository": "openjensen",
+  "commit": "d0a7b28d9d92161efeff0f9984e3e7224ab6fbfe",
+  "date": "2014-02-23",
+  "title": "Nu borde det funka",
+  "file": "src/cgi-list-users.cbl",
+  "status": "differs",
+  "changes": 7,
+  "findings": 3,
+  "confirmed": 2,
+  "seconds": 32.5
  },
  {
   "repository": "openjensen",
@@ -4461,31 +4435,7 @@
   "changes": 5,
   "findings": 5,
   "confirmed": 5,
-  "seconds": 34.0
- },
- {
-  "repository": "openjensen",
-  "commit": "d0a7b28d9d92161efeff0f9984e3e7224ab6fbfe",
-  "date": "2014-02-23",
-  "title": "Nu borde det funka",
-  "file": "src/cgi-list-users.cbl",
-  "status": "differs",
-  "changes": 7,
-  "findings": 2,
-  "confirmed": 2,
-  "seconds": 41.1
- },
- {
-  "repository": "openjensen",
-  "commit": "048cb57926cc4538a28a5db5a9cb500939d96d03",
-  "date": "2014-02-23",
-  "title": "Ãntligen ser det bra ut...",
-  "file": "src/cgi-list-users.cbl",
-  "status": "differs",
-  "changes": 22,
-  "findings": 5,
-  "confirmed": 5,
-  "seconds": 57.0
+  "seconds": 31.8
  },
  {
   "repository": "openjensen",
@@ -4495,9 +4445,9 @@
   "file": "src/cgi-list-users.cbl",
   "status": "differs",
   "changes": 16,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 64.3
+  "findings": 5,
+  "confirmed": 5,
+  "seconds": 47.7
  },
  {
   "repository": "openjensen",
@@ -4508,8 +4458,8 @@
   "status": "differs",
   "changes": 1,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 15.4
+  "confirmed": 1,
+  "seconds": 17.6
  },
  {
   "repository": "openjensen",
@@ -4520,7 +4470,7 @@
   "status": "differs",
   "changes": 1,
   "findings": 1,
-  "confirmed": 0,
+  "confirmed": 1,
   "seconds": 16.3
  },
  {
@@ -4531,21 +4481,9 @@
   "file": "src/cgi-list-users.cbl",
   "status": "differs",
   "changes": 10,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 48.2
- },
- {
-  "repository": "openjensen",
-  "commit": "44d4d60266fd440383357f302e4a7fefc054a29a",
-  "date": "2014-02-23",
-  "title": "Nytt fÃ¶rsÃ¶k med include",
-  "file": "src/cgi-list-users.cbl",
-  "status": "differs",
-  "changes": 10,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 44.0
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 33.7
  },
  {
   "repository": "openjensen",
@@ -4555,9 +4493,21 @@
   "file": "src/cgi-list-betygalla.cbl",
   "status": "differs",
   "changes": 7,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 28.0
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 32.1
+ },
+ {
+  "repository": "openjensen",
+  "commit": "44d4d60266fd440383357f302e4a7fefc054a29a",
+  "date": "2014-02-23",
+  "title": "Nytt fÃ¶rsÃ¶k med include",
+  "file": "src/cgi-list-users.cbl",
+  "status": "differs",
+  "changes": 10,
+  "findings": 10,
+  "confirmed": 10,
+  "seconds": 51.1
  },
  {
   "repository": "openjensen",
@@ -4568,8 +4518,8 @@
   "status": "differs",
   "changes": 1,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 0.4
+  "confirmed": 1,
+  "seconds": 2.2
  },
  {
   "repository": "openjensen",
@@ -4593,6 +4543,18 @@
  },
  {
   "repository": "openjensen",
+  "commit": "ed4dbdceabb4f7ae1c8461ab03dd2873f1ab047e",
+  "date": "2014-02-22",
+  "title": "Add extensive error checks",
+  "file": "src/cgi-list-betygelev.cbl",
+  "status": "differs",
+  "changes": 10,
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 29.9
+ },
+ {
+  "repository": "openjensen",
   "commit": "789e8a188ef2ce1c7da18ba09e624299c61c7712",
   "date": "2014-02-22",
   "title": "Add magic number check",
@@ -4600,32 +4562,8 @@
   "status": "differs",
   "changes": 6,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 22.5
- },
- {
-  "repository": "openjensen",
-  "commit": "ed4dbdceabb4f7ae1c8461ab03dd2873f1ab047e",
-  "date": "2014-02-22",
-  "title": "Add extensive error checks",
-  "file": "src/cgi-list-betygelev.cbl",
-  "status": "differs",
-  "changes": 10,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 36.4
- },
- {
-  "repository": "openjensen",
-  "commit": "4378720114088a808b9f6be8d6d79f3d22f37132",
-  "date": "2014-02-22",
-  "title": "Change to C$COPY and C$DELETE CALLs",
-  "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
-  "changes": 4,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 15.5
+  "confirmed": 1,
+  "seconds": 26.3
  },
  {
   "repository": "openjensen",
@@ -4636,8 +4574,20 @@
   "status": "differs",
   "changes": 7,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 29.2
+  "confirmed": 1,
+  "seconds": 25.0
+ },
+ {
+  "repository": "openjensen",
+  "commit": "4378720114088a808b9f6be8d6d79f3d22f37132",
+  "date": "2014-02-22",
+  "title": "Change to C$COPY and C$DELETE CALLs",
+  "file": "src/cgi-list-betygalla.cbl",
+  "status": "differs",
+  "changes": 4,
+  "findings": 4,
+  "confirmed": 4,
+  "seconds": 30.7
  },
  {
   "repository": "openjensen",
@@ -4645,11 +4595,11 @@
   "date": "2014-02-22",
   "title": "Change to C$COPY and C$DELETE",
   "file": "src/cgi-list-betygelev.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 3,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 21.8
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 23.1
  },
  {
   "repository": "openjensen",
@@ -4657,11 +4607,11 @@
   "date": "2014-02-22",
   "title": "Mer sql fixar..-",
   "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 8,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.6
+  "findings": 8,
+  "confirmed": 8,
+  "seconds": 38.4
  },
  {
   "repository": "openjensen",
@@ -4673,19 +4623,7 @@
   "changes": 2,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 10.0
- },
- {
-  "repository": "openjensen",
-  "commit": "b61d546d3ddebb5276ad9eb6a0e734ec545a4448",
-  "date": "2014-02-22",
-  "title": "Use OK file in data directory and real data in doc-root",
-  "file": "src/cgi-list-betygelev.cbl",
-  "status": "none",
-  "changes": 2,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 11.1
+  "seconds": 14.7
  },
  {
   "repository": "openjensen",
@@ -4695,9 +4633,21 @@
   "file": "src/cgi-list-users.cbl",
   "status": "differs",
   "changes": 23,
-  "findings": 1,
+  "findings": 8,
+  "confirmed": 4,
+  "seconds": 53.5
+ },
+ {
+  "repository": "openjensen",
+  "commit": "b61d546d3ddebb5276ad9eb6a0e734ec545a4448",
+  "date": "2014-02-22",
+  "title": "Use OK file in data directory and real data in doc-root",
+  "file": "src/cgi-list-betygelev.cbl",
+  "status": "none",
+  "changes": 2,
+  "findings": 0,
   "confirmed": 0,
-  "seconds": 47.9
+  "seconds": 13.9
  },
  {
   "repository": "openjensen",
@@ -4705,23 +4655,9 @@
   "date": "2014-02-22",
   "title": "Bugfix syntax",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
-  "changes": 4,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.1
- },
- {
-  "repository": "openjensen",
-  "commit": "0f0698f27dc73ab9ff6babd639d07ab28f8cc670",
-  "date": "2014-02-22",
-  "title": "Use absolute file paths",
-  "file": "src/cgi-list-betygalla.cbl",
-  "status": "none",
-  "changes": 2,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 8.9
+  "status": "broken",
+  "detail": "the old version cannot be run: WC-DEST-FILE-PATH is not defined",
+  "seconds": 10.1
  },
  {
   "repository": "openjensen",
@@ -4729,11 +4665,19 @@
   "date": "2014-02-22",
   "title": "Bugfix syntax",
   "file": "src/cgi-list-betygelev.cbl",
-  "status": "unsettled",
-  "changes": 4,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 21.8
+  "status": "broken",
+  "detail": "the old version cannot be run: WC-DEST-FILE-PATH is not defined",
+  "seconds": 11.2
+ },
+ {
+  "repository": "openjensen",
+  "commit": "0f0698f27dc73ab9ff6babd639d07ab28f8cc670",
+  "date": "2014-02-22",
+  "title": "Use absolute file paths",
+  "file": "src/cgi-list-betygalla.cbl",
+  "status": "broken",
+  "detail": "the old version cannot be run: WC-DEST-FILE-PATH is not defined",
+  "seconds": 11.3
  },
  {
   "repository": "openjensen",
@@ -4741,11 +4685,9 @@
   "date": "2014-02-22",
   "title": "Use absolute file paths",
   "file": "src/cgi-list-betygelev.cbl",
-  "status": "none",
-  "changes": 2,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 11.9
+  "status": "broken",
+  "detail": "the old version cannot be run: WC-DEST-FILE-PATH is not defined",
+  "seconds": 11.1
  },
  {
   "repository": "openjensen",
@@ -4753,11 +4695,9 @@
   "date": "2014-02-22",
   "title": "Add overflow check to string",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
-  "changes": 3,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 13.2
+  "status": "broken",
+  "detail": "the old version cannot be run: WC-DEST-FILE-PAT is not defined",
+  "seconds": 11.2
  },
  {
   "repository": "openjensen",
@@ -4765,11 +4705,9 @@
   "date": "2014-02-22",
   "title": "Add overflow check to string",
   "file": "src/cgi-list-betygelev.cbl",
-  "status": "unsettled",
-  "changes": 3,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 19.6
+  "status": "broken",
+  "detail": "the old version cannot be run: WC-DEST-FILE-PAT is not defined",
+  "seconds": 11.1
  },
  {
   "repository": "openjensen",
@@ -4777,11 +4715,9 @@
   "date": "2014-02-22",
   "title": "Use data directory to match php front-end",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
-  "changes": 4,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 21.3
+  "status": "broken",
+  "detail": "the new version cannot be run: WC-DEST-FILE-PAT is not defined",
+  "seconds": 10.6
  },
  {
   "repository": "openjensen",
@@ -4792,8 +4728,8 @@
   "status": "differs",
   "changes": 1,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 0.3
+  "confirmed": 1,
+  "seconds": 1.8
  },
  {
   "repository": "openjensen",
@@ -4803,9 +4739,9 @@
   "file": "src/test-php-unlink.cbl",
   "status": "differs",
   "changes": 4,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 0.4
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 2.8
  },
  {
   "repository": "openjensen",
@@ -4815,9 +4751,9 @@
   "file": "src/test-php-unlink.cbl",
   "status": "differs",
   "changes": 2,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 0.6
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 2.8
  },
  {
   "repository": "openjensen",
@@ -4825,11 +4761,9 @@
   "date": "2014-02-22",
   "title": "Use data directory to match php front-end",
   "file": "src/cgi-list-betygelev.cbl",
-  "status": "unsettled",
-  "changes": 4,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 21.1
+  "status": "broken",
+  "detail": "the new version cannot be run: WC-DEST-FILE-PAT is not defined",
+  "seconds": 11.1
  },
  {
   "repository": "openjensen",
@@ -4837,23 +4771,23 @@
   "date": "2014-02-21",
   "title": "Redigerade sql-kod",
   "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 7,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 21.3
+  "findings": 3,
+  "confirmed": 2,
+  "seconds": 32.7
  },
  {
   "repository": "openjensen",
-  "commit": "9c0566eb4319da9d2b2c51c9c380abcb26ca0c55",
+  "commit": "d77b4d99c0ca721f3b646152865f1480ae2557bc",
   "date": "2014-02-21",
   "title": "Redigerade sql-kod",
   "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
-  "changes": 15,
-  "findings": 0,
+  "status": "differs",
+  "changes": 1,
+  "findings": 1,
   "confirmed": 0,
-  "seconds": 20.5
+  "seconds": 19.5
  },
  {
   "repository": "openjensen",
@@ -4867,15 +4801,15 @@
  },
  {
   "repository": "openjensen",
-  "commit": "d77b4d99c0ca721f3b646152865f1480ae2557bc",
+  "commit": "9c0566eb4319da9d2b2c51c9c380abcb26ca0c55",
   "date": "2014-02-21",
   "title": "Redigerade sql-kod",
   "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
-  "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 19.6
+  "status": "differs",
+  "changes": 15,
+  "findings": 12,
+  "confirmed": 9,
+  "seconds": 75.8
  },
  {
   "repository": "openjensen",
@@ -4883,11 +4817,11 @@
   "date": "2014-02-21",
   "title": "Redigerade sql-kod",
   "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 5,
-  "findings": 0,
+  "findings": 5,
   "confirmed": 0,
-  "seconds": 20.7
+  "seconds": 44.4
  },
  {
   "repository": "openjensen",
@@ -4895,23 +4829,11 @@
   "date": "2014-02-21",
   "title": "Rensade onÃ¶dig kod",
   "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
+  "status": "none",
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 19.4
- },
- {
-  "repository": "openjensen",
-  "commit": "44a129ac6e5deabbe659ebe921f434bd456d4079",
-  "date": "2014-02-21",
-  "title": "Tog bort cursors fÃ¶r lookup-tabeller",
-  "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
-  "changes": 10,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.7
+  "seconds": 21.3
  },
  {
   "repository": "openjensen",
@@ -4919,11 +4841,23 @@
   "date": "2014-02-21",
   "title": "Add session status ok file",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 7,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 15.1
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 16.7
+ },
+ {
+  "repository": "openjensen",
+  "commit": "44a129ac6e5deabbe659ebe921f434bd456d4079",
+  "date": "2014-02-21",
+  "title": "Tog bort cursors fÃ¶r lookup-tabeller",
+  "file": "src/cgi-list-users.cbl",
+  "status": "differs",
+  "changes": 10,
+  "findings": 5,
+  "confirmed": 2,
+  "seconds": 42.8
  },
  {
   "repository": "openjensen",
@@ -4931,11 +4865,11 @@
   "date": "2014-02-21",
   "title": "Complete session ok file",
   "file": "src/cgi-list-betygelev.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 3,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.2
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 25.6
  },
  {
   "repository": "openjensen",
@@ -4943,11 +4877,23 @@
   "date": "2014-02-21",
   "title": "Correct path",
   "file": "src/cgi-list-betygelev.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 5,
-  "findings": 0,
+  "findings": 4,
+  "confirmed": 4,
+  "seconds": 32.7
+ },
+ {
+  "repository": "openjensen",
+  "commit": "1d16f35487677b12a7724f0d753e26c0cf7e5b83",
+  "date": "2014-02-21",
+  "title": "Omdisponerade koden",
+  "file": "src/cgi-list-users.cbl",
+  "status": "differs",
+  "changes": 6,
+  "findings": 6,
   "confirmed": 0,
-  "seconds": 21.0
+  "seconds": 44.7
  },
  {
   "repository": "openjensen",
@@ -4955,23 +4901,11 @@
   "date": "2014-02-21",
   "title": "Debug",
   "file": "src/cgi-list-betygelev.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 2,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 16.7
- },
- {
-  "repository": "openjensen",
-  "commit": "9ce6fc135bb01d1cf0b88bfd65f25e0fba6630a3",
-  "date": "2014-02-21",
-  "title": "Add valid flag for data back to front-end",
-  "file": "src/cgi-list-betygelev.cbl",
-  "status": "unsettled",
-  "changes": 7,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 14.4
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 16.8
  },
  {
   "repository": "openjensen",
@@ -4985,15 +4919,15 @@
  },
  {
   "repository": "openjensen",
-  "commit": "1d16f35487677b12a7724f0d753e26c0cf7e5b83",
+  "commit": "9ce6fc135bb01d1cf0b88bfd65f25e0fba6630a3",
   "date": "2014-02-21",
-  "title": "Omdisponerade koden",
-  "file": "src/cgi-list-users.cbl",
-  "status": "unsettled",
-  "changes": 6,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 42.6
+  "title": "Add valid flag for data back to front-end",
+  "file": "src/cgi-list-betygelev.cbl",
+  "status": "differs",
+  "changes": 7,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 16.8
  },
  {
   "repository": "openjensen",
@@ -5004,8 +4938,8 @@
   "status": "differs",
   "changes": 3,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 30.9
+  "confirmed": 1,
+  "seconds": 27.5
  },
  {
   "repository": "openjensen",
@@ -5016,20 +4950,8 @@
   "status": "differs",
   "changes": 4,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 9.3
- },
- {
-  "repository": "openjensen",
-  "commit": "12db3c1041e934dc1c834920953f96422d6233a5",
-  "date": "2014-02-21",
-  "title": "Add session control",
-  "file": "src/cgi-list-betygelev.cbl",
-  "status": "unsettled",
-  "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 11.7
+  "confirmed": 1,
+  "seconds": 18.0
  },
  {
   "repository": "openjensen",
@@ -5039,21 +4961,21 @@
   "file": "src/cgi-list-users.cbl",
   "status": "differs",
   "changes": 7,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 55.1
+  "findings": 4,
+  "confirmed": 1,
+  "seconds": 40.2
  },
  {
   "repository": "openjensen",
-  "commit": "b79e6039a2c5f83721b5c6a5b66bd8d4ae0a33c9",
+  "commit": "12db3c1041e934dc1c834920953f96422d6233a5",
   "date": "2014-02-21",
-  "title": "Add session-id to returned data",
+  "title": "Add session control",
   "file": "src/cgi-list-betygelev.cbl",
   "status": "differs",
-  "changes": 5,
+  "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 18.7
+  "seconds": 16.8
  },
  {
   "repository": "openjensen",
@@ -5063,9 +4985,21 @@
   "file": "src/cgi-list-users.cbl",
   "status": "differs",
   "changes": 2,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 31.5
+  "findings": 2,
+  "confirmed": 1,
+  "seconds": 30.2
+ },
+ {
+  "repository": "openjensen",
+  "commit": "b79e6039a2c5f83721b5c6a5b66bd8d4ae0a33c9",
+  "date": "2014-02-21",
+  "title": "Add session-id to returned data",
+  "file": "src/cgi-list-betygelev.cbl",
+  "status": "differs",
+  "changes": 5,
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 26.3
  },
  {
   "repository": "openjensen",
@@ -5077,7 +5011,7 @@
   "changes": 3,
   "findings": 1,
   "confirmed": 0,
-  "seconds": 19.4
+  "seconds": 24.1
  },
  {
   "repository": "openjensen",
@@ -5088,8 +5022,20 @@
   "status": "differs",
   "changes": 2,
   "findings": 2,
-  "confirmed": 1,
-  "seconds": 11.2
+  "confirmed": 2,
+  "seconds": 17.7
+ },
+ {
+  "repository": "openjensen",
+  "commit": "513dbb9f31bef7d81f1dcb78cda9947398cfa9ec",
+  "date": "2014-02-21",
+  "title": "La till debug utskrifter till cgi-list-users",
+  "file": "src/cgi-list-users.cbl",
+  "status": "differs",
+  "changes": 24,
+  "findings": 13,
+  "confirmed": 8,
+  "seconds": 65.8
  },
  {
   "repository": "openjensen",
@@ -5101,7 +5047,7 @@
   "changes": 2,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 8.1
+  "seconds": 26.8
  },
  {
   "repository": "openjensen",
@@ -5109,23 +5055,11 @@
   "date": "2014-02-20",
   "title": "Fixade sql-syntax fel...",
   "file": "src/cgi-edit-user.cbl",
-  "status": "unsettled",
-  "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 18.6
- },
- {
-  "repository": "openjensen",
-  "commit": "513dbb9f31bef7d81f1dcb78cda9947398cfa9ec",
-  "date": "2014-02-21",
-  "title": "La till debug utskrifter till cgi-list-users",
-  "file": "src/cgi-list-users.cbl",
   "status": "differs",
-  "changes": 24,
+  "changes": 1,
   "findings": 1,
   "confirmed": 0,
-  "seconds": 70.4
+  "seconds": 18.0
  },
  {
   "repository": "openjensen",
@@ -5133,11 +5067,11 @@
   "date": "2014-02-20",
   "title": "Fixade fel tabelnamn",
   "file": "src/cgi-add-user.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 1,
-  "findings": 0,
+  "findings": 1,
   "confirmed": 0,
-  "seconds": 14.1
+  "seconds": 17.4
  },
  {
   "repository": "openjensen",
@@ -5145,11 +5079,11 @@
   "date": "2014-02-20",
   "title": "Fixade fel tabelnamn",
   "file": "src/cgi-edit-user.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 1,
-  "findings": 0,
+  "findings": 1,
   "confirmed": 0,
-  "seconds": 20.6
+  "seconds": 17.6
  },
  {
   "repository": "openjensen",
@@ -5159,9 +5093,21 @@
   "file": "src/cgi-edit-user.cbl",
   "status": "differs",
   "changes": 10,
+  "findings": 3,
+  "confirmed": 1,
+  "seconds": 32.8
+ },
+ {
+  "repository": "openjensen",
+  "commit": "3bab59b3254aaf90f7a43fcd34747df0334e4a9c",
+  "date": "2014-02-20",
+  "title": "Ãndrade cgi-edit-user /PB",
+  "file": "src/cgi-edit-user.cbl",
+  "status": "differs",
+  "changes": 9,
   "findings": 2,
-  "confirmed": 2,
-  "seconds": 25.7
+  "confirmed": 0,
+  "seconds": 25.8
  },
  {
   "repository": "openjensen",
@@ -5173,19 +5119,7 @@
   "changes": 2,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 8.0
- },
- {
-  "repository": "openjensen",
-  "commit": "3bab59b3254aaf90f7a43fcd34747df0334e4a9c",
-  "date": "2014-02-20",
-  "title": "Ãndrade cgi-edit-user /PB",
-  "file": "src/cgi-edit-user.cbl",
-  "status": "differs",
-  "changes": 9,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 29.4
+  "seconds": 26.7
  },
  {
   "repository": "openjensen",
@@ -5197,7 +5131,7 @@
   "changes": 2,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 27.5
+  "seconds": 27.2
  },
  {
   "repository": "openjensen",
@@ -5209,7 +5143,7 @@
   "changes": 2,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 10.2
+  "seconds": 15.9
  },
  {
   "repository": "openjensen",
@@ -5219,9 +5153,9 @@
   "file": "src/cgi-list-users.cbl",
   "status": "differs",
   "changes": 3,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 38.2
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 27.4
  },
  {
   "repository": "openjensen",
@@ -5253,7 +5187,7 @@
   "changes": 4,
   "findings": 1,
   "confirmed": 0,
-  "seconds": 21.4
+  "seconds": 22.6
  },
  {
   "repository": "openjensen",
@@ -5261,11 +5195,11 @@
   "date": "2014-02-18",
   "title": "Remove debug statements",
   "file": "src/cgi-add-betyg.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 3,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 21.3
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 22.8
  },
  {
   "repository": "openjensen",
@@ -5273,11 +5207,11 @@
   "date": "2014-02-18",
   "title": "Use only SQL EXEC declared varibles",
   "file": "src/cgi-add-betyg.cbl",
-  "status": "unsettled",
+  "status": "none",
   "changes": 3,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 20.6
+  "seconds": 14.0
  },
  {
   "repository": "openjensen",
@@ -5285,11 +5219,11 @@
   "date": "2014-02-18",
   "title": "Rearange table",
   "file": "src/cgi-add-betyg.cbl",
-  "status": "unsettled",
+  "status": "none",
   "changes": 1,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 19.4
+  "seconds": 13.4
  },
  {
   "repository": "openjensen",
@@ -5297,11 +5231,9 @@
   "date": "2014-02-18",
   "title": "Correct typo",
   "file": "src/cgi-add-betyg.cbl",
-  "status": "unsettled",
-  "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.6
+  "status": "broken",
+  "detail": "the old version cannot be run: TBL-GRADE-GRADE-COMMEN is not defined",
+  "seconds": 11.1
  },
  {
   "repository": "openjensen",
@@ -5309,11 +5241,9 @@
   "date": "2014-02-18",
   "title": "Investigate: invalid input syntax for integer",
   "file": "src/cgi-add-betyg.cbl",
-  "status": "unsettled",
-  "changes": 3,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.7
+  "status": "broken",
+  "detail": "the new version cannot be run: TBL-GRADE-GRADE-COMMEN is not defined",
+  "seconds": 11.1
  },
  {
   "repository": "openjensen",
@@ -5321,11 +5251,11 @@
   "date": "2014-02-18",
   "title": "Remove WHERE clause",
   "file": "src/cgi-add-betyg.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 4,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.0
+  "findings": 2,
+  "confirmed": 1,
+  "seconds": 22.5
  },
  {
   "repository": "openjensen",
@@ -5333,11 +5263,11 @@
   "date": "2014-02-18",
   "title": "Rename cursor names",
   "file": "src/cgi-add-betyg.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 8,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.3
+  "findings": 8,
+  "confirmed": 6,
+  "seconds": 31.2
  },
  {
   "repository": "openjensen",
@@ -5345,11 +5275,11 @@
   "date": "2014-02-18",
   "title": "Debug",
   "file": "src/cgi-add-betyg.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 4,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.1
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 17.8
  },
  {
   "repository": "openjensen",
@@ -5357,11 +5287,11 @@
   "date": "2014-02-18",
   "title": "Debug",
   "file": "src/cgi-add-betyg.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 19.5
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 11.3
  },
  {
   "repository": "openjensen",
@@ -5372,8 +5302,8 @@
   "status": "differs",
   "changes": 1,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 11.2
+  "confirmed": 1,
+  "seconds": 15.4
  },
  {
   "repository": "openjensen",
@@ -5385,7 +5315,7 @@
   "changes": 1,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 12.9
+  "seconds": 16.8
  },
  {
   "repository": "openjensen",
@@ -5415,9 +5345,9 @@
   "file": "src/cgi-edit-betyg.cbl",
   "status": "differs",
   "changes": 3,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 22.2
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 26.9
  },
  {
   "repository": "openjensen",
@@ -5425,11 +5355,11 @@
   "date": "2014-02-16",
   "title": "Set default when no tmp file",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 13.9
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 16.6
  },
  {
   "repository": "openjensen",
@@ -5437,11 +5367,11 @@
   "date": "2014-02-15",
   "title": "Order by courses in betyg-all file",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 1,
-  "findings": 0,
+  "findings": 1,
   "confirmed": 0,
-  "seconds": 13.7
+  "seconds": 18.2
  },
  {
   "repository": "openjensen",
@@ -5449,11 +5379,11 @@
   "date": "2014-02-15",
   "title": "Remove bug statements in working version",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 3,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.5
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 28.2
  },
  {
   "repository": "openjensen",
@@ -5461,11 +5391,11 @@
   "date": "2014-02-15",
   "title": "Save one program only in tmp file",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 3,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 17.9
+  "findings": 2,
+  "confirmed": 1,
+  "seconds": 28.2
  },
  {
   "repository": "openjensen",
@@ -5473,11 +5403,11 @@
   "date": "2014-02-15",
   "title": "Debug",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 3,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.4
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 29.2
  },
  {
   "repository": "openjensen",
@@ -5485,11 +5415,11 @@
   "date": "2014-02-15",
   "title": "Reset eof flag",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 3,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 19.8
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 26.9
  },
  {
   "repository": "openjensen",
@@ -5497,11 +5427,11 @@
   "date": "2014-02-15",
   "title": "Remove group by",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 5,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 21.2
+  "findings": 4,
+  "confirmed": 3,
+  "seconds": 33.2
  },
  {
   "repository": "openjensen",
@@ -5509,11 +5439,11 @@
   "date": "2014-02-15",
   "title": "Add missing input post structure",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 4,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.4
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 27.2
  },
  {
   "repository": "openjensen",
@@ -5521,11 +5451,11 @@
   "date": "2014-02-15",
   "title": "Debugging tmpfile",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 2,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.4
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 25.4
  },
  {
   "repository": "openjensen",
@@ -5533,11 +5463,11 @@
   "date": "2014-02-15",
   "title": "Correct default logic for non existing grades",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 9,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 19.4
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 23.7
  },
  {
   "repository": "openjensen",
@@ -5551,27 +5481,27 @@
  },
  {
   "repository": "openjensen",
+  "commit": "c5529cd92efde977a397acedf77ffeb1a339f5a8",
+  "date": "2014-02-15",
+  "title": "Add write for php routine",
+  "file": "src/cgi-list-betygalla.cbl",
+  "status": "differs",
+  "changes": 9,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 22.5
+ },
+ {
+  "repository": "openjensen",
   "commit": "1884ddcc29810562978542b65f372186fb3ba9e2",
   "date": "2014-02-15",
   "title": "Use temp file for existing grades",
   "file": "src/cgi-list-betygalla.cbl",
   "status": "differs",
   "changes": 7,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 13.0
- },
- {
-  "repository": "openjensen",
-  "commit": "c5529cd92efde977a397acedf77ffeb1a339f5a8",
-  "date": "2014-02-15",
-  "title": "Add write for php routine",
-  "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
-  "changes": 9,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.2
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 20.8
  },
  {
   "repository": "openjensen",
@@ -5579,11 +5509,11 @@
   "date": "2014-02-15",
   "title": "Add query to get grades",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 4,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 15.0
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 22.5
  },
  {
   "repository": "openjensen",
@@ -5591,11 +5521,11 @@
   "date": "2014-02-15",
   "title": "Add complex sql query",
   "file": "src/cgi-list-betygalla.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 1,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 8.8
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 14.4
  },
  {
   "repository": "openjensen",
@@ -5605,9 +5535,9 @@
   "file": "src/cgi-list-betygalla.cbl",
   "status": "differs",
   "changes": 10,
-  "findings": 3,
-  "confirmed": 3,
-  "seconds": 27.0
+  "findings": 8,
+  "confirmed": 8,
+  "seconds": 36.9
  },
  {
   "repository": "openjensen",
@@ -5615,11 +5545,11 @@
   "date": "2014-02-14",
   "title": "Completed list betyg at elev level",
   "file": "src/cgi-list-betygelev.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 3,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 18.3
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 15.1
  },
  {
   "repository": "openjensen",
@@ -5629,9 +5559,9 @@
   "file": "src/cgi-list-betygalla.cbl",
   "status": "differs",
   "changes": 18,
-  "findings": 3,
-  "confirmed": 3,
-  "seconds": 26.6
+  "findings": 5,
+  "confirmed": 5,
+  "seconds": 34.0
  },
  {
   "repository": "openjensen",
@@ -5643,7 +5573,7 @@
   "changes": 10,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 15.6
+  "seconds": 20.5
  },
  {
   "repository": "openjensen",
@@ -5657,15 +5587,15 @@
  },
  {
   "repository": "openjensen",
-  "commit": "ba405276b2b7387ab6359f6cfadff2af464434ab",
-  "date": "2014-02-14",
-  "title": "Test with file array",
-  "file": "src/cgi-list-betygelev.cbl",
-  "status": "unsettled",
-  "changes": 9,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 21.4
+  "commit": "9a02b646f20fbb8308e48d66d4ada4837b4102be",
+  "date": "2014-01-24",
+  "title": "Add utf8 capability",
+  "file": "lib/get-post-value.cbl",
+  "status": "differs",
+  "changes": 4,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 10.4
  },
  {
   "repository": "openjensen",
@@ -5676,8 +5606,8 @@
   "status": "differs",
   "changes": 3,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 2.5
+  "confirmed": 1,
+  "seconds": 4.6
  },
  {
   "repository": "openjensen",
@@ -5687,7 +5617,7 @@
   "file": "src/cgi-edit-local.cbl",
   "status": "refused",
   "detail": "openjensen-e4eb22cdf351/copy/setupenv_openjensen.cpy:3: statement expected, found '*'",
-  "seconds": 0.0
+  "seconds": 0.1
  },
  {
   "repository": "openjensen",
@@ -5707,7 +5637,7 @@
   "file": "src/cgi-remove-local.cbl",
   "status": "refused",
   "detail": "openjensen-e4eb22cdf351/copy/setupenv_openjensen.cpy:3: statement expected, found '*'",
-  "seconds": 0.0
+  "seconds": 0.1
  },
  {
   "repository": "openjensen",
@@ -5721,15 +5651,15 @@
  },
  {
   "repository": "openjensen",
-  "commit": "9a02b646f20fbb8308e48d66d4ada4837b4102be",
-  "date": "2014-01-24",
-  "title": "Add utf8 capability",
-  "file": "lib/get-post-value.cbl",
+  "commit": "ba405276b2b7387ab6359f6cfadff2af464434ab",
+  "date": "2014-02-14",
+  "title": "Test with file array",
+  "file": "src/cgi-list-betygelev.cbl",
   "status": "differs",
-  "changes": 4,
-  "findings": 1,
-  "confirmed": 0,
-  "seconds": 7.5
+  "changes": 9,
+  "findings": 9,
+  "confirmed": 9,
+  "seconds": 65.4
  },
  {
   "repository": "openjensen",
@@ -5740,8 +5670,20 @@
   "status": "differs",
   "changes": 1,
   "findings": 1,
-  "confirmed": 0,
-  "seconds": 1.3
+  "confirmed": 1,
+  "seconds": 5.6
+ },
+ {
+  "repository": "openjensen",
+  "commit": "af4fa79b93719d8d1c5a8f1afaa1219994a811d6",
+  "date": "2014-01-24",
+  "title": "Correct routine to find next unique id",
+  "file": "src/cgi-add-local.cbl",
+  "status": "differs",
+  "changes": 4,
+  "findings": 3,
+  "confirmed": 2,
+  "seconds": 34.0
  },
  {
   "repository": "openjensen",
@@ -5753,19 +5695,7 @@
   "changes": 3,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 13.1
- },
- {
-  "repository": "openjensen",
-  "commit": "af4fa79b93719d8d1c5a8f1afaa1219994a811d6",
-  "date": "2014-01-24",
-  "title": "Correct routine to find next unique id",
-  "file": "src/cgi-add-local.cbl",
-  "status": "unsettled",
-  "changes": 4,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.6
+  "seconds": 27.9
  },
  {
   "repository": "openjensen",
@@ -5785,23 +5715,11 @@
   "date": "2014-01-22",
   "title": "Clear table declarations",
   "file": "src/cgi-list-local.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 6,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 17.1
- },
- {
-  "repository": "openjensen",
-  "commit": "ece14b161f76c2c63540171042ab0934e7bc6174",
-  "date": "2014-01-22",
-  "title": "Separate add and edit modules",
-  "file": "src/cgi-list-local.cbl",
-  "status": "unsettled",
-  "changes": 4,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 17.6
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 21.4
  },
  {
   "repository": "openjensen",
@@ -5813,7 +5731,19 @@
   "changes": 4,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 22.8
+  "seconds": 20.1
+ },
+ {
+  "repository": "openjensen",
+  "commit": "ece14b161f76c2c63540171042ab0934e7bc6174",
+  "date": "2014-01-22",
+  "title": "Separate add and edit modules",
+  "file": "src/cgi-list-local.cbl",
+  "status": "differs",
+  "changes": 4,
+  "findings": 2,
+  "confirmed": 2,
+  "seconds": 19.5
  },
  {
   "repository": "openjensen",
@@ -5824,30 +5754,8 @@
   "status": "differs",
   "changes": 2,
   "findings": 2,
-  "confirmed": 1,
-  "seconds": 20.3
- },
- {
-  "repository": "openjensen",
-  "commit": "b68a82a1ae1265f913ffe585861e16c115ed659d",
-  "date": "2014-01-22",
-  "title": "Testing NULLs",
-  "file": "src/cgi-addedit-local.cbl",
-  "status": "unsettled",
-  "changes": 3,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 20.5
- },
- {
-  "repository": "openjensen",
-  "commit": "83c0240908eb8b70f0def0edc20226b1ff2bdda7",
-  "date": "2014-01-19",
-  "title": "Merge add and edit functionallity",
-  "file": "src/cgi-addedit-local.cbl",
-  "status": "broken",
-  "detail": "the new version cannot be run: WN-LOCAL-ID is not defined",
-  "seconds": 6.8
+  "confirmed": 2,
+  "seconds": 21.8
  },
  {
   "repository": "openjensen",
@@ -5857,7 +5765,29 @@
   "file": "src/cgi-addedit-local.cbl",
   "status": "broken",
   "detail": "the old version cannot be run: WN-LOCAL-ID is not defined",
-  "seconds": 11.1
+  "seconds": 11.5
+ },
+ {
+  "repository": "openjensen",
+  "commit": "83c0240908eb8b70f0def0edc20226b1ff2bdda7",
+  "date": "2014-01-19",
+  "title": "Merge add and edit functionallity",
+  "file": "src/cgi-addedit-local.cbl",
+  "status": "broken",
+  "detail": "the new version cannot be run: WN-LOCAL-ID is not defined",
+  "seconds": 11.3
+ },
+ {
+  "repository": "openjensen",
+  "commit": "b68a82a1ae1265f913ffe585861e16c115ed659d",
+  "date": "2014-01-22",
+  "title": "Testing NULLs",
+  "file": "src/cgi-addedit-local.cbl",
+  "status": "differs",
+  "changes": 3,
+  "findings": 3,
+  "confirmed": 2,
+  "seconds": 34.7
  },
  {
   "repository": "openjensen",
@@ -5869,7 +5799,7 @@
   "changes": 4,
   "findings": 1,
   "confirmed": 1,
-  "seconds": 11.9
+  "seconds": 17.7
  },
  {
   "repository": "openjensen",
@@ -5877,11 +5807,11 @@
   "date": "2014-01-19",
   "title": "Simplified selection of database rows",
   "file": "src/cgi-list-local.cbl",
-  "status": "unsettled",
+  "status": "differs",
   "changes": 1,
-  "findings": 0,
+  "findings": 1,
   "confirmed": 0,
-  "seconds": 8.7
+  "seconds": 12.1
  },
  {
   "repository": "openjensen",
@@ -5891,9 +5821,9 @@
   "file": "src/cgi-add-local.cbl",
   "status": "differs",
   "changes": 3,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 21.1
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 26.1
  },
  {
   "repository": "openjensen",
@@ -5901,11 +5831,11 @@
   "date": "2014-01-19",
   "title": "Add cgi add routine, almost finished",
   "file": "src/cgi-list-local.cbl",
-  "status": "unsettled",
+  "status": "none",
   "changes": 5,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 19.6
+  "seconds": 13.9
  },
  {
   "repository": "openjensen",
@@ -5917,7 +5847,7 @@
   "changes": 5,
   "findings": 3,
   "confirmed": 3,
-  "seconds": 38.7
+  "seconds": 24.1
  },
  {
   "repository": "openjensen",
@@ -5931,18 +5861,6 @@
  },
  {
   "repository": "openjensen",
-  "commit": "f9c3027c6a8bd24af9f1130414873b9d4a1677f7",
-  "date": "2014-01-18",
-  "title": "Done List and Delete locals",
-  "file": "src/cgi-list-local.cbl",
-  "status": "differs",
-  "changes": 17,
-  "findings": 3,
-  "confirmed": 3,
-  "seconds": 7.7
- },
- {
-  "repository": "openjensen",
   "commit": "9ad384845a4a746c315702a0629c489b5c2c2fd6",
   "date": "2014-01-19",
   "title": "Add cgi add routine, almost finished",
@@ -5951,19 +5869,31 @@
   "changes": 3,
   "findings": 0,
   "confirmed": 0,
-  "seconds": 27.3
+  "seconds": 20.1
  },
  {
   "repository": "openjensen",
-  "commit": "eaf926cbcb72b5f7b751b095d63bd8d5ecfa4513",
-  "date": "2014-01-17",
-  "title": "Preliminary version",
+  "commit": "f9c3027c6a8bd24af9f1130414873b9d4a1677f7",
+  "date": "2014-01-18",
+  "title": "Done List and Delete locals",
+  "file": "src/cgi-list-local.cbl",
+  "status": "differs",
+  "changes": 17,
+  "findings": 3,
+  "confirmed": 3,
+  "seconds": 34.2
+ },
+ {
+  "repository": "openjensen",
+  "commit": "f9c3027c6a8bd24af9f1130414873b9d4a1677f7",
+  "date": "2014-01-18",
+  "title": "Done List and Delete locals",
   "file": "src/cgi-remove-local.cbl",
   "status": "differs",
-  "changes": 7,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 22.8
+  "changes": 19,
+  "findings": 5,
+  "confirmed": 5,
+  "seconds": 32.5
  },
  {
   "repository": "openjensen",
@@ -5973,19 +5903,19 @@
   "file": "lib/wui-print-header.cbl",
   "status": "broken",
   "detail": "the old version cannot be run: NEWLINE is not defined",
-  "seconds": 0.1
+  "seconds": 0.2
  },
  {
   "repository": "openjensen",
-  "commit": "5fd332d867076451f2b71c5f9851e866da8da2d6",
+  "commit": "eaf926cbcb72b5f7b751b095d63bd8d5ecfa4513",
   "date": "2014-01-17",
-  "title": "Save current versions",
-  "file": "src/cgi-list-local.cbl",
+  "title": "Preliminary version",
+  "file": "src/cgi-remove-local.cbl",
   "status": "differs",
-  "changes": 12,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 1.6
+  "changes": 7,
+  "findings": 4,
+  "confirmed": 4,
+  "seconds": 21.0
  },
  {
   "repository": "openjensen",
@@ -6029,21 +5959,21 @@
   "file": "src/cgi-list-local.cbl",
   "status": "differs",
   "changes": 13,
-  "findings": 1,
-  "confirmed": 1,
-  "seconds": 1.4
+  "findings": 4,
+  "confirmed": 3,
+  "seconds": 29.9
  },
  {
   "repository": "openjensen",
-  "commit": "40ea1d941f389e4fc3e8f6bfb5eb49b3534c9131",
-  "date": "2014-01-16",
-  "title": "Structure one entry and one exit point",
+  "commit": "5fd332d867076451f2b71c5f9851e866da8da2d6",
+  "date": "2014-01-17",
+  "title": "Save current versions",
   "file": "src/cgi-list-local.cbl",
-  "status": "unsettled",
-  "changes": 10,
-  "findings": 0,
-  "confirmed": 0,
-  "seconds": 0.2
+  "status": "differs",
+  "changes": 12,
+  "findings": 7,
+  "confirmed": 5,
+  "seconds": 55.4
  },
  {
   "repository": "openjensen",
@@ -6077,15 +6007,15 @@
  },
  {
   "repository": "openjensen",
-  "commit": "e1716ee7ce9928d12de5141d493fa572a13f4d4b",
+  "commit": "40ea1d941f389e4fc3e8f6bfb5eb49b3534c9131",
   "date": "2014-01-16",
-  "title": "Set new Copybook directory",
-  "file": "src/bkconnect.cbl",
-  "status": "differs",
-  "changes": 1,
-  "findings": 1,
+  "title": "Structure one entry and one exit point",
+  "file": "src/cgi-list-local.cbl",
+  "status": "none",
+  "changes": 10,
+  "findings": 0,
   "confirmed": 0,
-  "seconds": 1.1
+  "seconds": 15.5
  },
  {
   "repository": "openjensen",
@@ -6119,15 +6049,15 @@
  },
  {
   "repository": "openjensen",
-  "commit": "f9c3027c6a8bd24af9f1130414873b9d4a1677f7",
-  "date": "2014-01-18",
-  "title": "Done List and Delete locals",
-  "file": "src/cgi-remove-local.cbl",
+  "commit": "e1716ee7ce9928d12de5141d493fa572a13f4d4b",
+  "date": "2014-01-16",
+  "title": "Set new Copybook directory",
+  "file": "src/bkconnect.cbl",
   "status": "differs",
-  "changes": 19,
-  "findings": 3,
-  "confirmed": 3,
-  "seconds": 30.5
+  "changes": 1,
+  "findings": 1,
+  "confirmed": 0,
+  "seconds": 1.9
  },
  {
   "repository": "openjensen",
@@ -6221,7 +6151,7 @@
   "changes": 2,
   "findings": 2,
   "confirmed": 0,
-  "seconds": 1.9
+  "seconds": 2.1
  },
  {
   "repository": "openjensen",
@@ -6233,7 +6163,7 @@
   "changes": 3,
   "findings": 2,
   "confirmed": 0,
-  "seconds": 1.9
+  "seconds": 2.1
  },
  {
   "repository": "openjensen",
@@ -6275,6 +6205,54 @@
   "changes": 9,
   "findings": 2,
   "confirmed": 2,
-  "seconds": 7.2
+  "seconds": 7.9
+ },
+ {
+  "repository": "dbb-zappbuild",
+  "commit": "4ba55c9cdbd9103ea83f85c36c18dd49e476cf26",
+  "date": "2026-02-16",
+  "title": "Tidying the MortgageApplication sample (#669)",
+  "file": "samples/MortgageApplication/cobol/epscmort.cbl",
+  "status": "none",
+  "changes": 2,
+  "findings": 0,
+  "confirmed": 0,
+  "seconds": 17.9
+ },
+ {
+  "repository": "zopeneditor-sample",
+  "commit": "15ec0a1bd6b729a7a44f3f10a38af7906e622cd9",
+  "date": "2021-03-18",
+  "title": "Updates for Z Open Editor v1.2.0",
+  "file": "COBOL/SAM1.cbl",
+  "status": "none",
+  "changes": 2,
+  "findings": 0,
+  "confirmed": 0,
+  "seconds": 23.5
+ },
+ {
+  "repository": "cobol-programming-course",
+  "commit": "0bf1f3590a3566c2c91651f28c91a3c3b2dcf927",
+  "date": "2022-10-25",
+  "title": "Typo correction",
+  "file": "COBOL Programming Course #3 - Advanced Topics/Challenges/Debugging/cbl/CBL0106C.cbl",
+  "status": "differs",
+  "changes": 1,
+  "findings": 1,
+  "confirmed": 1,
+  "seconds": 11.0
+ },
+ {
+  "repository": "openjensen",
+  "commit": "048cb57926cc4538a28a5db5a9cb500939d96d03",
+  "date": "2014-02-23",
+  "title": "Ãntligen ser det bra ut...",
+  "file": "src/cgi-list-users.cbl",
+  "status": "differs",
+  "changes": 22,
+  "findings": 17,
+  "confirmed": 15,
+  "seconds": 97.4
  }
 ]

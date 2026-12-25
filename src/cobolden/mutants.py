@@ -18,7 +18,7 @@ from typing import Any
 
 from .ast import And, Bin, CondName, Func, IsClass, IsSign, Neg, Not, Num, Or, Ref, Rel, Stmt, Str
 from .cases import Case
-from .files import Dataset, Disk
+from .files import Dataset, Disk, settle
 from .layout import Dialect
 from .machine import Fault, Machine, StepLimit, temp
 
@@ -200,6 +200,7 @@ class Bench:
         self.received: dict[Any, Any] = {}
         self.undefined = False
         self.endless = False  # stopped before its end
+        self.reports: set[str] = set()  # files that are printed
         self.late = False
         self.prints = False  # count what an online program displays, which goes to a log
         from .explorer import program_statements
@@ -247,6 +248,7 @@ class Bench:
         self.endless = ending == "loop" and not m.undefined
         self.undefined = m.undefined or ending == "loop"  # neither makes a test
         calls = [(name, n, *before) for name, n, before, _ in m.calls]  # type: ignore[attr-defined]
+        settle(disk, self.reports)
         printed = fingerprint(ending, code, m.stdout, disk.files, [a.raw() if a else b"" for a in args])
         if online is not None:  # what an online program does is what it shows
             shown = tuple((c.command, c.written, *(b for _, b in c.shown())) for c in online.log)

@@ -74,7 +74,7 @@ shows the difference. The tool was given one minute for each edit.
 | | Changes shown | Confirmed in GnuCOBOL | False alarms |
 |---|---|---|---|
 | First set, first run | 43 of 48 | 43 | 5 of 12 |
-| First set, now | 47 of 48 | 45 | 0 of 12 |
+| First set, now | 46 of 48 | 44 | 0 of 12 |
 | Second set, first run | 23 of 32 | 21 | 0 of 8 |
 | Second set, now | 30 of 32 | 30 | 0 of 8 |
 
@@ -82,17 +82,19 @@ The first run on each set was made with the code as it stood before anyone looke
 of those runs crashed, one of them after 20 minutes. The five false alarms were refactorings in
 several places, of which the tool judged one part without the others; it now looks at the whole. The
 misses were then used to improve the search, so **expect the first-run numbers on your programs**,
-not the later ones. On 4 of the 20 edits that change nothing, it now answers "not settled". The
-edits, the answers and both runs are in [bench/edits](bench/edits).
+not the later ones. On 4 of the 20 edits that change nothing, it now answers "not settled", and one
+of the 46 is found in some runs and not in others. The edits, the answers and both runs are in
+[bench/edits](bench/edits).
 
-Of 538 changes that people made in 15 public repositories, it could compare 449, from 13 of them,
-with 25 seconds for each. It found a difference in 200, 129 of them confirmed in GnuCOBOL. Of the 71
-others, 27 are not run because they copy files or use absolute paths, GnuCOBOL refuses 23, on 19 it
-does not agree with our interpreter, and 2 change a query. In 13 changes only names were new, in 145
-no difference was found, and 91 are not settled. Nobody had written the right answers down for
-these, and two repositories, openjensen and Cobol-Projects, make up 47 % of them. Some examples,
-with what their author wrote, are on [the page](https://dagueg.github.io/cobolden/), and all of them
-in [bench/history](bench/history/results.json).
+Of 538 changes that people made in 15 public repositories, it could compare 438, from 13 of them,
+with 25 seconds for each. It found a difference in 251, 229 of them confirmed in GnuCOBOL. Of the 22
+others, GnuCOBOL refuses 7, on 5 it does not agree with our interpreter, and 10 change a query. In
+13 changes only names were new, in 153 no difference was found, and 21 are not settled. These same
+changes served to improve the tool: at first it found 200 differences, 129 of them confirmed, and
+could not settle 91. Nobody had written the right answers down for these, and two repositories,
+openjensen and Cobol-Projects, make up 46 % of them. Some examples, with what their author wrote,
+are on [the page](https://dagueg.github.io/cobolden/), and all of them in
+[bench/history](bench/history/results.json).
 
 ## Tests for a program that has none
 
@@ -194,15 +196,15 @@ DB2 and IMS. Two minutes of search for each program, without any help or setting
 
 | | Programs | Statement lines run | Branches taken | Small mistakes noticed |
 |---|---|---|---|---|
-| Batch | 16 | 99.5 % (2,046 of 2,057) | 97.9 % (659 of 673) | 80 % (2,201 of 2,765) |
-| Online | 22 | 91.3 % (5,934 of 6,503) | 86.3 % (2,191 of 2,540) | 85 % (6,211 of 7,299) |
+| Batch | 16 | 99.5 % (2,046 of 2,057) | 97.9 % (659 of 673) | 80 % (2,207 of 2,765) |
+| Online | 22 | 90.8 % (5,905 of 6,503) | 85.7 % (2,178 of 2,540) | 85 % (6,149 of 7,219) |
 
-- Lines come from GnuCOBOL's trace, over the tests that both sides agree on: 1,080 of 1,088.
+- Lines come from GnuCOBOL's trace, over the tests that both sides agree on: 1,072 of 1,080.
 - Large screens are the weak point. `COACTUPC`, 4,000 lines and some thirty checked fields, stays at
-  81 % of its lines. A longer search helps.
+  about 80 % of its lines, and varies from one run to the next. A longer search helps.
 - The other 6 programs do not run: 3 need IBM's MQ copybooks, which CardDemo does not include, 2 are
   refused by GnuCOBOL and 1 walks through z/OS control blocks.
-- Mistakes are counted in code that the tests reach. For `COACTUPC` they are a random sample of 328
+- Mistakes are counted in code that the tests reach. For `COACTUPC` they are a random sample of 310
   out of 1,615. Many that go unnoticed change nothing you could see, such as a value that is
   overwritten before anyone reads it.
 - It found a real defect along the way: `COMEN01C` reads entry 0 of a table that starts at 1 when
@@ -218,7 +220,8 @@ and 321 fail. Of the 390 main programs, 327 end with the same totals on both sid
 
 - COBOL-85 with the usual IBM additions, fixed or free format, `COPY REPLACING`.
 - Sequential, line sequential, relative and indexed files, `SORT` and `MERGE`. A file can be
-  missing, empty, or fail at any operation.
+  missing, empty, or fail at any operation. Reports written with `ADVANCING` are compared line by
+  line, blank lines and new pages included.
 - `EXEC CICS` (maps, files, `COMMAREA`, containers, `HANDLE`, `LINK`, `XCTL`, asynchronous tasks),
   `EXEC SQL` and `EXEC DLI`. Maps are read from their BMS source when the copybook is missing.
   Nothing has to be running: what the screen, the database or the called program answers is an
@@ -247,9 +250,10 @@ statement changes, `diff` shows it as a difference and leaves its effect for you
 changes length, the two versions cannot be given the same input, and `diff` says so. Output files may
 change.
 
-**It runs the programs.** They are compiled and run on your machine, in a temporary folder. A program
-that opens a file by its absolute path or calls a system routine such as `SYSTEM` or `CBL_DELETE_FILE`
-is refused. For code you do not trust, use a container all the same.
+**It runs the programs.** They are compiled and run on your machine, in a temporary folder. Files
+opened by an absolute path are moved to that folder, system routines such as `SYSTEM` or
+`CBL_DELETE_FILE` are replaced by a stand-in that does nothing, and writing anywhere else is
+blocked. For code you do not trust, use a container all the same.
 
 **GnuCOBOL is not Enterprise COBOL.** Results come from GnuCOBOL in its IBM mode, in ASCII, with
 `-fno-arithmetic-osvs`: that mode otherwise cuts intermediate results as the old OS/VS compiler did.
@@ -259,7 +263,8 @@ calculate with such a field are left out. Lines that only compare or copy one ar
 **Some inputs cannot happen in production.** Each screen and each answer is chosen freely, so a
 test may show a state no user can reach.
 
-**Missing branches may be dead code or just hard to reach.** cobolden cannot tell which.
+**Missing branches may be dead code or just hard to reach.** `diff` says so when no jump of the
+program leads to a change, or only a switch that nothing sets. Otherwise cobolden cannot tell which.
 
 ## How it works
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Callable
 from datetime import date, timedelta
 from decimal import Context, Decimal
@@ -217,7 +218,18 @@ def f_integer_of_day(m: Any, args: list[Any]) -> V.Number:
         return 0, 0
 
 
+def is_number(raw: bytes) -> bool:
+    return re.fullmatch(NUMBER_TEXT, raw.decode("latin-1"), re.IGNORECASE) is not None and not raw.strip().startswith(b"\0")
+
+
 def f_numval(m: Any, args: list[Any]) -> V.Number:
+    raw = m.text(args[0])
+    if not is_number(raw.replace(b".", b"").replace(b",", b".") if m.inst.program.decimal_comma else raw):
+        return 0, 0
+    return f_numval_c(m, args)
+
+
+def f_numval_c(m: Any, args: list[Any]) -> V.Number:
     text = m.text(args[0]).decode("latin-1").upper()
     negative = "-" in text or "CR" in text or "DB" in text
     comma = m.inst.program.decimal_comma
@@ -225,6 +237,8 @@ def f_numval(m: Any, args: list[Any]) -> V.Number:
         text = text.replace(".", "").replace(",", ".")
     value = scale = 0
     seen = False
+    if sum("0" <= c <= "9" for c in text) > 38:
+        return 0, 0  # as GnuCOBOL does
     for c in text:
         if "0" <= c <= "9":
             value = value * 10 + int(c)
@@ -290,15 +304,11 @@ def f_test_date(m: Any, args: list[Any]) -> V.Number:
 
 
 def f_test_numval(m: Any, args: list[Any]) -> V.Number:
-    import re
-
     text = m.text(args[0]).decode("latin-1")
     return (0 if re.fullmatch(NUMBER_TEXT, text, re.IGNORECASE) else 1), 0
 
 
 def f_test_numval_c(m: Any, args: list[Any]) -> V.Number:
-    import re
-
     text = m.text(args[0]).decode("latin-1")
     currency = re.escape(m.text(args[1]).decode("latin-1").strip() if len(args) > 1 else m.inst.program.currency)
     digits = r"(\d[\d,]*(\.\d*)?|\.\d+)"
@@ -330,7 +340,7 @@ TABLE: dict[str, Callable[[Any, list[Any]], Any]] = {
     "CONCATENATE": lambda m, a: b"".join(m.text(x) for x in a), "CONCAT": lambda m, a: b"".join(m.text(x) for x in a),
     "MAX": pick(1), "MIN": pick(-1), "ORD-MAX": ordinal(1), "ORD-MIN": ordinal(-1),
     "MEAN": f_mean, "MEDIAN": f_median, "MIDRANGE": f_midrange, "RANGE": f_range,
-    "MOD": f_mod, "REM": f_rem, "NUMVAL": f_numval, "NUMVAL-C": f_numval, "NUMVAL-F": f_numval,
+    "MOD": f_mod, "REM": f_rem, "NUMVAL": f_numval, "NUMVAL-C": f_numval_c, "NUMVAL-F": f_numval_c,
     "RANDOM": f_random, "SQRT": f_sqrt,
     "STANDARD-DEVIATION": lambda m, a: approx(CTX.sqrt(variance(m, a))),
     "VARIANCE": lambda m, a: approx(variance(m, a)),
