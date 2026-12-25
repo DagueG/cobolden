@@ -165,6 +165,20 @@ Indexed and relative files, dates, parameters and missing subprograms are taken 
 shown on the fields of your own files, so you know which of your programs a translation changes, and
 where, before it goes to production.
 
+On 25 December 2026, 17 of the 66 tests run on 11 batch programs of AWS CardDemo gave another result
+in Java (opensource COBOL 4J at commit aa29477). These are the causes, all reported to its authors:
+
+| Program | What its Java version does | Report |
+|---|---|---|
+| CBACT01C | Leaves its three output files empty: the last records are lost when a program ends without closing its files | [#952](https://github.com/opensourcecobol/opensourcecobol4j/issues/952) |
+| CBACT04C, CBTRN02C, CBTRN03C | Lose their last records in the same way, or leave a file locked, when they stop on an error | [#952](https://github.com/opensourcecobol/opensourcecobol4j/issues/952) |
+| CBTRN02C | Ends with code 0 instead of 4 after refusing transactions | [#954](https://github.com/opensourcecobol/opensourcecobol4j/issues/954) |
+| CBTRN02C | Refuses a valid transaction, because minus zero is not equal to zero | [#955](https://github.com/opensourcecobol/opensourcecobol4j/issues/955) |
+| CBTRN03C | Prints the sign of the totals in another column | [#951](https://github.com/opensourcecobol/opensourcecobol4j/issues/951) |
+| CSUTLDTC | Stops with an exception when it compares a code with `X'00…'` | [#953](https://github.com/opensourcecobol/opensourcecobol4j/issues/953) |
+
+To run it again: `bench/cobj/run.py`.
+
 ## Install
 
 You need Python 3.11 or later, GnuCOBOL 3 and a C compiler. Nothing is sent anywhere: programs and

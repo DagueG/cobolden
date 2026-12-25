@@ -130,6 +130,7 @@ footer { padding-block:70px 50px; color:var(--soft); font-size:15px; }
 
 <h2>It also checks a rewrite</h2>
 <p>For a program without tests, <code>cobolden generate</code> searches for inputs that take every branch and records the results. <code>cobolden verify</code> then runs a rewrite in Java, Python or any other language on them, and shows each field that differs.</p>
+<p>It can also check the Java that <a href="https://github.com/opensourcecobol/opensourcecobol4j">opensource COBOL 4J</a> makes from a program. On 11 programs of Amazon's sample banking application, 17 of the 66 tests gave another result in Java. One program left its three output files empty. <a href="https://github.com/DagueG/cobolden#cobol-to-java-with-opensource-cobol-4j">The causes were found and reported</a>.</p>
 
 <h2 id="run">Run it on your own change</h2>
 <p>It runs on your own machine, and no source code or data is sent anywhere. It is free and open source. To try it, a developer needs the two versions of one program and its copybooks, with Python 3.11 or later, GnuCOBOL 3 and a C compiler.</p>
