@@ -1,4 +1,4 @@
-"""Translate CardDemo to Java with opensource COBOL 4J and run cobolden's tests on it.
+"""Translate CardDemo to Java with Hagane COBOL or opensource COBOL 4J and run cobolden's tests on it.
 
     python bench/carddemo/run.py CARDDEMO_DIR WORK_DIR --seconds 120
     python bench/cobj/run.py CARDDEMO_DIR WORK_DIR [PROGRAM...]

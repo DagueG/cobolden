@@ -47,11 +47,15 @@ When every test passes, `verify` lists what the tests say nothing about: branche
 entries never used, small mistakes in the COBOL program that no test would notice. The report that
 `generate` wrote shows them on the listing.
 
-## Java made by opensource COBOL 4J
+## Java made by Hagane COBOL
 
 `cobolden verify SUITE --cobj PROGRAM.cbl -I copybooks` translates the program itself, so there is no
-command to write. `cobj` must be on the `PATH`. If its `libcobj.jar` is not in `lib/opensourcecobol4j`
-next to it, add the file to `CLASSPATH`. `-L` gives the folder of the programs it calls.
+command to write. Install Hagane COBOL 3.1.0 or later, and put its `cobj` on the `PATH`. If its
+`libcobj.jar` is not in `lib/hagane-cobol` next to it, add the file to `CLASSPATH`. `-L` gives the folder
+of the programs it calls.
+
+opensource COBOL 4J works in the same way, with its library in `lib/opensourcecobol4j`. Its command is
+named `cobj` too: the first one on the `PATH` is used. The README lists the problems it has for now.
 
 - The translation uses `-std=ibm`, or the default settings for a suite made with `--dialect gnu`.
 - Indexed and relative files have a format of their own there. They are filled before each test and
@@ -60,6 +64,9 @@ next to it, add the file to `CLASSPATH`. `-L` gives the folder of the programs i
 - Parameters come from a small calling program. What the program leaves in them is not compared.
 - A subprogram without source does nothing. `CEE3ABD` and `ILBOABN0`, which make a program abend, end it
   with `STOP RUN` and code 16.
+- In sequential files of variable-length records, the length before each record has the form of GnuCOBOL.
+  Hagane COBOL 3.1.0 is told so with `COB_VARSEQ_FORMAT=0`. Older versions and opensource COBOL 4J always
+  use another form, so these files differ.
 - `DISPLAY` writes signed and packed numbers differently from one compiler to another: `01234-`,
   `-012.34`. Lines that only differ in that way count as the same.
 

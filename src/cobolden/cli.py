@@ -220,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     v = sub.add_parser("verify", help="run a translation, in any language, on the suite of the original")
     v.add_argument("tests")
     v.add_argument("command", nargs="*", metavar="COMMAND", help="what runs the translation, with its own options")
-    v.add_argument("--cobj", metavar="PROGRAM", help="translate this COBOL program to Java with opensource COBOL 4J, and check the result")
+    v.add_argument("--cobj", metavar="PROGRAM", help="translate this COBOL program to Java with Hagane COBOL or opensource COBOL 4J, and check the result")
     v.add_argument("-I", "--copy", action="append", default=[], metavar="DIR", help="copybook folder, for --cobj")
     v.add_argument("-L", "--library", action="append", default=[], metavar="DIR", help="folder of the programs it calls, for --cobj")
     v.add_argument("--format", choices=("auto", "fixed", "free"), default="auto", help="of the source, for --cobj")
@@ -259,7 +259,9 @@ def main(argv: list[str] | None = None) -> int:
     except NotRun as x:
         print(f"cobolden: {x}", file=sys.stderr)
     except BuildError as x:
-        print(f"cobolden: {'opensource COBOL 4J' if type(x).__name__ == 'Rejected' else 'GnuCOBOL'} rejects the program\n{x}", file=sys.stderr)
+        from .cobj import translator
+
+        print(f"cobolden: {translator() if type(x).__name__ == 'Rejected' else 'GnuCOBOL'} rejects the program\n{x}", file=sys.stderr)
     except Fault as x:
         print(f"cobolden: {x}", file=sys.stderr)
     except (OSError, ValueError) as x:

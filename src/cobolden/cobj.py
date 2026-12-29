@@ -1,4 +1,4 @@
-"""Java made from COBOL by opensource COBOL 4J, run on the tests of the original.
+"""Java made from COBOL by Hagane COBOL or opensource COBOL 4J, run on the tests of the original.
 
 ``cobj`` translates the program and what it calls. Its indexed files have a
 format of their own, so they are filled and read back by small COBOL programs
@@ -29,6 +29,12 @@ class Rejected(BuildError):
     pass
 
 
+def translator() -> str:
+    """Whose ``cobj`` is on the PATH: both have the same name."""
+    shown = subprocess.run(["cobj", "--version"], capture_output=True, check=False).stdout
+    return "Hagane COBOL" if b"Hagane COBOL" in shown else "opensource COBOL 4J"
+
+
 def _stub(name: str) -> str:
     end = "           MOVE 16 TO RETURN-CODE.\n           STOP RUN.\n" if name in ABENDS else "           GOBACK.\n"
     return (f"       IDENTIFICATION DIVISION.\n       PROGRAM-ID. {alias(name)}.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
@@ -55,13 +61,15 @@ def _caller(program: str, sizes: list[int]) -> str:
 class Translated:
     def __init__(self, project: Project, suite: dict[str, Any], work: Path):
         if (command := shutil.which("cobj")) is None:
-            raise ValueError("cobj not found; install opensource COBOL 4J and put it on the PATH")
+            raise ValueError("cobj not found; install Hagane COBOL and put it on the PATH")
         self.cobj, self.project, self.suite = command, project, suite
         self.bin, self.work = work / "java", work
         self.bin.mkdir(parents=True, exist_ok=True)
-        jar = Path(command).resolve().parent.parent / "lib" / "opensourcecobol4j" / "libcobj.jar"
-        classes = [str(self.bin.resolve()), *os.environ.get("CLASSPATH", "").split(os.pathsep), *([str(jar)] if jar.exists() else [])]
-        self.env = {**os.environ, "CLASSPATH": os.pathsep.join(x for x in classes if x), "TZ": "UTC"}
+        lib = Path(command).resolve().parent.parent / "lib"
+        jars = [lib / x / "libcobj.jar" for x in ("hagane-cobol", "opensourcecobol4j")]
+        classes = [str(self.bin.resolve()), *os.environ.get("CLASSPATH", "").split(os.pathsep), *(str(x) for x in jars if x.exists())]
+        self.env = {**os.environ, "CLASSPATH": os.pathsep.join(x for x in classes if x), "TZ": "UTC",
+                    "COB_VARSEQ_FORMAT": "0"}  # variable-length records as GnuCOBOL writes them; only Hagane COBOL knows it
         self.std = "ibm" if project.dialect == "ibm" else "default"
         self.loaders: dict[tuple[Any, ...], tuple[str, str]] = {}
         self.filled: dict[tuple[Any, ...], Path] = {}

@@ -152,9 +152,9 @@ files as plain fixed-length records, and its files, output and exit code are com
 field with the originals. When all of them pass, `verify` lists what the tests do not cover, so that a
 pass is not taken for more than it is. [docs/translation.md](docs/translation.md) has the details.
 
-### COBOL to Java with opensource COBOL 4J
+### COBOL to Java with Hagane COBOL
 
-[opensource COBOL 4J](https://github.com/opensourcecobol/opensourcecobol4j) translates COBOL to Java.
+[Hagane COBOL](https://github.com/yutaro-sakamoto/Hagane-COBOL) translates COBOL to Java.
 With `--cobj`, cobolden runs it on the program and checks the Java that comes out:
 
 ```console
@@ -165,8 +165,12 @@ Indexed and relative files, dates, parameters and missing subprograms are taken 
 shown on the fields of your own files, so you know which of your programs a translation changes, and
 where, before it goes to production.
 
-On 25 December 2026, 17 of the 66 tests run on 11 batch programs of AWS CardDemo gave another result
-in Java (opensource COBOL 4J at commit aa29477). These are the causes, all reported to its authors:
+On 29 December 2026, all 66 tests run on 11 batch programs of AWS CardDemo passed with Hagane COBOL 3.1.0.
+
+[opensource COBOL 4J](https://github.com/opensourcecobol/opensourcecobol4j), which Hagane COBOL was forked from,
+works with the same option: cobolden uses the `cobj` it finds first on the `PATH`. For now it has the
+problems below. They made 17 of the same 66 tests fail (at commit aa29477, on 25 December 2026), and are
+all reported to its authors:
 
 | Program | What its Java version does | Report |
 |---|---|---|
@@ -198,7 +202,7 @@ $ pipx install git+https://github.com/DagueG/cobolden
 | `cobolden generate PROG.cbl -I copybooks` | find tests and record the results |
 | `cobolden check PROG.cbl PROG.tests.json -I copybooks` | replay them on a changed program |
 | `cobolden verify PROG.tests.json COMMAND` | replay them on a rewrite |
-| `cobolden verify PROG.tests.json --cobj PROG.cbl -I copybooks` | the same, on the Java that opensource COBOL 4J makes of the program |
+| `cobolden verify PROG.tests.json --cobj PROG.cbl -I copybooks` | the same, on the Java that Hagane COBOL makes of the program |
 | `cobolden mcp` | offer all this to a coding agent, over the Model Context Protocol |
 
 The suite is a JSON file made to be committed. The same program always gives the same suite,

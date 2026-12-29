@@ -1,0 +1,32 @@
+name: Hagane COBOL
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  java:
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: v3.1.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y gnucobol3 default-jdk bison flex gettext texinfo libgmp-dev autoconf
+      - uses: actions/cache@v4
+        id: cobj
+        with:
+          path: ~/hagane
+          key: hagane-${{ env.VERSION }}
+      - if: steps.cobj.outputs.cache-hit != 'true'
+        run: |
+          curl -sL https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/$VERSION.tar.gz | tar xz -C /tmp
+          cd /tmp/Hagane-COBOL-${VERSION#v}
+          ./configure --prefix="$HOME/hagane"
+          make
+          make install
+      - run: echo "$HOME/hagane/bin" >> "$GITHUB_PATH"
+      - run: pip install -e ".[dev]"
+      - run: cobolden verify examples/loan/LATEFEE.tests.json --cobj examples/loan/LATEFEE.cbl
+      - run: pytest -q -k java
